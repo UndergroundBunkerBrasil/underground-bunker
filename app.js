@@ -17,6 +17,12 @@ const ARTIST_TYPES = { ilustrador:"Ilustrador", fotografo:"Fotógrafo", designer
   "artista-plastico":"Artista plástico", outros:"Outros", ambos:"Ilustrador e fotógrafo" };
 const ARTIST_TYPE_FILTERS = [["ilustrador","Ilustradores"],["fotografo","Fotógrafos"],
   ["designer","Designers"],["artista-plastico","Artistas plásticos"],["outros","Outros"]];
+const POST_CATEGORIES = [["resenhas","Resenhas"],["entrevistas","Entrevistas"],
+  ["textos","Textos"],["lancamentos","Lançamentos do ano"]];
+function postCategoryLabel(c){
+  const found = POST_CATEGORIES.find(([v]) => v === c);
+  return found ? found[1] : "Textos";
+}
 const SOCIAL_LABELS = { instagram:"Instagram", facebook:"Facebook", youtube:"YouTube",
   behance:"Behance", artstation:"ArtStation", tiktok:"TikTok", twitter:"X (Twitter)",
   bandcamp:"Bandcamp", spotify:"Spotify" };
@@ -207,7 +213,7 @@ function postCard(p, divisions){
   return `<a class="post-card" href="#/post/${p.id}">
     ${p.image_url ? `<div class="post-media"><img src="${esc(p.image_url)}" alt="" loading="lazy"></div>` : ""}
     <div class="post-body-card">
-      ${div ? `<p class="post-division">${esc(div.name)}</p>` : ""}
+      ${div ? `<p class="post-division">${esc(div.name)} · ${esc(postCategoryLabel(p.category))}</p>` : ""}
       <h3 class="post-title">${esc(p.title)}</h3>
       ${p.body ? `<p class="post-excerpt">${esc(String(p.body).slice(0,220))}</p>` : ""}
       <p class="post-meta"><span>${fmtDate(p.created_at)}</span><span class="post-open">Ler →</span></p>
@@ -222,7 +228,7 @@ async function pageHome(){
   try{
     const [divs, postRows, setts, bandRows, artistRows, studioRows, eventRows, productRows, dirRows] = await Promise.all([
       getDivisions(),
-      db.list("posts","select=id,division_id,title,body,image_url,created_at&published=eq.true&order=created_at.desc&limit=6"),
+      db.list("posts","select=id,division_id,title,body,image_url,category,created_at&published=eq.true&order=created_at.desc&limit=6"),
       getSettings(),
       db.list("bands","select=id&published=eq.true").catch(() => []),
       db.list("artists","select=id&published=eq.true").catch(() => []),
@@ -403,7 +409,7 @@ async function pageDivision(slug){
     if(!d){ app.innerHTML = `<section class="section">${backLink("#/divisoes","Divisões")}
       <p class="empty">Divisão não encontrada.</p></section>`; return; }
     const posts = await db.list("posts",
-      "select=id,division_id,title,body,image_url,created_at&published=eq.true&division_id=eq." +
+      "select=id,division_id,title,body,image_url,category,created_at&published=eq.true&division_id=eq." +
       d.id + "&order=created_at.desc");
     app.innerHTML = `<section class="section">
       <p class="breadcrumb"><a href="#/">Início</a> › <a href="#/divisoes">Divisões</a> › ${esc(d.name)}</p>
@@ -416,10 +422,29 @@ async function pageDivision(slug){
         </div>
       </div>
       <div class="social-wrap">${communityLinks(await getSettings())}</div>
-      <h2 style="margin-top:2rem">Postagens</h2>
-      ${posts.length ? `<div class="grid wide">${posts.map(p => postCard(p, divisions)).join("")}</div>`
-        : `<p class="empty">Ainda não há postagens nesta divisão. A frente está se organizando.</p>`}
+      <nav class="chips" id="divisionMenu" aria-label="Menu da divisão" style="margin-top:2rem">
+        <button type="button" class="chip active" data-category="">Tudo</button>
+        ${POST_CATEGORIES.map(([v,l]) => `<button type="button" class="chip" data-category="${v}">${l} (${posts.filter(p => (p.category || "textos") === v).length})</button>`).join("")}
+      </nav>
+      <h2 id="divisionPostsTitle" style="margin-top:1.2rem">Postagens</h2>
+      <div id="divisionPosts"></div>
     </section>`;
+    const menu = document.getElementById("divisionMenu");
+    function renderDivisionPosts(category){
+      const filtered = category ? posts.filter(p => (p.category || "textos") === category) : posts;
+      document.getElementById("divisionPostsTitle").textContent =
+        category ? postCategoryLabel(category) : "Postagens";
+      document.getElementById("divisionPosts").innerHTML = filtered.length
+        ? `<div class="grid wide">${filtered.map(p => postCard(p, divisions)).join("")}</div>`
+        : `<p class="empty">${category
+            ? "Ainda não há " + postCategoryLabel(category).toLowerCase() + " nesta divisão."
+            : "Ainda não há postagens nesta divisão. A frente está se organizando."}</p>`;
+      menu.querySelectorAll(".chip").forEach(ch =>
+        ch.classList.toggle("active", ch.dataset.category === category));
+    }
+    menu.querySelectorAll(".chip").forEach(ch =>
+      ch.addEventListener("click", () => renderDivisionPosts(ch.dataset.category)));
+    renderDivisionPosts("");
   }catch(e){ app.innerHTML = `<section class="section">${errorBox(e)}</section>`; }
 }
 
@@ -428,7 +453,7 @@ async function pagePost(id){
   try{
     const divisions = await getDivisions();
     const rows = await db.list("posts",
-      "select=id,division_id,title,body,image_url,youtube_url,created_at&id=eq." + encodeURIComponent(id));
+      "select=id,division_id,title,body,image_url,youtube_url,category,created_at&id=eq." + encodeURIComponent(id));
     const p = rows && rows[0];
     if(!p){ app.innerHTML = `<section class="section">${backLink("#/","Início")}
       <p class="empty">Postagem não encontrada.</p></section>`; return; }
@@ -442,7 +467,7 @@ async function pagePost(id){
       <p class="breadcrumb"><a href="#/">Início</a>${div ? ` › <a href="#/divisao/${esc(div.slug)}">${esc(div.name)}</a>` : ""} › Postagem</p>
       ${backLink(div ? "#/divisao/" + div.slug : "#/", div ? div.name : "Início")}
       <h1>${esc(p.title)}</h1>
-      <p class="muted">${div ? esc(div.name) + " · " : ""}${fmtDate(p.created_at)}</p>
+      <p class="muted">${div ? esc(div.name) + " · " : ""}${esc(postCategoryLabel(p.category))} · ${fmtDate(p.created_at)}</p>
       ${(() => { const thumb = youtubeId(p.youtube_url);
         const hero = p.image_url || (thumb ? `https://img.youtube.com/vi/${thumb}/maxresdefault.jpg` : "");
         return hero ? `<img class="hero-img" src="${esc(hero)}" alt="">` : ""; })()}
@@ -1337,10 +1362,12 @@ function adminEntities(divisions, bands){
   const bandOptions = bands.map(b => [String(b.id), b.name]);
   return [
     { id:"posts", tab:"Postagens", table:"posts", singular:"postagem", updatedAt:true,
-      intro:"Crie, edite e apague as postagens das divisões. O link do YouTube vira o player na página do post.",
+      intro:"Crie, edite e apague as postagens das divisões. Escolha a editoria — Resenhas, Entrevistas, Textos ou Lançamentos do ano — que é o menu dentro de cada divisão. O link do YouTube vira o player no final da página do post.",
       order:"created_at.desc", empty:"Nenhuma postagem ainda.",
       fields:[
         { key:"division_id", label:"Divisão", type:"select", numeric:true, required:true, options:divisionOptions },
+        { key:"category", label:"Editoria (menu da divisão)", type:"select", required:true,
+          options:[["resenhas","Resenhas"],["entrevistas","Entrevistas"],["textos","Textos"],["lancamentos","Lançamentos do ano"]] },
         { key:"title", label:"Título", type:"text", required:true },
         { key:"body", label:"Texto", type:"textarea", required:true },
         { key:"youtube_url", label:"Link do YouTube (opcional)", type:"url", placeholder:"https://www.youtube.com/watch?v=…" },
@@ -1350,6 +1377,7 @@ function adminEntities(divisions, bands){
       columns:[
         ["Título", p => `<a href="#/post/${p.id}">${esc(p.title)}</a>`],
         ["Divisão", p => { const d = divisions.find(x => x.id === p.division_id); return d ? esc(d.name) : "—"; }],
+        ["Editoria", p => esc(postCategoryLabel(p.category))],
         ["Data", p => fmtDate(p.created_at)],
         ["No site", p => p.published ? "Sim" : "Escondida"]
       ],
