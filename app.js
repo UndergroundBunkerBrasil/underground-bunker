@@ -13,11 +13,17 @@ const DIRECTORY_CATEGORIES = ["Gravadoras e Selos","Estúdios","Lojas e Distros"
   "Locais de Shows","Bares","Ilustradores","Fotógrafos","Artistas Gráficos e Designers",
   "Canais do YouTube","Zines e Mídia","Podcasts","Produtores e Promotores de Eventos"];
 
-const ARTIST_TYPES = { ilustrador:"Ilustrador", fotografo:"Fotógrafo", ambos:"Ilustrador e fotógrafo" };
+const ARTIST_TYPES = { ilustrador:"Ilustrador", fotografo:"Fotógrafo", designer:"Designer",
+  "artista-plastico":"Artista plástico", outros:"Outros", ambos:"Ilustrador e fotógrafo" };
+const ARTIST_TYPE_FILTERS = [["ilustrador","Ilustradores"],["fotografo","Fotógrafos"],
+  ["designer","Designers"],["artista-plastico","Artistas plásticos"],["outros","Outros"]];
 const SOCIAL_LABELS = { instagram:"Instagram", facebook:"Facebook", youtube:"YouTube",
   behance:"Behance", artstation:"ArtStation", tiktok:"TikTok", twitter:"X (Twitter)",
   bandcamp:"Bandcamp", spotify:"Spotify" };
-function artistTypeLabel(t){ return ARTIST_TYPES[t] || "Artista"; }
+function artistTypeLabel(t){ if(ARTIST_TYPES[t]) return ARTIST_TYPES[t];
+  if(!t) return "Artista";
+  const label = String(t).replace(/-/g," ");
+  return label.charAt(0).toUpperCase() + label.slice(1); }
 function socialButtons(socials){
   return Object.entries(socials || {}).filter(([,v]) => v).map(([k,v]) =>
     `<a class="btn ghost small" href="${esc(v)}" target="_blank" rel="noopener">${esc(SOCIAL_LABELS[k] || k)}</a>`).join("");
@@ -314,7 +320,7 @@ async function pageHome(){
     <div class="callout-panel texture-paper">
       <p class="callout-kicker">Artes visuais</p>
       <h2>Artistas do bunker</h2>
-      <p class="callout-text">Ilustradores e fotógrafos da cena: galeria de fotos e ilustrações, biografia, redes sociais e contato direto pelo WhatsApp para encomendas, capas, cartazes e cobertura de shows.${counts.artists ? ` ${counts.artists} ${counts.artists === 1 ? "artista já está" : "artistas já estão"} no catálogo.` : ""}</p>
+      <p class="callout-text">Ilustradores, fotógrafos, designers, artistas plásticos e outros artistas visuais da cena: galeria de fotos e ilustrações, biografia, redes sociais e contato direto pelo WhatsApp para encomendas, capas, cartazes e cobertura de shows.${counts.artists ? ` ${counts.artists} ${counts.artists === 1 ? "artista já está" : "artistas já estão"} no catálogo.` : ""}</p>
       <a class="btn-hero-primary" href="#/artistas">Ver os artistas →</a>
     </div>
   </section>
@@ -587,25 +593,26 @@ async function pageArtists(){
     if(isMissingTable(e, "artists")) artists = [];
     else loadError = e;
   }
+  const extraTypes = [...new Set(artists.map(a => a.artist_type).filter(t =>
+    t && t !== "ambos" && !ARTIST_TYPE_FILTERS.some(([v]) => v === t)))];
+  const artistFilters = ARTIST_TYPE_FILTERS.concat(extraTypes.map(t => [t, artistTypeLabel(t)]));
   app.innerHTML = `<section class="section">
     <p class="breadcrumb"><a href="#/">Início</a> › Artistas</p>
     ${backLink("#/","Início")}
     <p class="kicker">Artes visuais</p><h1>Artistas</h1>
-    <p class="muted">Ilustradores e fotógrafos da cena: veja as galerias, conheça cada artista e fale direto pelo WhatsApp.</p>
+    <p class="muted">Ilustradores, fotógrafos, designers, artistas plásticos e outros artistas visuais da cena: veja as galerias, conheça cada artista e fale direto pelo WhatsApp.</p>
     <div class="filters" role="search">
       <div><label for="artistSearch">Buscar</label>
         <input id="artistSearch" type="search" placeholder="Nome ou estilo…"></div>
       <div><label for="artistType">Tipo</label>
         <select id="artistType">
           <option value="">Todos</option>
-          <option value="ilustrador">Ilustradores</option>
-          <option value="fotografo">Fotógrafos</option>
+          ${artistFilters.map(([v,l]) => `<option value="${esc(v)}">${esc(l)}</option>`).join("")}
         </select></div>
     </div>
     <div class="chips" id="artistChips">
       <button type="button" class="chip active" data-type="">Todos</button>
-      <button type="button" class="chip" data-type="ilustrador">Ilustradores</button>
-      <button type="button" class="chip" data-type="fotografo">Fotógrafos</button>
+      ${artistFilters.map(([v,l]) => `<button type="button" class="chip" data-type="${esc(v)}">${esc(l)}</button>`).join("")}
     </div>
     <p class="count" id="artistCount"></p>
     <div id="artistList">${loadError ? errorBox(loadError) : ""}</div>
@@ -631,7 +638,7 @@ async function pageArtists(){
         </a>`).join("")}</div>`
       : `<p class="empty">${artists.length
           ? "Nenhum artista com esse filtro. Limpe a busca ou escolha outro tipo."
-          : "Ainda não há artistas cadastrados. Os primeiros ilustradores e fotógrafos do bunker estão a caminho."}</p>
+          : "Ainda não há artistas cadastrados. Os primeiros artistas visuais do bunker estão a caminho."}</p>
          ${(q || t) ? `<p><button class="btn small ghost" type="button" id="artistClear">Limpar filtros</button></p>` : ""}`;
     const clear = document.getElementById("artistClear");
     if(clear) clear.addEventListener("click", () => { search.value = ""; typeSel.value = ""; render(); });
@@ -1159,11 +1166,11 @@ function adminEntities(divisions, bands){
       ],
       nameOf: p => p.name },
     { id:"artists", tab:"Artistas", table:"artists", singular:"artista", updatedAt:true,
-      intro:"Cadastre ilustradores e fotógrafos com galeria, biografia, redes sociais e WhatsApp. Por enquanto, as fotos e ilustrações entram pelo link da imagem: cole o endereço (URL) de cada imagem, um por linha, no campo da galeria.",
+      intro:"Cadastre ilustradores, fotógrafos, designers, artistas plásticos e outros artistas visuais com galeria, biografia, redes sociais e WhatsApp. No campo Tipo, escolha um dos tipos sugeridos ou escreva um tipo novo (ex.: grafiteiro, tatuador, videomaker) — ele entra automaticamente no filtro da página de Artistas. Por enquanto, as fotos e ilustrações entram pelo link da imagem: cole o endereço (URL) de cada imagem, um por linha, no campo da galeria.",
       order:"name.asc", empty:"Nenhum artista cadastrado ainda.",
       fields:[
-        { key:"artist_type", label:"Tipo", type:"select", required:true,
-          options:[["ilustrador","Ilustrador"],["fotografo","Fotógrafo"],["ambos","Ilustrador e fotógrafo"]] },
+        { key:"artist_type", label:"Tipo — ilustrador, fotografo, designer, artista-plastico, outros ou um tipo novo", type:"text", required:true,
+          placeholder:"Ex.: ilustrador" },
         { key:"name", label:"Nome do artista", type:"text", required:true },
         { key:"style", label:"Estilo (opcional)", type:"text", placeholder:"Ex.: capa de álbum, cartaz, foto de show…" },
         { key:"biography", label:"Biografia", type:"textarea", placeholder:"Quem é o artista, trabalhos, trajetória…" },
@@ -1326,7 +1333,10 @@ function adminCollectRow(entity){
       });
       continue;
     }
-    if(field.type === "lines"){
+    if(field.key === "artist_type"){
+      row[field.key] = raw.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"")
+        .replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"") || "outros";
+    }else if(field.type === "lines"){
       const lines = parseLines(raw);
       if(field.maxLines && lines.length > field.maxLines){
         throw new Error("São no máximo " + field.maxLines + " fotos neste campo. Apague as linhas a mais e salve de novo.");
