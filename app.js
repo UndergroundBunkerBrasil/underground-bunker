@@ -251,7 +251,7 @@ async function pageHome(){
   const about = "O Underground Bunker é uma estrutura cultural subterrânea criada para abrigar, organizar e preservar a música underground, reunindo comunidade, arquivo, identidade e ação cultural fora da superfície convencional.";
   app.innerHTML = `
   <section class="hero texture-paper">
-    <p class="hero-kicker animate-rise">Grupo mãe · Música underground</p>
+    <p class="hero-kicker animate-rise">Central de Comando · Música underground</p>
     <div class="hero-grid">
       <div class="animate-rise" style="min-width:0">
         <h1>A superfície<br>desaba.<br><span style="color:var(--accent)">O bunker</span><br>se organiza.</h1>
