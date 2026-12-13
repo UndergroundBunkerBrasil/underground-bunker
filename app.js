@@ -13,6 +13,21 @@ const DIRECTORY_CATEGORIES = ["Gravadoras e Selos","Estúdios","Lojas e Distros"
   "Locais de Shows","Bares","Ilustradores","Fotógrafos","Artistas Gráficos e Designers",
   "Canais do YouTube","Zines e Mídia","Podcasts","Produtores e Promotores de Eventos"];
 
+const ARTIST_TYPES = { ilustrador:"Ilustrador", fotografo:"Fotógrafo", ambos:"Ilustrador e fotógrafo" };
+const SOCIAL_LABELS = { instagram:"Instagram", facebook:"Facebook", youtube:"YouTube",
+  behance:"Behance", artstation:"ArtStation", tiktok:"TikTok", twitter:"X (Twitter)",
+  bandcamp:"Bandcamp", spotify:"Spotify" };
+function artistTypeLabel(t){ return ARTIST_TYPES[t] || "Artista"; }
+function socialButtons(socials){
+  return Object.entries(socials || {}).filter(([,v]) => v).map(([k,v]) =>
+    `<a class="btn ghost small" href="${esc(v)}" target="_blank" rel="noopener">${esc(SOCIAL_LABELS[k] || k)}</a>`).join("");
+}
+function isMissingTable(err, table){
+  const m = String((err && err.message) || "").toLowerCase();
+  return m.includes(table) && (m.includes("schema cache") || m.includes("does not exist") ||
+    m.includes("could not find") || m.includes("not find"));
+}
+
 const app = document.getElementById("app");
 const state = { session: null, profile: null, divisions: null, settings: null };
 
@@ -76,7 +91,10 @@ async function api(path, options){
 const db = {
   list(table, query){ return api("/rest/v1/" + table + (query ? "?" + query : "")); },
   insert(table, row){ return api("/rest/v1/" + table, {method:"POST", body:row, prefer:"return=representation"}); },
-  remove(table, query){ return api("/rest/v1/" + table + "?" + query, {method:"DELETE"}); }
+  update(table, query, row){ return api("/rest/v1/" + table + "?" + query, {method:"PATCH", body:row, prefer:"return=representation"}); },
+  remove(table, query){ return api("/rest/v1/" + table + "?" + query, {method:"DELETE"}); },
+  upsert(table, row, conflict){ return api("/rest/v1/" + table + "?on_conflict=" + conflict,
+    {method:"POST", body:row, prefer:"resolution=merge-duplicates,return=representation"}); }
 };
 
 /* ---------- Sessão ---------- */
@@ -194,18 +212,20 @@ function postCard(p, divisions){
 async function pageHome(){
   loading();
   let divisions = [], posts = [], settings = {}, loadError = null;
-  const counts = { bands:0, products:0, directory:0 };
+  const counts = { bands:0, artists:0, products:0, directory:0 };
   try{
-    const [divs, postRows, setts, bandRows, productRows, dirRows] = await Promise.all([
+    const [divs, postRows, setts, bandRows, artistRows, productRows, dirRows] = await Promise.all([
       getDivisions(),
       db.list("posts","select=id,division_id,title,body,image_url,created_at&published=eq.true&order=created_at.desc&limit=6"),
       getSettings(),
       db.list("bands","select=id&published=eq.true").catch(() => []),
+      db.list("artists","select=id&published=eq.true").catch(() => []),
       db.list("store_products","select=id&published=eq.true").catch(() => []),
       db.list("directory_entries","select=id&published=eq.true").catch(() => [])
     ]);
     divisions = divs; posts = postRows; settings = setts;
     counts.bands = (bandRows || []).length;
+    counts.artists = (artistRows || []).length;
     counts.products = (productRows || []).length;
     counts.directory = (dirRows || []).length;
   }catch(e){ loadError = e; }
@@ -287,6 +307,15 @@ async function pageHome(){
       <h2>Bandas do bunker</h2>
       <p class="callout-text">Página de divulgação de cada banda: fotos, biografia, press kit, contatos diretos e uma faixa para ouvir. Gostou do som? Apoie a cena e compre o álbum direto com a banda.${counts.bands ? ` ${counts.bands} ${counts.bands === 1 ? "banda já está" : "bandas já estão"} no catálogo.` : ""}</p>
       <a class="btn-hero-primary" href="#/bandas">Ver as bandas →</a>
+    </div>
+  </section>
+
+  <section class="section" aria-label="Ilustradores e fotógrafos">
+    <div class="callout-panel texture-paper">
+      <p class="callout-kicker">Artes visuais</p>
+      <h2>Artistas do bunker</h2>
+      <p class="callout-text">Ilustradores e fotógrafos da cena: galeria de fotos e ilustrações, biografia, redes sociais e contato direto pelo WhatsApp para encomendas, capas, cartazes e cobertura de shows.${counts.artists ? ` ${counts.artists} ${counts.artists === 1 ? "artista já está" : "artistas já estão"} no catálogo.` : ""}</p>
+      <a class="btn-hero-primary" href="#/artistas">Ver os artistas →</a>
     </div>
   </section>
 
@@ -544,6 +573,142 @@ async function pageBand(id){
   }catch(e){ app.innerHTML = `<section class="section">${errorBox(e)}</section>`; }
 }
 
+/* ---------- Artistas: ilustradores e fotógrafos ---------- */
+async function pageArtists(){
+  loading();
+  let artists = [], loadError = null;
+  try{
+    artists = await db.list("artists",
+      "select=id,artist_type,name,style,cover_url,city,state,biography&published=eq.true&order=name.asc");
+  }catch(e){
+    if(isMissingTable(e, "artists")) artists = [];
+    else loadError = e;
+  }
+  app.innerHTML = `<section class="section">
+    <p class="breadcrumb"><a href="#/">Início</a> › Artistas</p>
+    ${backLink("#/","Início")}
+    <p class="kicker">Artes visuais</p><h1>Artistas</h1>
+    <p class="muted">Ilustradores e fotógrafos da cena: veja as galerias, conheça cada artista e fale direto pelo WhatsApp.</p>
+    <div class="filters" role="search">
+      <div><label for="artistSearch">Buscar</label>
+        <input id="artistSearch" type="search" placeholder="Nome ou estilo…"></div>
+      <div><label for="artistType">Tipo</label>
+        <select id="artistType">
+          <option value="">Todos</option>
+          <option value="ilustrador">Ilustradores</option>
+          <option value="fotografo">Fotógrafos</option>
+        </select></div>
+    </div>
+    <div class="chips" id="artistChips">
+      <button type="button" class="chip active" data-type="">Todos</button>
+      <button type="button" class="chip" data-type="ilustrador">Ilustradores</button>
+      <button type="button" class="chip" data-type="fotografo">Fotógrafos</button>
+    </div>
+    <p class="count" id="artistCount"></p>
+    <div id="artistList">${loadError ? errorBox(loadError) : ""}</div>
+  </section>`;
+  if(loadError) return;
+  const search = document.getElementById("artistSearch");
+  const typeSel = document.getElementById("artistType");
+  function render(){
+    const q = search.value.trim().toLowerCase();
+    const t = typeSel.value;
+    const filtered = artists.filter(a =>
+      (!t || a.artist_type === t || a.artist_type === "ambos") &&
+      (!q || (a.name + " " + (a.style || "") + " " + (a.city || "")).toLowerCase().includes(q)));
+    document.getElementById("artistCount").textContent =
+      filtered.length + (filtered.length === 1 ? " artista encontrado" : " artistas encontrados");
+    document.getElementById("artistList").innerHTML = filtered.length
+      ? `<div class="grid wide">${filtered.map(a => `<a class="card" href="#/artista/${a.id}">
+          ${a.cover_url ? `<img class="cover" src="${esc(a.cover_url)}" alt="" loading="lazy">` : ""}
+          <h3>${esc(a.name)}</h3>
+          <p class="genre">${esc(artistTypeLabel(a.artist_type))}${a.style ? " · " + esc(a.style) : ""}</p>
+          ${[a.city, a.state].filter(Boolean).length
+            ? `<p class="muted">${esc([a.city, a.state].filter(Boolean).join("/"))}</p>` : ""}
+        </a>`).join("")}</div>`
+      : `<p class="empty">${artists.length
+          ? "Nenhum artista com esse filtro. Limpe a busca ou escolha outro tipo."
+          : "Ainda não há artistas cadastrados. Os primeiros ilustradores e fotógrafos do bunker estão a caminho."}</p>
+         ${(q || t) ? `<p><button class="btn small ghost" type="button" id="artistClear">Limpar filtros</button></p>` : ""}`;
+    const clear = document.getElementById("artistClear");
+    if(clear) clear.addEventListener("click", () => { search.value = ""; typeSel.value = ""; render(); });
+    document.querySelectorAll("#artistChips .chip").forEach(ch =>
+      ch.classList.toggle("active", ch.dataset.type === t));
+  }
+  search.addEventListener("input", render);
+  typeSel.addEventListener("change", render);
+  document.querySelectorAll("#artistChips .chip").forEach(ch =>
+    ch.addEventListener("click", () => { typeSel.value = ch.dataset.type; render(); }));
+  render();
+}
+
+async function pageArtist(id){
+  loading();
+  try{
+    const rows = await db.list("artists", "select=*&id=eq." + encodeURIComponent(id));
+    const a = rows && rows[0];
+    if(!a){ app.innerHTML = `<section class="section">${backLink("#/artistas","Artistas")}
+      <p class="empty">Artista não encontrado.</p></section>`; return; }
+    const wa = waLink(a.whatsapp,
+      "Olá, " + a.name + "! Vim pelo Underground Bunker e quero falar sobre o seu trabalho.");
+    const gallery = (a.gallery_urls || []).filter(Boolean);
+    app.innerHTML = `<section class="section">
+      <p class="breadcrumb"><a href="#/">Início</a> › <a href="#/artistas">Artistas</a> › ${esc(a.name)}</p>
+      ${backLink("#/artistas","Artistas")}
+      ${a.cover_url ? `<img class="hero-img" src="${esc(a.cover_url)}" alt="Trabalho de ${esc(a.name)}">` : ""}
+      <h1>${esc(a.name)}</h1>
+      <p style="color:var(--red-bright);font-weight:700;text-transform:uppercase">${esc(artistTypeLabel(a.artist_type))}${a.style ? " · " + esc(a.style) : ""}</p>
+      ${[a.city, a.state].filter(Boolean).length
+        ? `<p class="muted">${esc([a.city, a.state].filter(Boolean).join("/"))}</p>` : ""}
+      ${a.biography ? `<div class="panel"><p class="kicker">Conheça o artista</p>
+        <h2>Biografia</h2><div class="post-body">${esc(a.biography)}</div></div>` : ""}
+      <div class="actions">
+        ${wa ? `<a class="btn" href="${wa}" target="_blank" rel="noopener">Falar no WhatsApp</a>` : ""}
+        ${a.email ? `<a class="btn ghost" href="mailto:${esc(a.email)}">E-mail</a>` : ""}
+        ${a.portfolio_url ? `<a class="btn ghost" href="${esc(a.portfolio_url)}" target="_blank" rel="noopener">Portfólio</a>` : ""}
+        ${socialButtons(a.social_links)}
+      </div>
+      ${(!wa && !a.email && !a.portfolio_url && !socialButtons(a.social_links))
+        ? `<p class="muted">Os contatos deste artista ainda não foram cadastrados.</p>` : ""}
+      ${gallery.length ? `<h2 style="margin-top:2rem">Galeria</h2>
+        <p class="muted">Toque numa imagem para ver maior.</p>
+        <div class="gallery artist-gallery">
+          ${gallery.map((u,i) => `<button type="button" class="gallery-item" data-gallery="${i}"
+            aria-label="Ampliar imagem ${i + 1} de ${esc(a.name)}">
+            <img src="${esc(u)}" alt="" loading="lazy"></button>`).join("")}
+        </div>` : ""}
+    </section>
+    <div class="lightbox" id="artistLightbox" hidden role="dialog" aria-modal="true" aria-label="Imagem ampliada">
+      <button type="button" class="lightbox-close" id="lightboxClose" aria-label="Fechar imagem">✕ Fechar</button>
+      <img id="lightboxImg" src="" alt="">
+    </div>`;
+    const lightbox = document.getElementById("artistLightbox");
+    const lightboxImg = document.getElementById("lightboxImg");
+    function closeLightbox(){
+      lightbox.hidden = true; lightboxImg.src = "";
+      document.removeEventListener("keydown", onKey);
+    }
+    function onKey(ev){ if(ev.key === "Escape") closeLightbox(); }
+    document.querySelectorAll("[data-gallery]").forEach(btn =>
+      btn.addEventListener("click", () => {
+        lightboxImg.src = gallery[Number(btn.dataset.gallery)];
+        lightboxImg.alt = "Trabalho de " + a.name;
+        lightbox.hidden = false;
+        document.getElementById("lightboxClose").focus();
+        document.addEventListener("keydown", onKey);
+      }));
+    document.getElementById("lightboxClose").addEventListener("click", closeLightbox);
+    lightbox.addEventListener("click", ev => { if(ev.target === lightbox) closeLightbox(); });
+  }catch(e){
+    if(isMissingTable(e, "artists")){
+      app.innerHTML = `<section class="section">${backLink("#/artistas","Artistas")}
+        <p class="empty">Artista não encontrado.</p></section>`;
+    }else{
+      app.innerHTML = `<section class="section">${errorBox(e)}</section>`;
+    }
+  }
+}
+
 /* ---------- Loja ---------- */
 async function pageStore(){
   loading();
@@ -734,7 +899,7 @@ async function pageDirectoryEntry(id){
         ${e.email ? `<a class="btn ghost" href="mailto:${esc(e.email)}">E-mail</a>` : ""}
         ${e.website_url ? `<a class="btn ghost" href="${esc(e.website_url)}" target="_blank" rel="noopener">Site</a>` : ""}
         ${Object.entries(socials).filter(([,v]) => v).map(([k,v]) =>
-          `<a class="btn ghost" href="${esc(v)}" target="_blank" rel="noopener">${esc(k)}</a>`).join("")}
+          `<a class="btn ghost" href="${esc(v)}" target="_blank" rel="noopener">${esc(SOCIAL_LABELS[k] || k)}</a>`).join("")}
       </div>
     </section>`;
   }catch(err){ app.innerHTML = `<section class="section">${errorBox(err)}</section>`; }
@@ -753,29 +918,63 @@ async function pageCommunities(){
   </section>`;
 }
 
-const DOCS = {
-  regulamento: ["Regulamento", `O Regulamento Geral e Código de Convivência do Underground
-    Bunker organiza a convivência entre membros, divisões e a administração do espaço:
-    respeito entre os membros, cuidado com o que é publicado e responsabilidade pelo que
-    cada um traz para dentro do bunker. Quem participa aceita conviver sob essas regras.`],
-  privacidade: ["Privacidade", `A Política de Privacidade e Retenção de Dados do Underground
-    Bunker trata de como os dados dos membros são guardados e por quanto tempo. O cadastro
-    pede apenas o necessário para participar: nome de exibição, e-mail e senha protegida
-    pelo sistema de login. Dados pessoais não são vendidos.`],
-  termos: ["Termos", `Ao usar o Underground Bunker, o membro se compromete a usar o espaço de
-    forma responsável, respeitando as divisões, as bandas, os parceiros e os demais membros,
-    e autoriza o uso do conteúdo que ele mesmo publicar dentro do próprio bunker.`]
-};
+function docBlockHtml(block){
+  if(block.type === "bullet") return `<li>${esc(block.text)}</li>`;
+  if(block.type === "callout") return `<div class="panel doc-callout"><p>${esc(block.text)}</p></div>`;
+  if(block.type === "table"){
+    const [head, ...rows] = block.rows;
+    return `<div class="table-wrap doc-table"><table>
+      <thead><tr>${head.map(c => `<th>${esc(c)}</th>`).join("")}</tr></thead>
+      <tbody>${rows.map(r => `<tr>${r.map(c => `<td>${esc(c)}</td>`).join("")}</tr>`).join("")}</tbody>
+    </table></div>`;
+  }
+  return `<p>${esc(block.text)}</p>`;
+}
+function docSectionHtml(section, index){
+  let html = "", bullets = [];
+  const flush = () => {
+    if(bullets.length){ html += `<ul class="doc-list">${bullets.join("")}</ul>`; bullets = []; }
+  };
+  section.blocks.forEach(block => {
+    if(block.type === "bullet") bullets.push(docBlockHtml(block));
+    else { flush(); html += docBlockHtml(block); }
+  });
+  flush();
+  return `<details class="doc-section" id="doc-sec-${index}" ${index === 0 ? "open" : ""}>
+    <summary><span class="plus" aria-hidden="true">+</span><span>${esc(section.title)}</span></summary>
+    <div class="doc-body">${html}</div>
+  </details>`;
+}
 function pageDoc(key){
-  const [title, text] = DOCS[key];
+  const doc = UB_DOCS[key];
   app.innerHTML = `<section class="section">
-    <p class="breadcrumb"><a href="#/">Início</a> › ${esc(title)}</p>
+    <p class="breadcrumb"><a href="#/">Início</a> › ${esc(doc.title)}</p>
     ${backLink("#/","Início")}
-    <h1>${esc(title)}</h1>
-    <div class="post-body">${esc(text)}</div>
-    <p class="panel">Este é um resumo. O texto completo e oficial de ${esc(title)} será
-      publicado nesta página.</p>
+    <p class="kicker">Documentos oficiais</p>
+    <h1>${esc(doc.title)}</h1>
+    <p class="muted">${esc(doc.subtitle)}</p>
+    <div class="panel"><p class="kicker">Resumo</p><p>${esc(doc.summary)}</p></div>
+    <h2>Índice</h2>
+    <ol class="doc-index">
+      ${doc.sections.map((sec,i) => `<li><button type="button" class="doc-index-link" data-doc-open="${i}">${esc(sec.title)}</button></li>`).join("")}
+    </ol>
+    <div class="actions">
+      <button class="btn small ghost" type="button" id="docExpandAll">Expandir todas as seções</button>
+      <button class="btn small ghost" type="button" id="docCollapseAll">Recolher todas as seções</button>
+    </div>
+    <div class="doc-sections">
+      ${doc.sections.map(docSectionHtml).join("")}
+    </div>
   </section>`;
+  document.querySelectorAll("[data-doc-open]").forEach(btn =>
+    btn.addEventListener("click", () => {
+      const sec = document.getElementById("doc-sec-" + btn.dataset.docOpen);
+      if(sec){ sec.open = true; sec.scrollIntoView({ behavior:"smooth", block:"start" }); }
+    }));
+  document.getElementById("docExpandAll").addEventListener("click", () =>
+    document.querySelectorAll(".doc-section").forEach(sec => { sec.open = true; }));
+  document.getElementById("docCollapseAll").addEventListener("click", () =>
+    document.querySelectorAll(".doc-section").forEach(sec => { sec.open = false; }));
 }
 
 /* ---------- Entrar / Cadastrar ---------- */
@@ -849,8 +1048,309 @@ async function ensureProfile(user, name){
   }catch(e){ /* perfil pode já existir; login segue */ }
 }
 
-/* ---------- Admin (posts) ---------- */
-async function pageAdmin(){
+/* ---------- Admin completo ---------- */
+function parseMoneyToCents(value){
+  const s = String(value || "").replace(/[R$\s]/g, "").trim();
+  if(!s) return null;
+  const normalized = s.includes(",") ? s.replace(/\./g, "").replace(",", ".") : s;
+  const n = Number(normalized);
+  if(!isFinite(n) || n < 0) return NaN;
+  return Math.round(n * 100);
+}
+function centsToInput(cents){
+  if(cents == null) return "";
+  return (cents / 100).toFixed(2).replace(".", ",");
+}
+function parseLines(value){
+  return String(value || "").split("\n").map(l => l.trim()).filter(Boolean);
+}
+function parseCsv(value){
+  return String(value || "").split(/[,\n]/).map(l => l.trim()).filter(Boolean);
+}
+const ADMIN_SOCIAL_FIELDS = [
+  ["instagram","Instagram"],["facebook","Facebook"],["youtube","YouTube"],
+  ["bandcamp","Bandcamp"],["spotify","Spotify"],["behance","Behance"],
+  ["artstation","ArtStation"],["tiktok","TikTok"]
+];
+function socialAdminFields(keys){
+  const fields = ADMIN_SOCIAL_FIELDS.filter(([k]) => keys.includes(k)).map(([k,label]) =>
+    ({ key:"social_" + k, socialKey:k, label:label + " (opcional)", type:"url",
+       placeholder:"https://…" }));
+  fields.push({ key:"_otherLinks", label:"Outros links — um por linha, no formato Nome | link (opcional)",
+    type:"textarea", placeholder:"Ex.: Site da banda | https://…" });
+  return fields;
+}
+const publishedField = { key:"published", label:"Publicado no site", type:"bool",
+  options:[["true","Sim, aparece no site"],["false","Não, fica escondido por enquanto"]] };
+
+function adminEntities(divisions, bands){
+  const divisionOptions = divisions.map(d => [String(d.id), d.name + " — " + d.genre]);
+  const bandOptions = bands.map(b => [String(b.id), b.name]);
+  return [
+    { id:"posts", tab:"Postagens", table:"posts", singular:"postagem", updatedAt:true,
+      intro:"Crie, edite e apague as postagens das divisões. O link do YouTube vira o player na página do post.",
+      order:"created_at.desc", empty:"Nenhuma postagem ainda.",
+      fields:[
+        { key:"division_id", label:"Divisão", type:"select", numeric:true, required:true, options:divisionOptions },
+        { key:"title", label:"Título", type:"text", required:true },
+        { key:"body", label:"Texto", type:"textarea", required:true },
+        { key:"youtube_url", label:"Link do YouTube (opcional)", type:"url", placeholder:"https://www.youtube.com/watch?v=…" },
+        { key:"image_url", label:"Imagem de destaque — link da imagem (opcional)", type:"url", placeholder:"https://…" },
+        publishedField
+      ],
+      columns:[
+        ["Título", p => `<a href="#/post/${p.id}">${esc(p.title)}</a>`],
+        ["Divisão", p => { const d = divisions.find(x => x.id === p.division_id); return d ? esc(d.name) : "—"; }],
+        ["Data", p => fmtDate(p.created_at)],
+        ["No site", p => p.published ? "Sim" : "Escondida"]
+      ],
+      nameOf: p => p.title },
+    { id:"bands", tab:"Bandas", table:"bands", singular:"banda", updatedAt:true,
+      intro:"Cadastre as bandas da assessoria: biografia, fotos, player de música, vídeo, press kit, comprar álbum e contatos. Fotos entram pelo link da imagem, um por linha na galeria.",
+      order:"name.asc", empty:"Nenhuma banda cadastrada ainda.",
+      fields:[
+        { key:"name", label:"Nome da banda", type:"text", required:true },
+        { key:"genre", label:"Gênero", type:"text", required:true,
+          placeholder:"Ex.: Death Metal (use um dos gêneros das divisões para o filtro funcionar)" },
+        { key:"biography", label:"Biografia", type:"textarea", placeholder:"Quem é a banda, trajetória, lançamentos…" },
+        { key:"cover_url", label:"Foto de capa — link da imagem (opcional)", type:"url", placeholder:"https://…" },
+        { key:"gallery_urls", label:"Galeria de fotos — um link de imagem por linha", type:"lines",
+          placeholder:"https://…/foto1.jpg\nhttps://…/foto2.jpg" },
+        { key:"audio_title", label:"Título da faixa do player (opcional)", type:"text" },
+        { key:"audio_url", label:"Áudio do player — link do arquivo (opcional)", type:"url", placeholder:"https://…/faixa.mp3" },
+        { key:"video_title", label:"Título do vídeo (opcional)", type:"text" },
+        { key:"video_youtube_url", label:"Vídeo no YouTube — link (opcional)", type:"url", placeholder:"https://www.youtube.com/watch?v=…" },
+        { key:"video_file_url", label:"Vídeo em arquivo — link direto MP4/WebM (opcional)", type:"url", placeholder:"https://…/video.mp4" },
+        { key:"whatsapp", label:"WhatsApp da banda (com DDD)", type:"tel", placeholder:"Ex.: 11 90000-0000" },
+        { key:"email", label:"E-mail (opcional)", type:"email" },
+        ...socialAdminFields(["instagram","facebook","youtube","bandcamp","spotify","tiktok"]),
+        { key:"press_kit_url", label:"Press kit — link (opcional)", type:"url", placeholder:"https://…" },
+        { key:"buy_album_url", label:"Comprar o álbum — link de venda (opcional)", type:"url", placeholder:"https://…" },
+        publishedField
+      ],
+      columns:[
+        ["Banda", b => `<a href="#/banda/${b.id}">${esc(b.name)}</a>`],
+        ["Gênero", b => esc(b.genre)],
+        ["No site", b => b.published ? "Sim" : "Escondida"]
+      ],
+      nameOf: b => b.name },
+    { id:"band_products", tab:"Produtos das bandas", table:"band_products", singular:"produto da banda",
+      intro:"Produtos vendidos direto por cada banda (CD, camiseta etc.). O pedido cai no WhatsApp da banda cadastrada em Bandas. Preço em reais, ex.: 59,90. Tamanhos e cores separados por vírgula.",
+      order:"created_at.desc", empty:"Nenhum produto de banda cadastrado ainda.",
+      note: bands.length ? "" : "Cadastre uma banda primeiro, na aba Bandas, para poder ligar produtos a ela.",
+      fields:[
+        { key:"band_id", label:"Banda", type:"select", numeric:true, required:true, options:bandOptions },
+        { key:"name", label:"Nome do produto", type:"text", required:true },
+        { key:"description", label:"Descrição curta (opcional)", type:"textarea" },
+        { key:"price_cents", label:"Preço em reais (opcional)", type:"money", placeholder:"Ex.: 59,90" },
+        { key:"photo_url", label:"Foto — link da imagem (opcional)", type:"url", placeholder:"https://…" },
+        { key:"sizes", label:"Tamanhos — separados por vírgula (opcional)", type:"csv", placeholder:"Ex.: P, M, G, GG" },
+        { key:"colors", label:"Cores — separadas por vírgula (opcional)", type:"csv", placeholder:"Ex.: Preto, Branco" },
+        publishedField
+      ],
+      columns:[
+        ["Produto", p => esc(p.name)],
+        ["Banda", p => { const b = bands.find(x => x.id === p.band_id); return b ? esc(b.name) : "—"; }],
+        ["Preço", p => p.price_cents != null ? money(p.price_cents) : "—"],
+        ["No site", p => p.published ? "Sim" : "Escondido"]
+      ],
+      nameOf: p => p.name },
+    { id:"artists", tab:"Artistas", table:"artists", singular:"artista", updatedAt:true,
+      intro:"Cadastre ilustradores e fotógrafos com galeria, biografia, redes sociais e WhatsApp. Por enquanto, as fotos e ilustrações entram pelo link da imagem: cole o endereço (URL) de cada imagem, um por linha, no campo da galeria.",
+      order:"name.asc", empty:"Nenhum artista cadastrado ainda.",
+      fields:[
+        { key:"artist_type", label:"Tipo", type:"select", required:true,
+          options:[["ilustrador","Ilustrador"],["fotografo","Fotógrafo"],["ambos","Ilustrador e fotógrafo"]] },
+        { key:"name", label:"Nome do artista", type:"text", required:true },
+        { key:"style", label:"Estilo (opcional)", type:"text", placeholder:"Ex.: capa de álbum, cartaz, foto de show…" },
+        { key:"biography", label:"Biografia", type:"textarea", placeholder:"Quem é o artista, trabalhos, trajetória…" },
+        { key:"cover_url", label:"Foto de capa — link da imagem (opcional)", type:"url", placeholder:"https://…" },
+        { key:"gallery_urls", label:"Galeria de fotos/ilustrações — um link de imagem por linha", type:"lines",
+          placeholder:"https://…/foto1.jpg\nhttps://…/ilustracao2.jpg" },
+        { key:"whatsapp", label:"WhatsApp (com DDD)", type:"tel", placeholder:"Ex.: 11 90000-0000" },
+        { key:"email", label:"E-mail (opcional)", type:"email" },
+        { key:"city", label:"Cidade (opcional)", type:"text" },
+        { key:"state", label:"UF (opcional)", type:"text", maxlength:2, placeholder:"Ex.: SP" },
+        { key:"portfolio_url", label:"Portfólio / site (opcional)", type:"url", placeholder:"https://…" },
+        ...socialAdminFields(["instagram","facebook","youtube","behance","artstation"]),
+        publishedField
+      ],
+      columns:[
+        ["Nome", a => `<a href="#/artista/${a.id}">${esc(a.name)}</a>`],
+        ["Tipo", a => esc(artistTypeLabel(a.artist_type))],
+        ["Cidade/UF", a => esc([a.city, a.state].filter(Boolean).join("/") || "—")],
+        ["No site", a => a.published ? "Sim" : "Escondido"]
+      ],
+      nameOf: a => a.name },
+    { id:"store_products", tab:"Loja", table:"store_products", singular:"produto da loja", updatedAt:true,
+      intro:"Produtos da Loja do Bunker: até 5 fotos (um link por linha), preço em reais (ex.: 59,90), tamanhos e cores separados por vírgula. Ligue o pedido pelo WhatsApp e/ou o botão Comprar/Pagar conforme o produto.",
+      order:"created_at.desc", empty:"Nenhum produto na loja ainda.",
+      fields:[
+        { key:"name", label:"Nome do produto", type:"text", required:true },
+        { key:"product_type", label:"Tipo de produto", type:"text", required:true, placeholder:"Ex.: Camiseta, CD, Vinil, Patch…" },
+        { key:"description", label:"Descrição (opcional)", type:"textarea" },
+        { key:"price_cents", label:"Preço em reais (opcional)", type:"money", placeholder:"Ex.: 59,90" },
+        { key:"photo_urls", label:"Fotos — até 5, um link de imagem por linha", type:"lines", maxLines:5,
+          placeholder:"https://…/foto1.jpg\nhttps://…/foto2.jpg" },
+        { key:"sizes", label:"Tamanhos — separados por vírgula (opcional)", type:"csv", placeholder:"Ex.: P, M, G, GG" },
+        { key:"colors", label:"Cores — separadas por vírgula (opcional)", type:"csv", placeholder:"Ex.: Preto, Branco" },
+        { key:"whatsapp_enabled", label:"Pedido pelo WhatsApp", type:"bool",
+          options:[["true","Ligado — mostra o botão de pedido"],["false","Desligado"]] },
+        { key:"whatsapp_number", label:"WhatsApp da loja (com DDD)", type:"tel", placeholder:"Ex.: 11 90000-0000" },
+        { key:"payment_enabled", label:"Botão Comprar / Pagar", type:"bool",
+          options:[["true","Ligado — mostra o botão de pagamento"],["false","Desligado"]] },
+        { key:"payment_url", label:"Link de pagamento (Mercado Pago/Pix)", type:"url", placeholder:"https://…" },
+        publishedField
+      ],
+      columns:[
+        ["Produto", p => `<a href="#/produto/${p.id}">${esc(p.name)}</a>`],
+        ["Tipo", p => esc(p.product_type)],
+        ["Preço", p => p.price_cents != null ? money(p.price_cents) : "—"],
+        ["Compra", p => [p.whatsapp_enabled ? "WhatsApp" : "", p.payment_enabled ? "Pagamento" : ""]
+          .filter(Boolean).join(" + ") || "Desligada"],
+        ["No site", p => p.published ? "Sim" : "Escondido"]
+      ],
+      nameOf: p => p.name },
+    { id:"catalogs", tab:"Catálogos", table:"catalogs", singular:"catálogo",
+      intro:"Catálogos da loja para abrir/baixar: título, descrição, link do arquivo e capa.",
+      order:"created_at.desc", empty:"Nenhum catálogo cadastrado ainda.",
+      fields:[
+        { key:"title", label:"Título do catálogo", type:"text", required:true },
+        { key:"description", label:"Descrição (opcional)", type:"textarea" },
+        { key:"file_url", label:"Arquivo do catálogo — link (PDF etc.)", type:"url", required:true, placeholder:"https://…" },
+        { key:"cover_url", label:"Capa — link da imagem (opcional)", type:"url", placeholder:"https://…" },
+        publishedField
+      ],
+      columns:[
+        ["Catálogo", c => esc(c.title)],
+        ["No site", c => c.published ? "Sim" : "Escondido"]
+      ],
+      nameOf: c => c.title },
+    { id:"directory_entries", tab:"Diretório", table:"directory_entries", singular:"cadastro do diretório", updatedAt:true,
+      intro:"Cadastros do Diretório da Cena nas 12 categorias. Galeria com um link de imagem por linha; contatos e redes só aparecem no site quando preenchidos.",
+      order:"name.asc", empty:"Nenhum cadastro no diretório ainda.",
+      fields:[
+        { key:"category", label:"Categoria", type:"select", required:true,
+          options:DIRECTORY_CATEGORIES.map(c => [c, c]) },
+        { key:"name", label:"Nome", type:"text", required:true },
+        { key:"description", label:"Descrição (opcional)", type:"textarea" },
+        { key:"genre", label:"Gênero / área (opcional)", type:"text", placeholder:"Ex.: Death Metal, shows, merch…" },
+        { key:"city", label:"Cidade (opcional)", type:"text" },
+        { key:"state", label:"UF (opcional)", type:"text", maxlength:2, placeholder:"Ex.: SP" },
+        { key:"cover_url", label:"Capa — link da imagem (opcional)", type:"url", placeholder:"https://…" },
+        { key:"gallery_urls", label:"Galeria — um link de imagem por linha", type:"lines",
+          placeholder:"https://…/foto1.jpg\nhttps://…/foto2.jpg" },
+        { key:"whatsapp", label:"WhatsApp (com DDD)", type:"tel", placeholder:"Ex.: 11 90000-0000" },
+        { key:"email", label:"E-mail (opcional)", type:"email" },
+        { key:"website_url", label:"Site (opcional)", type:"url", placeholder:"https://…" },
+        ...socialAdminFields(["instagram","facebook","youtube","tiktok"]),
+        { key:"address", label:"Endereço (opcional)", type:"text" },
+        { key:"opening_hours", label:"Horário de funcionamento (opcional)", type:"text", placeholder:"Ex.: seg a sáb, 10h às 19h" },
+        publishedField
+      ],
+      columns:[
+        ["Nome", e => `<a href="#/diretorio/${e.id}">${esc(e.name)}</a>`],
+        ["Categoria", e => esc(e.category)],
+        ["Cidade/UF", e => esc([e.city, e.state].filter(Boolean).join("/") || "—")],
+        ["No site", e => e.published ? "Sim" : "Escondido"]
+      ],
+      nameOf: e => e.name }
+  ];
+}
+
+function adminFieldHtml(entity, field){
+  const id = "adm-" + entity.id + "-" + field.key;
+  const req = field.required ? " required" : "";
+  const ph = field.placeholder ? ` placeholder="${esc(field.placeholder)}"` : "";
+  let control;
+  if(field.type === "textarea" || field.type === "lines"){
+    control = `<textarea id="${id}"${req}${ph}></textarea>`;
+  }else if(field.type === "select" || field.type === "bool"){
+    control = `<select id="${id}"${req}>${(field.options || []).map(([v,l]) =>
+      `<option value="${esc(v)}">${esc(l)}</option>`).join("")}</select>`;
+  }else{
+    const inputType = field.type === "money" ? "text" : field.type;
+    const extra = (field.type === "money" ? ' inputmode="decimal"' : "") +
+      (field.maxlength ? ` maxlength="${field.maxlength}"` : "");
+    control = `<input id="${id}" type="${inputType}"${req}${ph}${extra}>`;
+  }
+  return `<div><label for="${id}">${esc(field.label)}</label>${control}</div>`;
+}
+function adminFieldValue(entity, field){
+  return document.getElementById("adm-" + entity.id + "-" + field.key).value.trim();
+}
+function adminFillForm(entity, row){
+  document.getElementById("adm-" + entity.id + "-id").value = row ? row.id : "";
+  const socials = (row && row.social_links) || {};
+  const known = entity.fields.filter(f => f.socialKey).map(f => f.socialKey);
+  entity.fields.forEach(field => {
+    const el = document.getElementById("adm-" + entity.id + "-" + field.key);
+    if(!el) return;
+    if(field.socialKey){ el.value = socials[field.socialKey] || ""; return; }
+    if(field.key === "_otherLinks"){
+      el.value = Object.entries(socials).filter(([k,v]) => v && !known.includes(k))
+        .map(([k,v]) => k + " | " + v).join("\n");
+      return;
+    }
+    const v = row ? row[field.key] : null;
+    if(field.type === "lines") el.value = Array.isArray(v) ? v.join("\n") : "";
+    else if(field.type === "csv") el.value = Array.isArray(v) ? v.join(", ") : "";
+    else if(field.type === "money") el.value = centsToInput(v);
+    else if(field.type === "bool") el.value = v === false ? "false" : "true";
+    else el.value = v == null ? "" : v;
+  });
+  document.getElementById("adm-" + entity.id + "-submit").textContent =
+    row ? "Salvar alterações" : "Cadastrar " + entity.singular;
+  document.getElementById("adm-" + entity.id + "-cancel").hidden = !row;
+}
+function adminCollectRow(entity){
+  const row = {};
+  const social_links = {};
+  let hasSocial = false;
+  for(const field of entity.fields){
+    const raw = adminFieldValue(entity, field);
+    if(field.socialKey){
+      hasSocial = true;
+      if(raw) social_links[field.socialKey] = raw;
+      continue;
+    }
+    if(field.key === "_otherLinks"){
+      hasSocial = true;
+      parseLines(raw).forEach(line => {
+        const parts = line.split("|").map(x => x.trim());
+        if(parts.length >= 2 && parts[0] && parts[1]) social_links[parts[0]] = parts[1];
+        else if(parts[0]) social_links["Link"] = parts[0];
+      });
+      continue;
+    }
+    if(field.type === "lines"){
+      const lines = parseLines(raw);
+      if(field.maxLines && lines.length > field.maxLines){
+        throw new Error("São no máximo " + field.maxLines + " fotos neste campo. Apague as linhas a mais e salve de novo.");
+      }
+      row[field.key] = lines;
+    }else if(field.type === "csv"){
+      row[field.key] = parseCsv(raw);
+    }else if(field.type === "money"){
+      const cents = parseMoneyToCents(raw);
+      if(Number.isNaN(cents)) throw new Error("Preço não reconhecido. Use o formato 59,90.");
+      row[field.key] = cents;
+    }else if(field.type === "bool"){
+      row[field.key] = raw === "true";
+    }else if(field.numeric){
+      row[field.key] = raw ? Number(raw) : null;
+    }else if(field.key === "state"){
+      row[field.key] = raw.toUpperCase() || null;
+    }else{
+      row[field.key] = raw || null;
+    }
+  }
+  if(hasSocial) row.social_links = social_links;
+  if(entity.updatedAt) row.updated_at = new Date().toISOString();
+  return row;
+}
+
+async function pageAdmin(activeTab){
   if(!state.session){ location.hash = "#/entrar"; return; }
   if(!isAdmin()){
     app.innerHTML = `<section class="section">${backLink("#/","Início")}
@@ -861,66 +1361,201 @@ async function pageAdmin(){
   loading();
   try{
     const divisions = await getDivisions();
-    const posts = await db.list("posts",
-      "select=id,division_id,title,created_at,published&order=created_at.desc&limit=100");
+    const settings = await getSettings();
+    const probe = await db.list("bands", "select=id,name&order=name.asc").catch(() => []);
+    const entities = adminEntities(divisions, probe || []);
+    const data = {}, errors = {};
+    await Promise.all(entities.map(async entity => {
+      try{
+        data[entity.id] = await db.list(entity.table,
+          "select=*&order=" + entity.order + "&limit=200");
+      }catch(e){ data[entity.id] = []; errors[entity.id] = e; }
+    }));
+    let members = [], membersError = null;
+    try{
+      members = await db.list("profiles",
+        "select=id,display_name,role,blocked,created_at&order=created_at.asc&limit=500");
+    }catch(e){ membersError = e; }
+    const communities = (settings && settings.communities) || {};
+    const tabs = entities.map(e => [e.id, e.tab])
+      .concat([["comunidades","Site e comunidades"],["membros","Membros"]]);
+    const current = tabs.some(([id]) => id === activeTab) ? activeTab : "posts";
+    const entitySection = entity => `
+      <div class="admin-section" data-admin-section="${entity.id}" ${entity.id === current ? "" : "hidden"}>
+        <h2>${esc(entity.tab)}</h2>
+        <p class="muted">${esc(entity.intro)}</p>
+        ${entity.note ? `<p class="panel">${esc(entity.note)}</p>` : ""}
+        ${errors[entity.id]
+          ? `<p class="empty">Não foi possível carregar esta área: ${esc(errors[entity.id].message)}</p>`
+          : `
+        <form class="form wide" id="adm-${entity.id}-form">
+          <input type="hidden" id="adm-${entity.id}-id">
+          ${entity.fields.map(f => adminFieldHtml(entity, f)).join("")}
+          <p class="muted" id="adm-${entity.id}-msg" role="status"></p>
+          <div class="actions">
+            <button class="btn" type="submit" id="adm-${entity.id}-submit">Cadastrar ${esc(entity.singular)}</button>
+            <button class="btn ghost" type="button" id="adm-${entity.id}-cancel" hidden>Cancelar edição</button>
+          </div>
+        </form>
+        <h3 style="margin-top:2.2rem">Cadastrados (${data[entity.id].length})</h3>
+        ${data[entity.id].length ? `<div class="table-wrap"><table>
+          <thead><tr>${entity.columns.map(([label]) => `<th>${esc(label)}</th>`).join("")}<th></th></tr></thead>
+          <tbody>${data[entity.id].map(row => `<tr>
+            ${entity.columns.map(([,fn]) => `<td>${fn(row)}</td>`).join("")}
+            <td><button class="btn small ghost" type="button" data-adm-edit="${entity.id}:${row.id}">Editar</button>
+                <button class="btn small ghost" type="button" data-adm-delete="${entity.id}:${row.id}">Apagar</button></td>
+          </tr>`).join("")}</tbody></table></div>`
+          : `<p class="empty">${esc(entity.empty)}</p>`}`}
+      </div>`;
     app.innerHTML = `<section class="section">
       <p class="breadcrumb"><a href="#/">Início</a> › Admin</p>
       <p class="kicker">Administração</p><h1>Painel admin</h1>
-      <p class="muted">Nesta primeira versão pública, o painel cria e apaga postagens.
-        Bandas, loja e diretório são cadastrados nas próximas etapas.</p>
-      <h2>Nova postagem</h2>
-      <form class="form wide" id="postForm">
-        <div><label for="postDivision">Divisão</label>
-          <select id="postDivision" required>
-            ${divisions.map(d => `<option value="${d.id}">${esc(d.name)} — ${esc(d.genre)}</option>`).join("")}
-          </select></div>
-        <div><label for="postTitle">Título</label>
-          <input id="postTitle" type="text" required></div>
-        <div><label for="postBody">Texto</label>
-          <textarea id="postBody" required></textarea></div>
-        <div><label for="postYoutube">Link do YouTube (opcional)</label>
-          <input id="postYoutube" type="url" placeholder="https://www.youtube.com/watch?v=…"></div>
-        <div><label for="postImage">Imagem de destaque — URL (opcional)</label>
-          <input id="postImage" type="url" placeholder="https://…"></div>
-        <p class="muted" id="postMsg" role="status"></p>
-        <button class="btn" type="submit">Publicar postagem</button>
-      </form>
-      <h2 style="margin-top:2.6rem">Postagens (${posts.length})</h2>
-      ${posts.length ? `<div class="table-wrap"><table>
-        <thead><tr><th>Título</th><th>Divisão</th><th>Data</th><th></th></tr></thead>
-        <tbody>${posts.map(p => {
-          const d = divisions.find(x => x.id === p.division_id);
-          return `<tr><td><a href="#/post/${p.id}">${esc(p.title)}</a></td>
-            <td>${d ? esc(d.name) : "—"}</td><td>${fmtDate(p.created_at)}</td>
-            <td><button class="btn small ghost" type="button" data-delete="${p.id}">Apagar</button></td></tr>`;
-        }).join("")}</tbody></table></div>`
-        : `<p class="empty">Nenhuma postagem ainda.</p>`}
+      <p class="muted">Aqui você cadastra, edita e apaga tudo do site: postagens, bandas e
+        produtos das bandas, artistas, loja e catálogos, diretório, links das comunidades
+        e membros. Fotos e arquivos entram pelo link (URL) por enquanto.</p>
+      <div class="chips admin-tabs" role="tablist" aria-label="Áreas do painel admin">
+        ${tabs.map(([id,label]) => `<button type="button" role="tab" class="chip ${id === current ? "active" : ""}"
+          data-admin-tab="${id}" aria-selected="${id === current}">${esc(label)}</button>`).join("")}
+      </div>
+      ${entities.map(entitySection).join("")}
+      <div class="admin-section" data-admin-section="comunidades" ${current === "comunidades" ? "" : "hidden"}>
+        <h2>Site e comunidades</h2>
+        <p class="muted">Links oficiais das comunidades e redes do bunker. Só os links
+          preenchidos aqui ficam clicáveis no site; deixe em branco o que ainda não existir.</p>
+        <form class="form wide" id="communitiesForm">
+          ${[["whatsapp","WhatsApp — link do grupo/comunidade"],["telegram","Telegram — link do grupo/canal"],
+             ["discord","Discord — link do convite"],["instagram","Instagram — link do perfil"],
+             ["youtube","YouTube — link do canal"],["facebook","Facebook — link da página/grupo"]]
+            .map(([k,label]) => `<div><label for="comm-${k}">${label} (opcional)</label>
+              <input id="comm-${k}" type="url" placeholder="https://…" value="${esc(communities[k] || "")}"></div>`).join("")}
+          <p class="muted" id="communitiesMsg" role="status"></p>
+          <button class="btn" type="submit">Salvar links das comunidades</button>
+        </form>
+      </div>
+      <div class="admin-section" data-admin-section="membros" ${current === "membros" ? "" : "hidden"}>
+        <h2>Membros</h2>
+        <p class="muted">Quem se cadastrou no site. Você pode bloquear/desbloquear um membro
+          (bloqueado não comenta) e promover ou rebaixar administradores. E-mails não são
+          mostrados aqui nem no site.</p>
+        ${membersError ? `<p class="empty">Não foi possível carregar os membros: ${esc(membersError.message)}</p>`
+          : members.length ? `<div class="table-wrap"><table>
+            <thead><tr><th>Nome</th><th>Papel</th><th>Situação</th><th>Cadastro</th><th></th></tr></thead>
+            <tbody>${members.map(m => {
+              const self = state.session && m.id === state.session.user.id;
+              return `<tr>
+                <td>${esc(m.display_name || "Membro")}${self ? " (você)" : ""}</td>
+                <td>${m.role === "admin" ? "Administrador" : "Membro"}</td>
+                <td>${m.blocked ? "Bloqueado" : "Ativo"}</td>
+                <td>${fmtDate(m.created_at)}</td>
+                <td>${self ? `<span class="muted">Sua conta</span>` : `
+                  <button class="btn small ghost" type="button" data-member-block="${m.id}:${m.blocked ? "0" : "1"}">
+                    ${m.blocked ? "Desbloquear" : "Bloquear"}</button>
+                  <button class="btn small ghost" type="button" data-member-role="${m.id}:${m.role === "admin" ? "member" : "admin"}">
+                    ${m.role === "admin" ? "Rebaixar a membro" : "Promover a admin"}</button>`}
+                </td></tr>`;
+            }).join("")}</tbody></table></div>`
+          : `<p class="empty">Nenhum membro cadastrado ainda.</p>`}
+      </div>
     </section>`;
-    document.getElementById("postForm").addEventListener("submit", async ev => {
-      ev.preventDefault();
-      const msg = document.getElementById("postMsg");
-      msg.textContent = "Publicando…";
-      try{
-        await db.insert("posts", {
-          division_id: Number(document.getElementById("postDivision").value),
-          title: document.getElementById("postTitle").value.trim(),
-          body: document.getElementById("postBody").value.trim(),
-          youtube_url: document.getElementById("postYoutube").value.trim() || null,
-          image_url: document.getElementById("postImage").value.trim() || null,
-          author_id: state.session.user.id,
-          published: true
+    document.querySelectorAll("[data-admin-tab]").forEach(btn =>
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("[data-admin-tab]").forEach(b => {
+          b.classList.toggle("active", b === btn);
+          b.setAttribute("aria-selected", String(b === btn));
         });
-        msg.textContent = "Postagem publicada.";
-        pageAdmin();
-      }catch(e){ msg.textContent = "Não foi possível publicar: " + e.message; }
-    });
-    document.querySelectorAll("[data-delete]").forEach(btn =>
-      btn.addEventListener("click", async () => {
-        if(!confirm("Apagar esta postagem? Essa ação não tem volta.")) return;
+        document.querySelectorAll("[data-admin-section]").forEach(sec =>
+          sec.hidden = sec.dataset.adminSection !== btn.dataset.adminTab);
+      }));
+    entities.forEach(entity => {
+      if(errors[entity.id]) return;
+      const form = document.getElementById("adm-" + entity.id + "-form");
+      adminFillForm(entity, null);
+      document.getElementById("adm-" + entity.id + "-cancel")
+        .addEventListener("click", () => {
+          adminFillForm(entity, null);
+          document.getElementById("adm-" + entity.id + "-msg").textContent = "";
+        });
+      form.addEventListener("submit", async ev => {
+        ev.preventDefault();
+        const msg = document.getElementById("adm-" + entity.id + "-msg");
+        const editingId = document.getElementById("adm-" + entity.id + "-id").value;
+        let row;
+        try{ row = adminCollectRow(entity); }
+        catch(e){ msg.textContent = e.message; return; }
+        if(entity.id === "posts" && !editingId) row.author_id = state.session.user.id;
+        msg.textContent = editingId ? "Salvando…" : "Cadastrando…";
         try{
-          await db.remove("posts", "id=eq." + btn.dataset.delete);
-          pageAdmin();
+          if(editingId) await db.update(entity.table, "id=eq." + encodeURIComponent(editingId), row);
+          else await db.insert(entity.table, row);
+          msg.textContent = editingId ? "Alterações salvas." : "Cadastro feito.";
+          pageAdmin(entity.id);
+        }catch(e){
+          msg.textContent = "Não foi possível salvar: " + e.message;
+        }
+      });
+    });
+    document.querySelectorAll("[data-adm-edit]").forEach(btn =>
+      btn.addEventListener("click", () => {
+        const [entityId, rowId] = btn.dataset.admEdit.split(":");
+        const entity = entities.find(e => e.id === entityId);
+        const row = (data[entityId] || []).find(r => String(r.id) === rowId);
+        if(entity && row){
+          adminFillForm(entity, row);
+          document.getElementById("adm-" + entity.id + "-form")
+            .scrollIntoView({ behavior:"smooth", block:"start" });
+        }
+      }));
+    document.querySelectorAll("[data-adm-delete]").forEach(btn =>
+      btn.addEventListener("click", async () => {
+        const [entityId, rowId] = btn.dataset.admDelete.split(":");
+        const entity = entities.find(e => e.id === entityId);
+        const row = (data[entityId] || []).find(r => String(r.id) === rowId);
+        const name = row ? entity.nameOf(row) : "este cadastro";
+        if(!confirm("Apagar " + name + "? Essa ação não tem volta.")) return;
+        try{
+          await db.remove(entity.table, "id=eq." + encodeURIComponent(rowId));
+          pageAdmin(entityId);
         }catch(e){ alert("Não foi possível apagar: " + e.message); }
+      }));
+    document.getElementById("communitiesForm").addEventListener("submit", async ev => {
+      ev.preventDefault();
+      const msg = document.getElementById("communitiesMsg");
+      const value = {};
+      ["whatsapp","telegram","discord","instagram","youtube","facebook"].forEach(k => {
+        const v = document.getElementById("comm-" + k).value.trim();
+        if(v) value[k] = v;
+      });
+      msg.textContent = "Salvando…";
+      try{
+        await db.upsert("site_settings",
+          { key:"communities", value, updated_at:new Date().toISOString() }, "key");
+        state.settings = null;
+        msg.textContent = "Links das comunidades salvos. Eles já aparecem no site.";
+      }catch(e){ msg.textContent = "Não foi possível salvar: " + e.message; }
+    });
+    document.querySelectorAll("[data-member-block]").forEach(btn =>
+      btn.addEventListener("click", async () => {
+        const [memberId, flag] = btn.dataset.memberBlock.split(":");
+        const member = members.find(m => m.id === memberId);
+        const blocking = flag === "1";
+        if(!confirm((blocking ? "Bloquear " : "Desbloquear ") +
+          (member ? (member.display_name || "este membro") : "este membro") + "?")) return;
+        try{
+          await db.update("profiles", "id=eq." + encodeURIComponent(memberId), { blocked: blocking });
+          pageAdmin("membros");
+        }catch(e){ alert("Não foi possível atualizar o membro: " + e.message); }
+      }));
+    document.querySelectorAll("[data-member-role]").forEach(btn =>
+      btn.addEventListener("click", async () => {
+        const [memberId, role] = btn.dataset.memberRole.split(":");
+        const member = members.find(m => m.id === memberId);
+        if(!confirm((role === "admin" ? "Promover " : "Rebaixar ") +
+          (member ? (member.display_name || "este membro") : "este membro") +
+          (role === "admin" ? " a administrador do bunker?" : " a membro comum?"))) return;
+        try{
+          await db.update("profiles", "id=eq." + encodeURIComponent(memberId), { role });
+          pageAdmin("membros");
+        }catch(e){ alert("Não foi possível atualizar o membro: " + e.message); }
       }));
   }catch(e){ app.innerHTML = `<section class="section">${errorBox(e)}</section>`; }
 }
@@ -941,6 +1576,8 @@ function route(){
   else if(head === "post" && arg){ setActiveNav("divisoes"); pagePost(arg); }
   else if(head === "bandas"){ setActiveNav("bandas"); pageBands(); }
   else if(head === "banda" && arg){ setActiveNav("bandas"); pageBand(arg); }
+  else if(head === "artistas"){ setActiveNav("artistas"); pageArtists(); }
+  else if(head === "artista" && arg){ setActiveNav("artistas"); pageArtist(arg); }
   else if(head === "loja"){ setActiveNav("loja"); pageStore(); }
   else if(head === "produto" && arg){ setActiveNav("loja"); pageProduct(arg); }
   else if(head === "diretorio" && arg){ setActiveNav("diretorio"); pageDirectoryEntry(arg); }
@@ -949,7 +1586,7 @@ function route(){
   else if(head === "entrar"){ setActiveNav(""); authForm("entrar"); }
   else if(head === "cadastrar"){ setActiveNav(""); authForm("cadastrar"); }
   else if(head === "admin"){ setActiveNav(""); pageAdmin(); }
-  else if(DOCS[head]){ setActiveNav(""); pageDoc(head); }
+  else if(typeof UB_DOCS !== "undefined" && UB_DOCS[head]){ setActiveNav(""); pageDoc(head); }
   else{
     setActiveNav("");
     app.innerHTML = `<section class="section">${backLink("#/","Início")}

@@ -395,3 +395,45 @@ textarea{min-height:130px;resize:vertical}
 /* Páginas internas começam logo abaixo do cabeçalho, como no Forum */
 #app>section.section:first-child{margin-top:2rem}
 @media(min-width:640px){#app>section.section:first-child{margin-top:3rem}}
+
+/* Galeria de artistas + imagem ampliada */
+.artist-gallery .gallery-item{padding:0;border:1px solid var(--border);background:#111;
+  cursor:pointer;min-height:44px}
+.artist-gallery .gallery-item img{width:100%;height:190px;object-fit:cover;display:block;border:0}
+.artist-gallery .gallery-item:hover{border-color:var(--accent)}
+.lightbox{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.92);
+  display:flex;align-items:center;justify-content:center;padding:1rem}
+.lightbox[hidden]{display:none}
+.lightbox img{max-width:100%;max-height:calc(100vh - 6rem);object-fit:contain;
+  border:1px solid var(--border);background:#000}
+.lightbox-close{position:absolute;top:1rem;right:1rem;min-height:48px;padding:.65rem 1.1rem;
+  background:var(--accent-strong);color:var(--on-accent);border:1px solid var(--accent-strong);
+  cursor:pointer;font-family:"Barlow Condensed","Barlow",sans-serif;font-size:16px;
+  font-weight:700;text-transform:uppercase;letter-spacing:.05em}
+
+/* Admin completo: abas e seções */
+.admin-tabs{margin:1.4rem 0 2rem}
+.admin-section{margin-top:1rem}
+.admin-section h2{margin-top:1.6rem}
+.admin-section .form{margin-top:1.2rem}
+
+/* Documentos oficiais: índice e seções recolhíveis */
+.doc-index{margin:1rem 0 1.4rem;padding-left:1.4rem;display:grid;gap:.35rem}
+.doc-index-link{background:none;border:0;padding:.35rem 0;min-height:44px;color:var(--text);
+  font:inherit;text-align:left;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.doc-index-link:hover{color:var(--red-bright)}
+.doc-sections{border:1px solid var(--border);margin-top:1.4rem}
+.doc-section{background:var(--surface)}
+.doc-section+.doc-section{border-top:1px solid var(--border)}
+.doc-section summary{display:flex;cursor:pointer;list-style:none;align-items:flex-start;gap:.6rem;
+  padding:1rem;font-family:"Barlow Condensed","Barlow",sans-serif;font-size:22px;line-height:26px;
+  font-weight:600;text-transform:uppercase;min-height:44px}
+.doc-section summary::-webkit-details-marker{display:none}
+.doc-section summary .plus{color:var(--accent)}
+.doc-body{padding:0 1rem 1.4rem 2.2rem;color:var(--dim);font-size:15px;line-height:1.7}
+.doc-body p{margin:.7rem 0}
+.doc-list{margin:.7rem 0;padding-left:1.3rem;display:grid;gap:.5rem}
+.doc-callout{margin:1rem 0}
+.doc-table{margin:1rem 0}
+.doc-table th,.doc-table td{text-align:left;vertical-align:top}
+@media (max-width:640px){.doc-body{padding-left:1rem}}

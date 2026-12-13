@@ -1,0 +1,615 @@
+"use strict";
+/* Underground Bunker — textos oficiais completos de Regulamento, Privacidade e Termos.
+   Extraídos dos documentos .docx oficiais do Igor (ver campo "source" de cada documento).
+   Termos adaptado dos dois termos oficiais, sem campos em branco de formulário. */
+const UB_DOCS = {
+ "regulamento": {
+  "title": "Regulamento",
+  "subtitle": "Regulamento Geral e Código de Convivência — ambientes físicos, virtuais e relações entre participantes",
+  "summary": "As regras de convivência de todos os espaços do Underground Bunker: respeito entre membros, papéis e limites de representação, moderação, relatos e consequências. Quem participa compromete-se a ler e respeitar estas regras.",
+  "source": "Regulamento_Geral_e_Codigo_de_Convivencia_Underground_Bunker_v1.0.docx",
+  "sections": [
+   {
+    "title": "Apresentação",
+    "blocks": [
+     {
+      "type": "callout",
+      "text": "COMPROMISSO COLETIVO: O Underground Bunker existe para compartilhar música, pesquisa, criação e convivência. O desacordo é bem-vindo quando é honesto e respeitoso; abuso, intimidação e violação de direitos não são parte da cena que queremos construir."
+     }
+    ]
+   },
+   {
+    "title": "1. Finalidade, alcance e leitura obrigatória",
+    "blocks": [
+     {
+      "type": "p",
+      "text": "Este regulamento vale para todos os espaços vinculados ao Underground Bunker e suas divisões: perfis e redes sociais, grupos de Telegram, Discord ou plataformas semelhantes, canais de mensagem, encontros, shows, feiras, sessões de escuta, oficinas, atividades parceiras e interações interpessoais iniciadas a partir do coletivo. Ele se aplica a seguidores, participantes, colaboradores, convidados, organizadores, moderadores e responsáveis de núcleo."
+     },
+     {
+      "type": "p",
+      "text": "Quem participa compromete-se a ler e respeitar estas regras. As plataformas também têm regras próprias; este documento não as substitui. Situações que envolvam risco imediato, possível crime ou urgência médica devem ser encaminhadas aos serviços competentes e à segurança do local quando necessário."
+     }
+    ]
+   },
+   {
+    "title": "2. Papéis e limites de representação",
+    "blocks": [
+     {
+      "type": "table",
+      "rows": [
+       [
+        "PAPEL",
+        "O QUE SIGNIFICA"
+       ],
+       [
+        "Seguidor / participante",
+        "Acompanha conteúdos, debates ou encontros. Deve seguir as regras de convivência."
+       ],
+       [
+        "Colaborador",
+        "Contribui com texto, imagem, evento, pesquisa, moderação ou projeto específico. Responde por sua própria criação e conduta."
+       ],
+       [
+        "Responsável de núcleo",
+        "Ajuda a organizar uma divisão, canal ou atividade. Deve conhecer o protocolo de moderação e agir sem favoritismo."
+       ],
+       [
+        "Moderador / administradora",
+        "Aplica regras, reduz riscos, registra ocorrências e comunica decisões. Não é autoridade policial, terapeuta nem juiz."
+       ],
+       [
+        "Representante oficial",
+        "Só existe quando indicado de modo expresso pelo coletivo para uma função definida. Ninguém se torna representante apenas por participar ou usar o nome."
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "title": "3. Regras gerais de convivência",
+    "blocks": [
+     {
+      "type": "bullet",
+      "text": "Trate pessoas com dignidade, inclusive em discordâncias sobre música, política cultural, estética, identidade, gosto ou trajetória de cena."
+     },
+     {
+      "type": "bullet",
+      "text": "Respeite limites, consentimento e privacidade. Não pressione alguém a interagir, consumir álcool ou outras substâncias, compartilhar contatos, enviar material íntimo ou permanecer em um ambiente que deseja deixar."
+     },
+     {
+      "type": "bullet",
+      "text": "Não pratique, normalize ou tolere racismo, xenofobia, antissemitismo, islamofobia, misoginia, LGBTQIA+fobia, capacitismo, intolerância religiosa, discriminação de classe, assédio, perseguição ou qualquer discurso de ódio."
+     },
+     {
+      "type": "bullet",
+      "text": "Não ameace, intimide, exponha dados pessoais, faça chantagem, difame de forma maliciosa, incentive ataque coletivo ou use a comunidade para conflitos pessoais."
+     },
+     {
+      "type": "bullet",
+      "text": "A estética underground, sombria ou militarizada do coletivo é cultural e simbólica. Ela não autoriza propaganda, recrutamento ou apoio a ideologias fascistas, nazistas, supremacistas, organizações violentas ou violência real."
+     },
+     {
+      "type": "bullet",
+      "text": "Críticas a obras, bandas, cenas e escolhas editoriais são permitidas; ataques pessoais, humilhação e desqualificação de identidades não são."
+     },
+     {
+      "type": "bullet",
+      "text": "Dê crédito e peça autorização para usar obras, imagens, textos, gravações, capturas de tela ou relatos de outras pessoas."
+     }
+    ]
+   },
+   {
+    "title": "4. Regras para ambientes virtuais",
+    "blocks": [
+     {
+      "type": "bullet",
+      "text": "Publique no canal e na divisão adequados; evite flood, spam, correntes, links maliciosos, publicidade invasiva e autopromoção fora dos espaços destinados a isso."
+     },
+     {
+      "type": "bullet",
+      "text": "Não compartilhe conversas privadas, telas, mensagens de voz, fotos ou dados de alguém sem autorização. O fato de algo estar em um grupo não significa autorização para republicar fora dele."
+     },
+     {
+      "type": "bullet",
+      "text": "Não envie conteúdo sexual explícito, violento ou potencialmente traumático fora de contexto, sem aviso claro e sem observar as regras da plataforma e do canal."
+     },
+     {
+      "type": "bullet",
+      "text": "Não use contas falsas, bots, doxxing, brigading, falsificação de identidade ou manipulação de votação/engajamento para prejudicar pessoas ou debates."
+     },
+     {
+      "type": "bullet",
+      "text": "Em discussões tensas, faça pausas, use o canal de moderação e evite transformar divergência em disputa pública. A moderação pode encerrar comentários, colocar o canal em pausa, silenciar ou remover mensagens para manter o espaço seguro."
+     }
+    ]
+   },
+   {
+    "title": "5. Regras para encontros e atividades físicas",
+    "blocks": [
+     {
+      "type": "bullet",
+      "text": "Respeite a equipe do local, regras de acesso, horários, capacidade, saídas de emergência e orientações de segurança."
+     },
+     {
+      "type": "bullet",
+      "text": "Não toque, fotografe, filme, siga ou aborde alguém de maneira invasiva. Solicite consentimento antes de registrar e respeite uma resposta negativa sem insistência."
+     },
+     {
+      "type": "bullet",
+      "text": "Não leve armas ou objetos destinados a ferir pessoas. Em caso de risco, a prioridade é afastar-se, buscar apoio da organização/local e acionar serviços competentes."
+     },
+     {
+      "type": "bullet",
+      "text": "O uso de álcool ou outras substâncias não justifica comportamento abusivo. Organizadores podem interromper o acesso, pedir saída ou chamar segurança quando houver risco, perturbação grave ou descumprimento das regras do local."
+     },
+     {
+      "type": "bullet",
+      "text": "Cuide do espaço comum: não danifique materiais, instalações, equipamentos, acervos ou pertences de terceiros. Quem causar dano pode ser responsabilizado conforme o caso."
+     },
+     {
+      "type": "bullet",
+      "text": "Menores de idade devem observar a classificação do evento, regras do local e, quando necessário, estar acompanhados por responsável legal."
+     }
+    ]
+   },
+   {
+    "title": "6. Convivência entre colaboradores e núcleos",
+    "blocks": [
+     {
+      "type": "bullet",
+      "text": "Distribua autoria, tarefas e créditos de modo transparente. Não use acesso, prestígio ou posição no coletivo para obter trabalho, favores, relações ou vantagens indevidas."
+     },
+     {
+      "type": "bullet",
+      "text": "Informe conflitos de interesse: amizade íntima, relação afetiva, vínculo comercial, conflito anterior ou participação direta em uma denúncia podem exigir afastamento da decisão."
+     },
+     {
+      "type": "bullet",
+      "text": "Divergências editoriais, financeiras ou de organização devem ser tratadas com registro simples de acordos, prazos e responsáveis. Ninguém deve assumir obrigações em nome do coletivo sem alinhamento prévio."
+     },
+     {
+      "type": "bullet",
+      "text": "Não há obrigação de disponibilidade constante. Respeite limites, pausas, saúde e vida pessoal de colaboradores e moderadores."
+     }
+    ]
+   },
+   {
+    "title": "7. Como pedir ajuda, relatar um problema ou discordar de uma decisão",
+    "blocks": [
+     {
+      "type": "p",
+      "text": "Relatos podem ser feitos pelo canal designado do coletivo: [a ser indicado pela administração]. Sempre que possível, informe o que ocorreu, onde, quando, quem estava envolvido, se há risco atual e quais evidências ou testemunhas existem. Relatar de boa-fé nunca deve gerar retaliação. Também é possível pedir apenas acolhimento, orientação ou uma pausa, sem necessariamente abrir procedimento formal."
+     },
+     {
+      "type": "callout",
+      "text": "PRIVACIDADE: Relatos e registros serão acessados apenas por quem precisar atuar no caso, no limite necessário. Não é possível prometer sigilo absoluto se houver risco concreto, dever legal ou necessidade de proteger alguém; quando possível, a pessoa será informada antes de qualquer compartilhamento necessário."
+     }
+    ]
+   },
+   {
+    "title": "8. Medidas diante de descumprimentos",
+    "blocks": [
+     {
+      "type": "p",
+      "text": "As medidas consideram gravidade, contexto, repetição, impacto, risco atual e disposição para reparar. Não existe obrigação de aplicar todas as etapas em ordem; situações graves podem exigir ação imediata."
+     },
+     {
+      "type": "table",
+      "rows": [
+       [
+        "NÍVEL",
+        "MEDIDAS POSSÍVEIS"
+       ],
+       [
+        "Orientação",
+        "Esclarecimento de regra, pedido de ajuste, mediação voluntária, remoção de conteúdo ou encerramento de conversa."
+       ],
+       [
+        "Advertência",
+        "Aviso formal, registro do ocorrido, restrição temporária de postagem ou participação, exigência de ajuste de crédito/conduta."
+       ],
+       [
+        "Suspensão",
+        "Silenciamento, retirada de função, bloqueio temporário de canal, impedimento de participar de atividade específica ou pausa de colaboração."
+       ],
+       [
+        "Desligamento / banimento",
+        "Remoção de grupo, encerramento de colaboração, proibição de uso dos espaços e revogação de permissões. Aplicável sobretudo em casos graves, repetidos ou de risco."
+       ],
+       [
+        "Ação urgente",
+        "Separação física, retirada imediata do local, bloqueio preventivo, preservação de evidências e contato com segurança, serviços de emergência ou autoridades, quando cabível."
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "title": "9. Garantias de procedimento",
+    "blocks": [
+     {
+      "type": "bullet",
+      "text": "Proteção imediata da pessoa afetada vem antes da conveniência do grupo ou da reputação do coletivo."
+     },
+     {
+      "type": "bullet",
+      "text": "Quando for seguro e adequado, a pessoa apontada será informada sobre a regra e terá oportunidade razoável de apresentar sua versão."
+     },
+     {
+      "type": "bullet",
+      "text": "Quem tiver conflito de interesse não participa da análise ou da decisão. Banimentos permanentes devem, sempre que possível, ser avaliados por pelo menos duas pessoas responsáveis sem conflito."
+     },
+     {
+      "type": "bullet",
+      "text": "A comunidade não fará “tribunal público”: informações pessoais e detalhes sensíveis não devem ser expostos além do necessário para proteger pessoas e comunicar uma decisão."
+     },
+     {
+      "type": "bullet",
+      "text": "É possível solicitar revisão por escrito em até 30 dias, salvo quando a medida proteger alguém de risco, quando houver assédio continuado ou quando a reabertura do contato for inadequada."
+     }
+    ]
+   },
+   {
+    "title": "10. Dados, registros e atualização das regras",
+    "blocks": [
+     {
+      "type": "p",
+      "text": "O coletivo deve registrar somente o necessário para administrar grupos, eventos e incidentes: data, fato relatado, medidas adotadas e comunicações essenciais. Dados sensíveis ou evidências devem ser guardados com acesso restrito e descartados quando deixarem de ser necessários, observadas as obrigações aplicáveis. Este regulamento será revisto periodicamente ou quando a experiência indicar necessidade de melhoria."
+     },
+     {
+      "type": "p",
+      "text": "Versão 1.0 • 18 de agosto de 2026 • Para leitura e aceitação por participantes e colaboradores."
+     }
+    ]
+   }
+  ]
+ },
+ "privacidade": {
+  "title": "Privacidade",
+  "subtitle": "Política de Privacidade e Retenção de Dados — coleta mínima, finalidade clara e acesso controlado",
+  "summary": "Como o Underground Bunker trata dados pessoais: coleta apenas do necessário, finalidade clara, acesso controlado, segurança e direitos de informação, correção e exclusão quando cabíveis.",
+  "source": "02_Politica_de_Privacidade_e_Retencao_de_Dados_Underground_Bunker_v1.0.docx",
+  "sections": [
+   {
+    "title": "Apresentação",
+    "blocks": [
+     {
+      "type": "callout",
+      "text": "ESCOPO: Aplica-se a formulários, mailing, inscrições, grupos, termos assinados, imagens de eventos, contatos de colaboradores e relatos de incidentes."
+     }
+    ]
+   },
+   {
+    "title": "1. Dados e finalidades",
+    "blocks": [
+     {
+      "type": "table",
+      "rows": [
+       [
+        "DADO",
+        "FINALIDADE",
+        "ACESSO / PRAZO"
+       ],
+       [
+        "Nome e contato",
+        "Responder mensagens, organizar participação, enviar informações solicitadas.",
+        "Núcleo responsável; enquanto necessário para a relação ou até pedido de exclusão, salvo obrigação aplicável."
+       ],
+       [
+        "Termos, autorizações e créditos",
+        "Comprovar permissão de uso e autoria.",
+        "Núcleo editorial/arquivo; pelo período necessário à obra e defesa de direitos."
+       ],
+       [
+        "Imagem e voz em eventos",
+        "Divulgação e arquivo, apenas quando houver base adequada e informação prévia.",
+        "Equipe autorizada; conforme termo/aviso do evento."
+       ],
+       [
+        "Relatos de incidentes",
+        "Proteger pessoas, aplicar regras e prevenir retaliação.",
+        "Equipe mínima sem conflito; retenção restrita e revisada periodicamente."
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "title": "2. Regras de tratamento",
+    "blocks": [
+     {
+      "type": "bullet",
+      "text": "Coletar apenas o necessário, informar a finalidade, evitar reutilização incompatível e manter dados corretos."
+     },
+     {
+      "type": "bullet",
+      "text": "Não vender, alugar, publicar ou compartilhar contatos, documentos ou relatos sem necessidade, autorização ou outra base aplicável."
+     },
+     {
+      "type": "bullet",
+      "text": "Dados sensíveis e evidências de incidentes exigem acesso ainda mais limitado; não devem circular em grupos comuns, drives públicos ou dispositivos sem proteção."
+     },
+     {
+      "type": "bullet",
+      "text": "Pessoas podem solicitar informação, correção, atualização ou exclusão quando cabível pelo canal: [a ser indicado pela administração]."
+     }
+    ]
+   },
+   {
+    "title": "3. Segurança e incidentes de dados",
+    "blocks": [
+     {
+      "type": "bullet",
+      "text": "Usar contas institucionais quando possível, senhas exclusivas, autenticação em dois fatores e permissões mínimas."
+     },
+     {
+      "type": "bullet",
+      "text": "Revogar acessos de quem deixa uma função; revisar acessos trimestralmente."
+     },
+     {
+      "type": "bullet",
+      "text": "Em caso de perda, vazamento ou acesso indevido, conter o problema, registrar o fato, avaliar pessoas afetadas e buscar orientação técnica/jurídica se necessário."
+     }
+    ]
+   },
+   {
+    "title": "4. Responsável e revisão",
+    "blocks": [
+     {
+      "type": "p",
+      "text": "Responsável interno pelo canal de dados: [a ser indicado pela administração]. Esta política deve ser publicada em linguagem clara e revisada quando surgirem novos canais, formulários, eventos ou finalidades."
+     },
+     {
+      "type": "p",
+      "text": "Referência orientativa: LGPD e materiais da ANPD. Versão 1.0 • 18 de agosto de 2026."
+     }
+    ]
+   }
+  ]
+ },
+ "termos": {
+  "title": "Termos",
+  "subtitle": "Uso responsável do nome, das divisões e dos materiais gráficos; autorização e licença de uso de conteúdo, imagem, voz e obra",
+  "summary": "Os compromissos de quem usa o nome, as divisões e os materiais gráficos do bunker e as regras de autorização e licença de uso de conteúdo, imagem, voz e obra nos canais do coletivo.",
+  "source": "Termo_de_Compromisso_de_Uso_Responsavel_UndergroundBunker.docx + Termo_de_Autorizacao_e_Licenca_de_Uso_UndergroundBunker.docx (adaptado, sem campos de formulário)",
+  "sections": [
+   {
+    "title": "Apresentação",
+    "blocks": [
+     {
+      "type": "p",
+      "text": "Estes Termos reúnem, em linguagem de leitura pública, o Termo de Compromisso de Uso Responsável e o Termo de Autorização e Licença de Uso de Conteúdo, Imagem, Voz e Obra do Underground Bunker. Eles valem para quem usa o nome, as divisões e os materiais gráficos do coletivo e para quem autoriza o uso de conteúdo, imagem, voz ou obra nos canais do bunker."
+     },
+     {
+      "type": "callout",
+      "text": "FUNÇÃO DESTE TERMO: Este termo registra que a pessoa usuária leu e aceita o Guia de Uso Responsável do Underground Bunker. Ele não transfere a titularidade dos nomes ou logos, nem transforma o projeto da pessoa em iniciativa oficial do coletivo."
+     },
+     {
+      "type": "p",
+      "text": "Nome do coletivo, divisões e materiais gráficos. Modelo para publicações, fascículos, arquivos, eventos e canais do coletivo."
+     }
+    ]
+   },
+   {
+    "title": "1. Declaração de ciência e uso responsável",
+    "blocks": [
+     {
+      "type": "p",
+      "text": "Declaro que recebi ou tive acesso ao Guia de Uso Responsável do Nome, das Divisões e do Material Gráfico do Underground Bunker e que compreendo sua finalidade. Solicito autorização gratuita, não exclusiva, pessoal e revogável para usar os elementos autorizados apenas no projeto informado ao coletivo e nos limites do Guia."
+     },
+     {
+      "type": "p",
+      "text": "A autorização de uso pode abranger o nome Underground Bunker, o nome de uma divisão e arquivos gráficos como logo, selo, assinatura visual e capa-base, conforme o que for autorizado em cada caso."
+     }
+    ]
+   },
+   {
+    "title": "2. Compromissos da pessoa usuária",
+    "blocks": [
+     {
+      "type": "bullet",
+      "text": "Usarei o nome, a divisão e os arquivos gráficos de boa-fé, preservando sua integridade e a clareza de leitura."
+     },
+     {
+      "type": "bullet",
+      "text": "Darei os créditos apropriados ao Underground Bunker, à divisão correspondente e a autores de materiais de terceiros."
+     },
+     {
+      "type": "bullet",
+      "text": "Não me apresentarei como representante oficial, porta-voz, sócio, empregado ou parceiro institucional do coletivo sem autorização expressa."
+     },
+     {
+      "type": "bullet",
+      "text": "Assumirei integralmente a responsabilidade pelo meu projeto, produto, evento, venda, atendimento, obrigações legais e direitos de terceiros."
+     },
+     {
+      "type": "bullet",
+      "text": "Não usarei a identidade do coletivo para discriminação, assédio, discurso de ódio, fraude, propaganda/recrutamento de grupos violentos ou conteúdos incompatíveis com o Guia."
+     },
+     {
+      "type": "bullet",
+      "text": "Não registrarei, depositarei, monopolizarei, venderei isoladamente ou alegarei propriedade sobre nomes, logos, arquivos ou identidades do coletivo."
+     },
+     {
+      "type": "bullet",
+      "text": "Comunicarei eventuais reclamações, conflitos, erros de crédito ou necessidade de correção e atenderei pedidos razoáveis de ajuste ou retirada."
+     }
+    ]
+   },
+   {
+    "title": "3. Transparência sobre o projeto",
+    "blocks": [
+     {
+      "type": "p",
+      "text": "Quem usa o nome, uma divisão ou materiais gráficos do coletivo deve informar com transparência a forma de uso pretendida — por exemplo divulgação digital, impresso, evento, produto à venda ou audiovisual/áudio —, o crédito que será usado e o prazo previsto de uso."
+     },
+     {
+      "type": "p",
+      "text": "Se houver venda, devem ser informados o produto ou serviço, o preço e o canal de venda. O uso vale pelo prazo autorizado ou enquanto o projeto estiver ativo, sujeito ao Guia e à revogação prevista nestes Termos."
+     }
+    ]
+   },
+   {
+    "title": "4. Suspensão e revogação do uso responsável",
+    "blocks": [
+     {
+      "type": "p",
+      "text": "Reconheço que a autorização poderá ser suspensa ou revogada, com comunicação escrita, se eu descumprir este termo ou o Guia, violar direitos de terceiros, induzir o público a erro, gerar risco a pessoas ou comprometer de forma relevante a integridade do coletivo. Comprometo-me a interromper novos usos e promover os ajustes ou retiradas solicitados dentro do prazo razoável informado pelo coletivo, sem prejuízo das responsabilidades aplicáveis."
+     }
+    ]
+   },
+   {
+    "title": "5. Dados pessoais e comunicações",
+    "blocks": [
+     {
+      "type": "p",
+      "text": "Autorizo o uso dos dados fornecidos ao coletivo apenas para identificação, comunicação e guarda deste termo. Posso solicitar atualização ou correção dos dados pelo canal indicado pelo coletivo. Este termo pode ser assinado física ou eletronicamente, preservando-se uma cópia para cada parte."
+     },
+     {
+      "type": "callout",
+      "text": "MENORES DE IDADE: Se a pessoa usuária tiver menos de 18 anos, este termo deve ser assinado também pelo responsável legal, com identificação e comprovação de representação. Projetos com marca registrada, exclusividade, licença formal, internacionalização ou valor comercial relevante podem exigir instrumento jurídico específico."
+     },
+     {
+      "type": "p",
+      "text": "Anexo obrigatório: Guia de Uso Responsável do Nome, das Divisões e do Material Gráfico do Underground Bunker, versão vigente."
+     }
+    ]
+   },
+   {
+    "title": "6. Autorização e licença de uso de conteúdo, imagem, voz e obra",
+    "blocks": [
+     {
+      "type": "p",
+      "text": "Quando uma pessoa — o Titular — autoriza o Underground Bunker a usar conteúdo, imagem, voz ou obra, o material autorizado deve ser identificado com precisão: título ou descrição, tipo de material (fotografia/imagem, vídeo, gravação de voz/áudio, música/fonograma, performance, ilustração/arte, texto, design ou outro), arquivos, links e data."
+     },
+     {
+      "type": "p",
+      "text": "O Titular declara que é titular dos direitos necessários ou que possui as autorizações dos demais titulares, intérpretes, fotografados e demais envolvidos."
+     },
+     {
+      "type": "callout",
+      "text": "Para cessão patrimonial exclusiva, obras com coautores, artistas vinculados a editora/selo, menores de idade, usos comerciais relevantes ou circulação internacional, recomenda-se revisão por advogado(a)."
+     }
+    ]
+   },
+   {
+    "title": "Cláusula 1 — Objeto da autorização",
+    "blocks": [
+     {
+      "type": "p",
+      "text": "O Titular autoriza o Bunker a utilizar o material identificado na autorização, exclusivamente nos limites deste termo e para as finalidades descritas nos usos autorizados. Esta autorização abrange os direitos patrimoniais que o Titular efetivamente detenha sobre o material; não transfere direitos morais de autoria, integridade ou reivindicação da obra."
+     }
+    ]
+   },
+   {
+    "title": "Cláusula 2 — Modalidade de outorga",
+    "blocks": [
+     {
+      "type": "p",
+      "text": "A autorização indica apenas uma modalidade de outorga:"
+     },
+     {
+      "type": "bullet",
+      "text": "LICENÇA NÃO EXCLUSIVA: o Titular mantém a titularidade e pode usar, licenciar ou autorizar o mesmo material a terceiros."
+     },
+     {
+      "type": "bullet",
+      "text": "LICENÇA EXCLUSIVA: o Bunker será o único autorizado dentro dos limites deste termo."
+     },
+     {
+      "type": "bullet",
+      "text": "CESSÃO PATRIMONIAL: o Titular cede ao Bunker os direitos patrimoniais expressamente indicados neste termo, nos limites de tempo, território, preço e modalidades de uso aqui definidos. A cessão não abrange direitos morais, que permanecem vinculados ao autor."
+     }
+    ]
+   },
+   {
+    "title": "Cláusula 3 — Usos autorizados",
+    "blocks": [
+     {
+      "type": "p",
+      "text": "Os usos permitidos são os indicados na autorização, entre: postagem em redes sociais e site; fascículos e anuários digitais; impressão e distribuição física; divulgação de eventos e encontros; arquivo histórico do coletivo; exposição/projeção em eventos; material promocional e produtos; inclusão em vídeo, podcast ou produção audiovisual; ou outro uso expressamente indicado."
+     },
+     {
+      "type": "p",
+      "text": "O Bunker poderá fazer adaptações técnicas necessárias ao formato — por exemplo, corte, redimensionamento, legendagem, compressão, correção de cor ou trecho de áudio — sem alteração que prejudique a honra, reputação ou integridade autoral do Titular."
+     }
+    ]
+   },
+   {
+    "title": "Cláusula 4 — Finalidade, prazo e território",
+    "blocks": [
+     {
+      "type": "p",
+      "text": "A finalidade específica, o prazo e o território são os definidos na autorização de cada material. As modalidades autorizadas são apenas as existentes e indicadas neste instrumento."
+     }
+    ]
+   },
+   {
+    "title": "Cláusula 5 — Remuneração",
+    "blocks": [
+     {
+      "type": "p",
+      "text": "A autorização pode ser gratuita, sem remuneração; onerosa, no valor e nas condições combinados; ou envolver outra contrapartida expressamente indicada. Salvo previsão expressa na autorização, este termo não cria participação em receitas, royalties, vínculo empregatício, sociedade ou exclusividade além da modalidade de outorga indicada."
+     }
+    ]
+   },
+   {
+    "title": "Cláusula 6 — Crédito e identificação",
+    "blocks": [
+     {
+      "type": "p",
+      "text": "O crédito será dado na forma indicada pelo Titular: acompanhando todo uso viável, constando em ficha técnica, legenda ou créditos gerais, com uso de pseudônimo ou sem crédito público, a pedido do Titular. A ausência de crédito por limitação técnica ou erro material não significa renúncia de autoria e deverá ser corrigida em usos futuros quando possível."
+     }
+    ]
+   },
+   {
+    "title": "Cláusula 7 — Imagem, voz, nome e dados pessoais",
+    "blocks": [
+     {
+      "type": "p",
+      "text": "Quando o material identificar ou tornar identificável uma pessoa, o Titular autoriza também o uso de sua imagem, voz, nome artístico e demais dados estritamente necessários à finalidade indicada. O Bunker compromete-se a tratar tais dados de forma compatível com este termo e a manter um canal de contato para solicitações do Titular. Esta cláusula não autoriza usos para finalidade diferente da informada, salvo nova autorização ou outra base legal aplicável."
+     }
+    ]
+   },
+   {
+    "title": "Cláusula 8 — Declarações e responsabilidades",
+    "blocks": [
+     {
+      "type": "p",
+      "text": "O Titular declara que as informações prestadas são verdadeiras e que o uso autorizado não viola direitos de terceiros. Havendo coautoria, participação artística, música preexistente, fonograma de terceiro, imagem de outra pessoa ou qualquer restrição contratual, o Titular deverá informar nas restrições e créditos da autorização e obter as autorizações necessárias antes da entrega. O Bunker não fica autorizado a usar materiais que tenham sido obtidos ou disponibilizados de forma ilícita."
+     }
+    ]
+   },
+   {
+    "title": "Cláusula 9 — Revogação, encerramento e arquivo",
+    "blocks": [
+     {
+      "type": "p",
+      "text": "A revogação de licença ou autorização deverá ser comunicada por escrito ao contato do Bunker indicado na autorização. A retirada produzirá efeitos para novos usos dentro do prazo definido no instrumento, sem prejuízo de edições já impressas, materiais já distribuídos, registros históricos e obrigações previamente assumidas, observados os direitos legais aplicáveis. A cessão patrimonial, se indicada, seguirá as condições próprias deste instrumento e a legislação aplicável."
+     }
+    ]
+   },
+   {
+    "title": "Cláusula 10 — Disposições finais",
+    "blocks": [
+     {
+      "type": "p",
+      "text": "Qualquer alteração deste termo deverá ser feita por escrito. As partes buscarão resolver divergências por diálogo antes de recorrer a medidas formais, ressalvadas as competências legais aplicáveis."
+     },
+     {
+      "type": "p",
+      "text": "Restrições, créditos e autorizações de terceiros — como coautores, músicos, intérpretes, fotógrafos, pessoas retratadas, selos, editoras, licenças, arquivos de referência e limites de edição — devem ser informados na autorização de cada material."
+     },
+     {
+      "type": "callout",
+      "text": "MENORES DE IDADE: Se o Titular tiver menos de 18 anos, este termo deve ser assinado também por pai, mãe ou responsável legal, com identificação e comprovação de representação. Não use este modelo como substituto de orientação jurídica para situações envolvendo menores, conflitos de titularidade ou exploração comercial relevante."
+     },
+     {
+      "type": "p",
+      "text": "Referências normativas orientativas: Lei nº 9.610/1998, especialmente arts. 22, 24, 27, 29, 49 e 50; Código Civil, art. 20; Constituição Federal, art. 5º, X; Lei nº 13.709/2018 (LGPD), especialmente arts. 7º, 8º e 14."
+     }
+    ]
+   }
+  ]
+ }
+};
