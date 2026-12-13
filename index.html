@@ -5,16 +5,21 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Underground Bunker — Abrigar. Proteger. Preservar.</title>
 <meta name="description" content="Underground Bunker: estrutura cultural subterrânea para abrigar, organizar e preservar a música underground. Escolha a divisão que quer fazer parte.">
+<link rel="icon" href="assets/selo-ub.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
 <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
-<header class="topbar">
-  <a class="brand" href="#/" aria-label="Underground Bunker — início">
-    <span class="brand-seal" aria-hidden="true">UB</span>
-    <span class="brand-name">Underground<br>Bunker</span>
-  </a>
-  <button class="menu-toggle" id="menuToggle" aria-expanded="false" aria-controls="mainNav">Menu</button>
+<header class="site-header">
+  <div class="header-inner">
+    <a class="header-logo" href="#/" aria-label="Underground Bunker — início">
+      <img src="assets/selo-ub.jpg" alt="Selo circular UB do Underground Bunker">
+    </a>
+    <div class="header-actions" id="navAuth"></div>
+  </div>
   <nav class="main-nav" id="mainNav" aria-label="Navegação principal">
     <a href="#/" data-nav="inicio">Início</a>
     <a href="#/divisoes" data-nav="divisoes">Divisões</a>
@@ -22,37 +27,47 @@
     <a href="#/loja" data-nav="loja">Loja</a>
     <a href="#/diretorio" data-nav="diretorio">Diretório</a>
     <a href="#/comunidades" data-nav="comunidades">Comunidades</a>
-    <span class="nav-auth" id="navAuth"></span>
   </nav>
+  <div class="hazard-stripes header-hazard" aria-hidden="true"></div>
 </header>
-<main id="conteudo" tabindex="-1">
+<main id="conteudo" class="page" tabindex="-1">
   <div id="app" aria-live="polite">
     <section class="section"><p class="loading">Carregando o bunker…</p></section>
   </div>
-</main>
-<footer class="footer">
-  <div class="footer-grid">
-    <div>
-      <p class="footer-brand">Underground Bunker</p>
-      <p class="footer-motto">Abrigar. Proteger. Preservar.</p>
+  <footer class="site-footer">
+    <div class="hazard-stripes footer-hazard" aria-hidden="true"></div>
+    <div class="footer-panel texture-paper">
+      <div class="footer-flex">
+        <div>
+          <p class="footer-motto">Abrigar. Proteger. Preservar.</p>
+          <p class="footer-sub">Underground Bunker — fórum e blog da música underground, uma divisão para cada frente.</p>
+          <p class="footer-seal">Selo · Podridão Organizada</p>
+        </div>
+        <div class="footer-navs">
+          <nav class="footer-nav" aria-label="Seções do site">
+            <p class="footer-nav-title">Mapa</p>
+            <ul>
+              <li><a href="#/divisoes"><span class="arr">→</span> Divisões</a></li>
+              <li><a href="#/bandas"><span class="arr">→</span> Bandas</a></li>
+              <li><a href="#/loja"><span class="arr">→</span> Loja</a></li>
+              <li><a href="#/diretorio"><span class="arr">→</span> Diretório da Cena</a></li>
+              <li><a href="#/comunidades"><span class="arr">→</span> Comunidades</a></li>
+            </ul>
+          </nav>
+          <nav class="footer-nav" aria-label="Documentos">
+            <p class="footer-nav-title">Documentos</p>
+            <ul>
+              <li><a href="#/regulamento"><span class="arr">→</span> Regulamento</a></li>
+              <li><a href="#/privacidade"><span class="arr">→</span> Privacidade</a></li>
+              <li><a href="#/termos"><span class="arr">→</span> Termos</a></li>
+            </ul>
+          </nav>
+        </div>
+      </div>
     </div>
-    <nav aria-label="Seções do site">
-      <p class="footer-title">Mapa</p>
-      <a href="#/divisoes">Divisões</a>
-      <a href="#/bandas">Bandas</a>
-      <a href="#/loja">Loja</a>
-      <a href="#/diretorio">Diretório da Cena</a>
-      <a href="#/comunidades">Comunidades</a>
-    </nav>
-    <nav aria-label="Documentos">
-      <p class="footer-title">Documentos</p>
-      <a href="#/regulamento">Regulamento</a>
-      <a href="#/privacidade">Privacidade</a>
-      <a href="#/termos">Termos</a>
-    </nav>
-  </div>
-</footer>
-<button class="back-top" id="backTop" type="button" aria-label="Voltar ao topo">↑ Topo</button>
+  </footer>
+</main>
+<button class="back-to-top" id="backTop" type="button" aria-label="Voltar ao topo">↑ Topo</button>
 <script src="app.js"></script>
 </body>
 </html>

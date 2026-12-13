@@ -108,15 +108,15 @@ function renderNavAuth(){
   const el = document.getElementById("navAuth");
   if(state.session){
     el.innerHTML = `<span class="nav-user">${esc(displayName())}</span>` +
-      (isAdmin() ? `<a class="btn small ghost" href="#/admin">Admin</a>` : "") +
-      `<button class="btn small" id="logoutBtn" type="button">Sair</button>`;
+      (isAdmin() ? `<a class="btn-login" href="#/admin">Admin</a>` : "") +
+      `<button class="btn-register" id="logoutBtn" type="button">Sair</button>`;
     document.getElementById("logoutBtn").addEventListener("click", () => {
       saveSession(null); state.profile = null; renderNavAuth();
       location.hash = "#/"; route();
     });
   }else{
-    el.innerHTML = `<a class="btn small ghost" href="#/entrar">Entrar</a>
-      <a class="btn small" href="#/cadastrar">Cadastrar</a>`;
+    el.innerHTML = `<a class="btn-login" href="#/entrar">Entrar</a>
+      <a class="btn-register" href="#/cadastrar">Cadastrar</a>`;
   }
 }
 
@@ -140,10 +140,26 @@ function communityLinks(settings){
   const c = (settings && settings.communities) || {};
   const defs = [["whatsapp","WhatsApp"],["telegram","Telegram"],["discord","Discord"],
     ["instagram","Instagram"],["youtube","YouTube"],["facebook","Facebook"]];
-  return defs.filter(([k]) => c[k]).map(([k,label]) =>
-    `<a class="btn ghost" href="${esc(c[k])}" target="_blank" rel="noopener">${label}</a>`);
+  const items = defs.map(([k,label]) => c[k]
+    ? `<li><a class="social-item" href="${esc(c[k])}" target="_blank" rel="noopener">${label}</a></li>`
+    : `<li class="social-item" aria-hidden="true">${label}</li>`).join("");
+  const any = defs.some(([k]) => c[k]);
+  return `<div class="social-bar" aria-label="Comunidades e redes sociais do Underground Bunker">
+    <div class="social-flex">
+      <p class="social-label">Comunidades e redes</p>
+      <ul class="social-list">${items}</ul>
+      ${any ? "" : `<p class="social-note">Nenhum link configurado ainda. Os ícones das comunidades e redes sociais aparecem aqui assim que os links forem cadastrados no painel admin, em “Site e comunidades”.</p>`}
+    </div></div>`;
 }
 
+function sectionHead(index, title, note){
+  return `<div><div class="section-head-top">
+    <span class="section-index" aria-hidden="true">${index}</span>
+    <span class="section-brand">Underground Bunker</span>
+    <span class="hazard-stripes section-rule" aria-hidden="true"></span></div>
+    <h2>${esc(title)}</h2>
+    ${note ? `<p class="section-note">${esc(note)}</p>` : ""}</div>`;
+}
 function errorBox(err){
   return `<div class="error-box" role="alert"><h3>Algo não carregou</h3>
     <p>${esc(err && err.message ? err.message : "Erro inesperado.")}</p>
@@ -151,97 +167,167 @@ function errorBox(err){
 }
 function loading(){ app.innerHTML = `<section class="section"><p class="loading">Carregando…</p></section>`; }
 function backLink(href,label){
-  return `<p class="back-btn"><a class="btn ghost small" href="${href}">← Voltar para ${esc(label)}</a></p>`;
+  return `<p class="back-btn"><a class="back-link" href="${href}">← Voltar para ${esc(label)}</a></p>`;
 }
 function divisionCard(d){
-  return `<a class="card" href="#/divisao/${esc(d.slug)}">
-    <span class="division-seal" aria-hidden="true">UB</span>
-    <h3>${esc(d.name)}</h3><p class="genre">${esc(d.genre)}</p>
-    ${d.description ? `<p class="muted">${esc(d.description)}</p>` : ""}</a>`;
+  return `<a class="division-card" href="#/divisao/${esc(d.slug)}">
+    <span class="corner stripes-red" aria-hidden="true"></span>
+    <img class="seal" src="assets/selo-ub.jpg" alt="" aria-hidden="true" loading="lazy">
+    <span class="division-name">${esc(d.name)}</span>
+    <span class="division-genre">${esc(d.genre)}</span>
+    ${d.description ? `<span class="division-counts">${esc(d.description)}</span>` : ""}
+    <span class="division-enter">Entrar →</span></a>`;
 }
 function postCard(p, divisions){
   const div = (divisions || []).find(d => d.id === p.division_id);
-  return `<a class="card" href="#/post/${p.id}">
-    ${p.image_url ? `<img class="cover" src="${esc(p.image_url)}" alt="" loading="lazy">` : ""}
-    <h3>${esc(p.title)}</h3>
-    <p class="muted">${div ? esc(div.name) + " · " : ""}${fmtDate(p.created_at)}</p></a>`;
+  return `<a class="post-card" href="#/post/${p.id}">
+    ${p.image_url ? `<div class="post-media"><img src="${esc(p.image_url)}" alt="" loading="lazy"></div>` : ""}
+    <div class="post-body-card">
+      ${div ? `<p class="post-division">${esc(div.name)}</p>` : ""}
+      <h3 class="post-title">${esc(p.title)}</h3>
+      ${p.body ? `<p class="post-excerpt">${esc(String(p.body).slice(0,220))}</p>` : ""}
+      <p class="post-meta"><span>${fmtDate(p.created_at)}</span><span class="post-open">Ler →</span></p>
+    </div></a>`;
 }
 
 /* ---------- Home ---------- */
 async function pageHome(){
   loading();
   let divisions = [], posts = [], settings = {}, loadError = null;
+  const counts = { bands:0, products:0, directory:0 };
   try{
-    [divisions, posts, settings] = await Promise.all([
+    const [divs, postRows, setts, bandRows, productRows, dirRows] = await Promise.all([
       getDivisions(),
-      db.list("posts","select=id,division_id,title,image_url,created_at&published=eq.true&order=created_at.desc&limit=6"),
-      getSettings()
+      db.list("posts","select=id,division_id,title,body,image_url,created_at&published=eq.true&order=created_at.desc&limit=6"),
+      getSettings(),
+      db.list("bands","select=id&published=eq.true").catch(() => []),
+      db.list("store_products","select=id&published=eq.true").catch(() => []),
+      db.list("directory_entries","select=id&published=eq.true").catch(() => [])
     ]);
+    divisions = divs; posts = postRows; settings = setts;
+    counts.bands = (bandRows || []).length;
+    counts.products = (productRows || []).length;
+    counts.directory = (dirRows || []).length;
   }catch(e){ loadError = e; }
-  const genreBar = GENRES.map(g => esc(g)).join("<b>✕</b>");
-  const links = communityLinks(settings);
+  const chunk = `<span class="marquee-chunk">${GENRES.map((g,i) =>
+    `<span class="marquee-genre"><span>${esc(g)}</span><span class="x">${i % 2 === 0 ? "✕" : "+"}</span></span>`).join("")}</span>`;
+  const steps = [
+    ["01","Escolha a divisão","Percorra o Mapa do Bunker e entre nas frentes dos gêneros que você quer acompanhar."],
+    ["02","Cadastre-se e entre","Crie a sua conta uma única vez: ela vale para todas as divisões do bunker."],
+    ["03","Leia, comente, colabore","Leia as postagens, assista aos vídeos e entre na conversa nos comentários de cada frente."]
+  ];
+  const faqs = [
+    ["Preciso de conta para ler as postagens?","Não. A leitura é aberta: qualquer pessoa pode entrar numa divisão e ler. A conta é necessária para comentar e participar da conversa."],
+    ["Posso fazer parte de mais de uma divisão?","Sim. O cadastro é único e vale para o bunker inteiro — você escolhe quantas frentes quiser acompanhar."],
+    ["Quem publica as postagens?","As postagens de cada divisão são publicadas pela administração do Underground Bunker. Membros participam comentando e colaborando nas comunidades."],
+    ["Como entro nos grupos de WhatsApp, Telegram e Discord?","Os links oficiais ficam na seção Comunidades desta página, assim que os grupos forem abertos."]
+  ];
+  const about = "O Underground Bunker é uma estrutura cultural subterrânea criada para abrigar, organizar e preservar a música underground, reunindo comunidade, arquivo, identidade e ação cultural fora da superfície convencional.";
   app.innerHTML = `
-  <section class="hero">
-    <p class="kicker">Underground Bunker</p>
-    <h1>A superfície desaba.<br><span>O bunker se organiza.</span></h1>
-    <p class="hero-lead">O Underground Bunker é uma estrutura cultural subterrânea criada para
-      abrigar, organizar e preservar a música underground, reunindo comunidade, arquivo,
-      identidade e ação cultural fora da superfície convencional.</p>
-    <p><strong>Abrigar. Proteger. Preservar.</strong></p>
-    <div class="hero-actions">
-      <a class="btn" href="#/divisoes">Escolha a divisão</a>
-      <a class="btn ghost" href="${state.session ? "#/bandas" : "#/cadastrar"}">${state.session ? "Conheça as bandas" : "Entrar / Cadastrar"}</a>
+  <section class="hero texture-paper">
+    <p class="hero-kicker animate-rise">Grupo mãe · Música underground</p>
+    <div class="hero-grid">
+      <div class="animate-rise" style="min-width:0">
+        <h1>A superfície<br>desaba.<br><span style="color:var(--accent)">O bunker</span><br>se <span class="marker">organiza.</span></h1>
+        <p class="hero-tagline">${about}</p>
+        <div class="hero-buttons">
+          <a class="btn-hero-primary" href="#/divisoes">Escolha a divisão ↓</a>
+          <a class="btn-hero-ghost" href="${state.session ? "#/bandas" : "#/entrar"}">${state.session ? "Conheça as bandas" : "Entrar / Cadastrar"}</a>
+        </div>
+        <p class="hero-motto">Abrigar. Proteger. Preservar.</p>
+      </div>
+      <figure class="hero-figure animate-rise">
+        <img src="assets/logo-oficial.jpg" alt="Logotipo oficial do Underground Bunker: cogumelo nuclear sobre o nome Underground Bunker">
+      </figure>
+    </div>
+    <div class="marquee" aria-hidden="true"><div class="marquee-track animate-marquee">${chunk}${chunk}</div></div>
+  </section>
+
+  <div class="social-wrap">${communityLinks(settings)}</div>
+
+  <section id="manifesto" class="section">
+    ${sectionHead("01","O que é")}
+    <div class="about-grid">
+      <div class="about-text">
+        <p>${about}</p>
+        <p>Esta página é a porta de entrada: abaixo, no Mapa do Bunker, estão as divisões por gênero. Escolha as frentes de que você quer fazer parte e siga os sons que são os seus.</p>
+      </div>
+      <blockquote class="manifesto">
+        <span class="big-x" aria-hidden="true">✕</span>
+        <p>Mas abaixo dessa superfície ainda existe abrigo. Ainda existe fogo. Ainda existe quem escute o estrondo da queda sem confundir ruína com fim.</p>
+        <footer>Manifesto · Underground Bunker</footer>
+      </blockquote>
     </div>
   </section>
-  <div class="genre-bar" aria-hidden="true"><span class="genre-bar-inner">${genreBar}<b>✕</b>${genreBar}<b>✕</b></span></div>
+
   <section class="section">
-    <p class="kicker">O que é</p>
-    <h2>Abaixo da superfície ainda existe abrigo</h2>
-    <p class="post-body">Mas abaixo dessa superfície ainda existe abrigo. Ainda existe fogo.
-Ainda existe quem escute o estrondo da queda sem confundir ruína com fim.</p>
-    <p class="muted">Se você entende que o underground não é resto, mas território vivo, esta
-      chamada é para você. Entre no mapa do bunker. Escolha sua frente. Traga sua escuta, sua
-      técnica, sua memória, sua raiva, sua disciplina e sua vontade de construir.</p>
+    ${sectionHead("02","Como funciona")}
+    <ol class="steps">
+      ${steps.map(([n,t,d]) => `<li><p class="step-n">${n}</p><h3>${t}</h3><p>${d}</p></li>`).join("")}
+    </ol>
   </section>
-  <section class="section">
-    <p class="kicker">Como funciona</p><h2>Três passos para entrar</h2>
-    <div class="steps">
-      <div class="step"><p class="num">01</p><h3>Escolha a divisão</h3>
-        <p class="muted">Cada divisão guarda um gênero e a sua frente de batalha.</p></div>
-      <div class="step"><p class="num">02</p><h3>Cadastre-se e entre</h3>
-        <p class="muted">Crie sua conta de membro para comentar e participar.</p></div>
-      <div class="step"><p class="num">03</p><h3>Leia, comente, colabore</h3>
-        <p class="muted">Acompanhe as postagens, as bandas e o diretório da cena.</p></div>
-    </div>
-  </section>
+
   <section class="section" id="mapa">
-    <p class="kicker">Mapa do Bunker</p>
-    <h2>Escolha a divisão que quer fazer parte</h2>
+    ${sectionHead("03","Escolha a divisão que quer fazer parte","Mapa do Bunker: uma divisão para cada frente, cada uma com suas postagens, vídeos e comentários.")}
     ${loadError ? errorBox(loadError) :
-      (divisions.length ? `<div class="grid">${divisions.map(divisionCard).join("")}</div>`
-        : `<p class="empty">As divisões ainda não foram carregadas. Tente recarregar a página.</p>`)}
+      (divisions.length ? `<div class="division-grid">${divisions.map(divisionCard).join("")}</div>`
+        : `<p class="empty-note">As divisões ainda não foram carregadas. Tente recarregar a página.</p>`)}
   </section>
-  <section class="section">
-    <p class="kicker">Universo da cena</p><h2>Além do fórum</h2>
-    <div class="callouts">
-      <a class="card" href="#/bandas"><h3>Bandas</h3>
-        <p class="muted">Assessoria das bandas: biografia, música, vídeo, press kit e produtos.</p></a>
-      <a class="card" href="#/loja"><h3>Loja do Bunker</h3>
-        <p class="muted">Produtos e catálogos, com pedido pelo WhatsApp ou link de pagamento.</p></a>
-      <a class="card" href="#/diretorio"><h3>Diretório da Cena</h3>
-        <p class="muted">Selos, estúdios, lojas, locais de shows e quem faz a cena acontecer.</p></a>
+
+  <section class="section" aria-label="Últimas postagens">
+    ${sectionHead("04","Últimas do bunker")}
+    ${loadError ? "" : (posts.length
+      ? `<div class="recent-grid">${posts.map(p => postCard(p, divisions)).join("")}</div>`
+      : `<p class="empty-note">Ainda não há postagens publicadas. As primeiras frentes estão se organizando — volte em breve.</p>`)}
+  </section>
+
+  <section class="section" aria-label="Assessoria de bandas">
+    <div class="callout-panel texture-paper">
+      <p class="callout-kicker">Assessoria de bandas</p>
+      <h2>Bandas do bunker</h2>
+      <p class="callout-text">Página de divulgação de cada banda: fotos, biografia, press kit, contatos diretos e uma faixa para ouvir. Gostou do som? Apoie a cena e compre o álbum direto com a banda.${counts.bands ? ` ${counts.bands} ${counts.bands === 1 ? "banda já está" : "bandas já estão"} no catálogo.` : ""}</p>
+      <a class="btn-hero-primary" href="#/bandas">Ver as bandas →</a>
     </div>
   </section>
-  <section class="section">
-    <p class="kicker">Últimas do bunker</p><h2>Postagens recentes</h2>
-    ${loadError ? "" : (posts.length
-      ? `<div class="grid wide">${posts.map(p => postCard(p, divisions)).join("")}</div>`
-      : `<p class="empty">Ainda não há postagens publicadas. As primeiras frentes estão se organizando — volte em breve.</p>`)}
+
+  <section class="section" aria-label="Loja do Bunker">
+    <div class="callout-panel texture-paper">
+      <p class="callout-kicker">Loja do Bunker</p>
+      <h2>Loja do bunker</h2>
+      <p class="callout-text">Produtos e catálogos do bunker, com fotos, tamanhos e cores. Peça pelo WhatsApp ou pague pelo link de pagamento, conforme cada produto.${counts.products ? ` ${counts.products} ${counts.products === 1 ? "produto já está" : "produtos já estão"} na loja.` : ""}</p>
+      <a class="btn-hero-primary" href="#/loja">Abrir a loja →</a>
+    </div>
   </section>
-  <section class="section">
-    <p class="kicker">Comunidades</p><h2>Comunidades e redes</h2>
-    ${links.length ? `<div class="actions">${links.join("")}</div>`
-      : `<p class="empty">Os links das comunidades ainda não foram configurados. Em breve, WhatsApp, Telegram e as redes do bunker aparecem aqui.</p>`}
+
+  <section class="section" aria-label="Diretório da Cena">
+    <div class="callout-panel texture-paper">
+      <p class="callout-kicker">Indexador da cena</p>
+      <h2>Diretório da Cena</h2>
+      <p class="callout-text">Quem faz a cena acontecer, num lugar só: gravadoras e selos, estúdios, lojas e distros, locais de shows, bares, ilustradores, fotógrafos, artistas gráficos, canais do YouTube, zines, podcasts e produtores. Busque por nome, categoria ou cidade/estado e fale direto com cada cadastro.${counts.directory ? ` ${counts.directory} ${counts.directory === 1 ? "cadastro já está" : "cadastros já estão"} no diretório.` : ""}</p>
+      <a class="btn-hero-primary" href="#/diretorio">Abrir o diretório →</a>
+    </div>
+  </section>
+
+  <section id="comunidades" class="section" aria-label="Comunidades e redes sociais">
+    ${sectionHead("05","Comunidades","A conversa continua fora das postagens: grupos e redes do bunker.")}
+    <div style="margin-top:1.5rem">${communityLinks(settings)}</div>
+  </section>
+
+  <section id="participar" class="section">
+    ${sectionHead("06","Chamada aberta")}
+    <div class="call-panel texture-paper">
+      <p>Se você entende que o underground não é resto, mas território vivo, esta chamada é para você. Entre no mapa do bunker. Escolha sua frente. Apresente sua função. Traga sua escuta, sua técnica, sua memória, sua raiva, sua disciplina e sua vontade de construir.</p>
+      <div class="call-buttons">
+        <a class="btn-hero-primary" href="#/divisoes">Entrar no mapa →</a>
+        <a class="btn-hero-ghost" href="${state.session ? "#/bandas" : "#/cadastrar"}">${state.session ? "Ver as bandas" : "Cadastrar-se"}</a>
+      </div>
+    </div>
+    <div class="faq">
+      <h3>Perguntas frequentes</h3>
+      <div class="faq-list">
+        ${faqs.map(([q,a]) => `<details><summary><span class="plus" aria-hidden="true">+</span><span>${q}</span></summary><p>${a}</p></details>`).join("")}
+      </div>
+    </div>
   </section>`;
 }
 
@@ -254,7 +340,7 @@ async function pageDivisions(){
       <p class="breadcrumb"><a href="#/">Início</a> › Divisões</p>
       <p class="kicker">Mapa do Bunker</p>
       <h1>Escolha a divisão que quer fazer parte</h1>
-      <div class="grid">${divisions.map(divisionCard).join("")}</div></section>`;
+      <div class="division-grid">${divisions.map(divisionCard).join("")}</div></section>`;
   }catch(e){ app.innerHTML = `<section class="section">${errorBox(e)}</section>`; }
 }
 
@@ -266,14 +352,19 @@ async function pageDivision(slug){
     if(!d){ app.innerHTML = `<section class="section">${backLink("#/divisoes","Divisões")}
       <p class="empty">Divisão não encontrada.</p></section>`; return; }
     const posts = await db.list("posts",
-      "select=id,division_id,title,image_url,created_at&published=eq.true&division_id=eq." +
+      "select=id,division_id,title,body,image_url,created_at&published=eq.true&division_id=eq." +
       d.id + "&order=created_at.desc");
     app.innerHTML = `<section class="section">
       <p class="breadcrumb"><a href="#/">Início</a> › <a href="#/divisoes">Divisões</a> › ${esc(d.name)}</p>
       ${backLink("#/divisoes","Divisões")}
-      <span class="division-seal" aria-hidden="true">UB</span>
-      <h1>${esc(d.name)}</h1><p class="genre" style="color:var(--red-bright);font-weight:700;text-transform:uppercase">${esc(d.genre)}</p>
-      ${d.description ? `<p class="muted">${esc(d.description)}</p>` : ""}
+      <div class="division-header">
+        <img src="assets/selo-ub.jpg" alt="" aria-hidden="true">
+        <div style="min-width:0;flex:1">
+          <h1>${esc(d.name)}</h1><p class="genre">${esc(d.genre)}</p>
+          ${d.description ? `<p class="desc">${esc(d.description)}</p>` : ""}
+        </div>
+      </div>
+      <div class="social-wrap">${communityLinks(await getSettings())}</div>
       <h2 style="margin-top:2rem">Postagens</h2>
       ${posts.length ? `<div class="grid wide">${posts.map(p => postCard(p, divisions)).join("")}</div>`
         : `<p class="empty">Ainda não há postagens nesta divisão. A frente está se organizando.</p>`}
@@ -653,14 +744,12 @@ async function pageDirectoryEntry(id){
 async function pageCommunities(){
   loading();
   const settings = await getSettings();
-  const links = communityLinks(settings);
   app.innerHTML = `<section class="section">
     <p class="breadcrumb"><a href="#/">Início</a> › Comunidades</p>
     <p class="kicker">Comunidades e redes</p><h1>Comunidades</h1>
-    <p class="muted">Os grupos e redes oficiais do Underground Bunker.</p>
-    ${links.length ? `<div class="actions">${links.join("")}</div>`
-      : `<p class="empty">Os links das comunidades ainda não foram configurados.
-         Assim que forem publicados, WhatsApp, Telegram, Discord e as redes aparecem aqui.</p>`}
+    <p class="list-intro">A conversa continua fora das postagens: grupos e redes do bunker.</p>
+    <div class="hazard-stripes list-hazard" aria-hidden="true"></div>
+    <div class="social-wrap">${communityLinks(settings)}</div>
   </section>`;
 }
 
@@ -844,8 +933,6 @@ function setActiveNav(key){
 function route(){
   const hash = location.hash.replace(/^#/, "") || "/";
   const parts = hash.split("/").filter(Boolean);
-  document.getElementById("mainNav").classList.remove("open");
-  document.getElementById("menuToggle").setAttribute("aria-expanded","false");
   window.scrollTo(0,0);
   const [head, arg] = parts;
   if(!head){ setActiveNav("inicio"); pageHome(); }
@@ -872,11 +959,6 @@ function route(){
 }
 
 /* ---------- Inicialização ---------- */
-document.getElementById("menuToggle").addEventListener("click", function(){
-  const nav = document.getElementById("mainNav");
-  const open = nav.classList.toggle("open");
-  this.setAttribute("aria-expanded", String(open));
-});
 const backTop = document.getElementById("backTop");
 window.addEventListener("scroll", () => {
   backTop.classList.toggle("show", window.scrollY > 320);
