@@ -421,9 +421,12 @@ async function pagePost(id){
       ${backLink(div ? "#/divisao/" + div.slug : "#/", div ? div.name : "Início")}
       <h1>${esc(p.title)}</h1>
       <p class="muted">${div ? esc(div.name) + " · " : ""}${fmtDate(p.created_at)}</p>
-      ${p.image_url ? `<img class="hero-img" src="${esc(p.image_url)}" alt="">` : ""}
-      ${youtubeEmbed(p.youtube_url, p.title)}
+      ${(() => { const thumb = youtubeId(p.youtube_url);
+        const hero = p.image_url || (thumb ? `https://img.youtube.com/vi/${thumb}/maxresdefault.jpg` : "");
+        return hero ? `<img class="hero-img" src="${esc(hero)}" alt="">` : ""; })()}
       <div class="post-body">${esc(p.body)}</div>
+      ${youtubeId(p.youtube_url) ? `<h2 style="margin-top:2.4rem">Assista</h2>
+      ${youtubeEmbed(p.youtube_url, p.title)}` : ""}
       <h2 style="margin-top:2.4rem">Comentários</h2>
       <div id="commentList">
         ${comments.length ? comments.map(c => `<div class="comment">
