@@ -224,9 +224,9 @@ function postCard(p, divisions){
 async function pageHome(){
   loading();
   let divisions = [], posts = [], settings = {}, loadError = null;
-  const counts = { bands:0, artists:0, studios:0, events:0, products:0, directory:0 };
+  const counts = { bands:0, artists:0, studios:0, events:0, meetups:0, products:0, directory:0 };
   try{
-    const [divs, postRows, setts, bandRows, artistRows, studioRows, eventRows, productRows, dirRows] = await Promise.all([
+    const [divs, postRows, setts, bandRows, artistRows, studioRows, eventRows, meetupRows, productRows, dirRows] = await Promise.all([
       getDivisions(),
       db.list("posts","select=id,division_id,title,body,image_url,category,created_at&published=eq.true&order=created_at.desc&limit=6"),
       getSettings(),
@@ -234,6 +234,7 @@ async function pageHome(){
       db.list("artists","select=id&published=eq.true").catch(() => []),
       db.list("studios","select=id&published=eq.true").catch(() => []),
       db.list("events","select=id&published=eq.true").catch(() => []),
+      db.list("meetups","select=id&published=eq.true").catch(() => []),
       db.list("store_products","select=id&published=eq.true").catch(() => []),
       db.list("directory_entries","select=id&published=eq.true").catch(() => [])
     ]);
@@ -242,6 +243,7 @@ async function pageHome(){
     counts.artists = (artistRows || []).length;
     counts.studios = (studioRows || []).length;
     counts.events = (eventRows || []).length;
+    counts.meetups = (meetupRows || []).length;
     counts.products = (productRows || []).length;
     counts.directory = (dirRows || []).length;
   }catch(e){ loadError = e; }
@@ -344,6 +346,12 @@ async function pageHome(){
       <h2>Shows e eventos</h2>
       <p class="callout-text">Shows, festivais, feiras e encontros do underground, com data, local, cidade e estado, atrações e link de ingresso. Filtre pela sua cidade e não perca o próximo rolê.${counts.events ? ` ${counts.events} ${counts.events === 1 ? "evento já está" : "eventos já estão"} na agenda.` : ""}</p>
       <a class="btn-hero-primary" href="#/eventos">Ver shows e eventos →</a>
+    </div>
+    <div class="callout-panel texture-paper">
+      <p class="callout-kicker">Presença física</p>
+      <h2>Encontros do bunker</h2>
+      <p class="callout-text">Encontros físicos da comunidade espalhados pelas cidades: ponto de encontro, data, horário e quem organiza. Veja a agenda organizada por cidade e encontre o bunker perto de você.${counts.meetups ? ` ${counts.meetups} ${counts.meetups === 1 ? "encontro já está" : "encontros já estão"} na agenda.` : ""}</p>
+      <a class="btn-hero-primary" href="#/encontros">Ver os encontros →</a>
     </div>
   </section>
 
@@ -983,6 +991,123 @@ async function pageEvent(id){
   }
 }
 
+
+/* ---------- Encontros físicos (agenda por cidade) ---------- */
+async function pageMeetups(){
+  loading();
+  let meetups = [], loadError = null;
+  try{
+    meetups = await db.list("meetups",
+      "select=id,title,cover_url,meetup_date,meetup_time,venue,city,state,organizer,frequency&published=eq.true&order=meetup_date.asc");
+  }catch(e){ if(isMissingTable(e,"meetups")) meetups = []; else loadError = e; }
+  const today = new Date(); today.setHours(0,0,0,0);
+  meetups = meetups.slice().sort((a,b) => {
+    const da = a.meetup_date ? new Date(a.meetup_date + "T12:00:00") : null;
+    const dbd = b.meetup_date ? new Date(b.meetup_date + "T12:00:00") : null;
+    const pa = da && da < today, pb = dbd && dbd < today;
+    if(pa !== pb) return pa ? 1 : -1;
+    return (da || 0) - (dbd || 0);
+  });
+  app.innerHTML = `<section class="section">
+    <p class="breadcrumb"><a href="#/">Início</a> › Encontros</p>
+    ${backLink("#/","Início")}
+    <p class="kicker">Presença física</p><h1>Encontros</h1>
+    <p class="muted">Encontros físicos da comunidade espalhados pelas cidades. A agenda é organizada por cidade: filtre pela sua e apareça.</p>
+    <div class="filters" role="search">
+      <div><label for="meetupSearch">Buscar</label>
+        <input id="meetupSearch" type="search" placeholder="Encontro, local ou organizador…"></div>
+      ${cityStateFilterHtml("meetup", meetups)}
+    </div>
+    <p class="count" id="meetupCount"></p>
+    <div id="meetupList">${loadError ? errorBox(loadError) : ""}</div>
+  </section>`;
+  if(loadError) return;
+  const search = document.getElementById("meetupSearch");
+  const citySel = document.getElementById("meetupCity");
+  const stateSel = document.getElementById("meetupState");
+  function meetupCard(m){
+    return `<a class="card" href="#/encontro/${m.id}">
+      ${m.cover_url ? `<img class="cover" src="${esc(m.cover_url)}" alt="" loading="lazy">` : ""}
+      <h3>${esc(m.title)}</h3>
+      ${m.meetup_date ? `<p class="genre">${esc(fmtEventDate(m.meetup_date))}${m.meetup_time ? " · " + esc(m.meetup_time) : ""}</p>` : ""}
+      ${m.frequency ? `<p class="muted">${esc(m.frequency)}</p>` : ""}
+      ${m.venue ? `<p class="muted">${esc(m.venue)}</p>` : ""}
+      ${m.organizer ? `<p class="muted">Organiza: ${esc(m.organizer)}</p>` : ""}
+    </a>`;
+  }
+  function render(){
+    const q = search.value.trim().toLowerCase();
+    const filtered = meetups.filter(m =>
+      (!citySel.value || m.city === citySel.value) &&
+      (!stateSel.value || m.state === stateSel.value) &&
+      (!q || (m.title + " " + (m.venue || "") + " " + (m.organizer || "") + " " + (m.city || "")).toLowerCase().includes(q)));
+    document.getElementById("meetupCount").textContent =
+      filtered.length + (filtered.length === 1 ? " encontro encontrado" : " encontros encontrados");
+    if(!filtered.length){
+      document.getElementById("meetupList").innerHTML =
+        `<p class="empty">${meetups.length
+          ? "Nenhum encontro com esse filtro. Limpe a busca ou escolha outra cidade/estado."
+          : "Ainda não há encontros na agenda. Os primeiros pontos do bunker estão se formando."}</p>
+         ${(q || citySel.value || stateSel.value) ? `<p><button class="btn small ghost" type="button" id="meetupClear">Limpar filtros</button></p>` : ""}`;
+      const clear = document.getElementById("meetupClear");
+      if(clear) clear.addEventListener("click", () => { search.value = ""; citySel.value = ""; stateSel.value = ""; render(); });
+      return;
+    }
+    const byCity = {};
+    filtered.forEach(m => {
+      const key = [m.city, m.state].filter(Boolean).join("/") || "Cidade a definir";
+      (byCity[key] = byCity[key] || []).push(m);
+    });
+    const cityKeys = Object.keys(byCity).sort((a,b) => a.localeCompare(b,"pt-BR"));
+    document.getElementById("meetupList").innerHTML = cityKeys.map(key =>
+      `<h2 style="margin-top:2rem">${esc(key)}</h2>
+       <div class="grid wide">${byCity[key].map(meetupCard).join("")}</div>`).join("");
+  }
+  search.addEventListener("input", render);
+  citySel.addEventListener("change", render);
+  stateSel.addEventListener("change", render);
+  render();
+}
+
+async function pageMeetup(id){
+  loading();
+  try{
+    const rows = await db.list("meetups", "select=*&id=eq." + encodeURIComponent(id));
+    const m = rows && rows[0];
+    if(!m){ app.innerHTML = `<section class="section">${backLink("#/encontros","Encontros")}
+      <p class="empty">Encontro não encontrado.</p></section>`; return; }
+    const wa = waLink(m.whatsapp,
+      "Olá! Vim pelo Underground Bunker e quero participar do encontro " + m.title + ".");
+    const gallery = (m.gallery_urls || []).filter(Boolean);
+    app.innerHTML = `<section class="section">
+      <p class="breadcrumb"><a href="#/">Início</a> › <a href="#/encontros">Encontros</a> › ${esc(m.title)}</p>
+      ${backLink("#/encontros","Encontros")}
+      ${m.cover_url ? `<img class="hero-img" src="${esc(m.cover_url)}" alt="${esc(m.title)}">` : ""}
+      <h1>${esc(m.title)}</h1>
+      ${m.meetup_date ? `<p style="color:var(--red-bright);font-weight:700;text-transform:uppercase">${esc(fmtEventDate(m.meetup_date))}${m.meetup_time ? " · " + esc(m.meetup_time) : ""}</p>` : ""}
+      ${m.frequency ? `<p class="muted">${esc(m.frequency)}</p>` : ""}
+      ${[m.venue, [m.city, m.state].filter(Boolean).join("/")].filter(Boolean).length
+        ? `<p class="muted">${esc([m.venue, [m.city, m.state].filter(Boolean).join("/")].filter(Boolean).join(" · "))}${m.address ? " · " + esc(m.address) : ""}</p>` : ""}
+      ${m.meeting_point ? `<p class="muted">Ponto de encontro: ${esc(m.meeting_point)}</p>` : ""}
+      ${m.organizer ? `<p class="muted">Organiza: ${esc(m.organizer)}</p>` : ""}
+      ${m.description ? `<div class="panel"><p class="kicker">Como é o encontro</p>
+        <h2>Detalhes</h2><div class="post-body">${esc(m.description)}</div></div>` : ""}
+      <div class="actions">
+        ${wa ? `<a class="btn" href="${wa}" target="_blank" rel="noopener">Falar no WhatsApp</a>` : ""}
+        ${m.group_url ? `<a class="btn ${wa ? "ghost" : ""}" href="${esc(m.group_url)}" target="_blank" rel="noopener">Entrar no grupo</a>` : ""}
+        ${m.email ? `<a class="btn ghost" href="mailto:${esc(m.email)}">E-mail</a>` : ""}
+        ${socialButtons(m.social_links)}
+      </div>
+      ${galleryHtml(gallery, m.title)}
+    </section>`;
+  }catch(e){
+    if(isMissingTable(e,"meetups")){
+      app.innerHTML = `<section class="section">${backLink("#/encontros","Encontros")}
+        <p class="empty">Encontro não encontrado.</p></section>`;
+    }else app.innerHTML = `<section class="section">${errorBox(e)}</section>`;
+  }
+}
+
 /* ---------- Loja ---------- */
 async function pageStore(){
   loading();
@@ -1515,6 +1640,37 @@ function adminEntities(divisions, bands){
         ["No site", ev => ev.published ? "Sim" : "Escondido"]
       ],
       nameOf: ev => ev.title },
+    { id:"meetups", tab:"Encontros", table:"meetups", singular:"encontro", updatedAt:true,
+      intro:"Cadastre encontros físicos da comunidade por cidade: data, horário, local, ponto de encontro, quem organiza e grupo/WhatsApp de contato. A agenda pública é organizada por cidade, com filtro por cidade e estado.",
+      order:"meetup_date.asc", empty:"Nenhum encontro cadastrado ainda.",
+      fields:[
+        { key:"title", label:"Nome do encontro", type:"text", required:true, placeholder:"Ex.: Encontro do Bunker — Campinas" },
+        { key:"meetup_date", label:"Data do próximo encontro", type:"date", required:true },
+        { key:"meetup_time", label:"Horário (opcional)", type:"text", placeholder:"Ex.: 15h" },
+        { key:"frequency", label:"Frequência (opcional)", type:"text", placeholder:"Ex.: Todo último sábado do mês" },
+        { key:"venue", label:"Local", type:"text", placeholder:"Ex.: Praça, bar, loja de discos…" },
+        { key:"city", label:"Cidade", type:"text", required:true },
+        { key:"state", label:"UF", type:"text", maxlength:2, required:true, placeholder:"Ex.: SP" },
+        { key:"address", label:"Endereço (opcional)", type:"text" },
+        { key:"meeting_point", label:"Ponto de encontro (opcional)", type:"text", placeholder:"Ex.: Em frente à banca de discos" },
+        { key:"organizer", label:"Quem organiza (opcional)", type:"text" },
+        { key:"description", label:"Como é o encontro", type:"textarea", placeholder:"O que acontece, o que levar, para quem é…" },
+        { key:"cover_url", label:"Foto/cartaz — link da imagem (opcional)", type:"url", placeholder:"https://…" },
+        { key:"gallery_urls", label:"Galeria — um link de imagem por linha (opcional)", type:"lines",
+          placeholder:"https://…/foto1.jpg\nhttps://…/foto2.jpg" },
+        { key:"whatsapp", label:"WhatsApp do organizador (com DDD, opcional)", type:"tel", placeholder:"Ex.: 11 90000-0000" },
+        { key:"group_url", label:"Link do grupo (WhatsApp/Telegram, opcional)", type:"url", placeholder:"https://…" },
+        { key:"email", label:"E-mail (opcional)", type:"email" },
+        ...socialAdminFields(["instagram","facebook","youtube","tiktok"]),
+        publishedField
+      ],
+      columns:[
+        ["Encontro", m => `<a href="#/encontro/${m.id}">${esc(m.title)}</a>`],
+        ["Data", m => esc(m.meetup_date ? fmtEventDate(m.meetup_date) : "—")],
+        ["Cidade/UF", m => esc([m.city, m.state].filter(Boolean).join("/") || "—")],
+        ["No site", m => m.published ? "Sim" : "Escondido"]
+      ],
+      nameOf: m => m.title },
     { id:"store_products", tab:"Loja", table:"store_products", singular:"produto da loja", updatedAt:true,
       intro:"Produtos da Loja do Bunker: até 5 fotos (um link por linha), preço em reais (ex.: 59,90), tamanhos e cores separados por vírgula. Ligue o pedido pelo WhatsApp e/ou o botão Comprar/Pagar conforme o produto.",
       order:"created_at.desc", empty:"Nenhum produto na loja ainda.",
@@ -1918,6 +2074,8 @@ function route(){
   else if(head === "estudio" && arg){ setActiveNav("estudios"); pageStudio(arg); }
   else if(head === "eventos"){ setActiveNav("eventos"); pageEvents(); }
   else if(head === "evento" && arg){ setActiveNav("eventos"); pageEvent(arg); }
+  else if(head === "encontros"){ setActiveNav("encontros"); pageMeetups(); }
+  else if(head === "encontro" && arg){ setActiveNav("encontros"); pageMeetup(arg); }
   else if(head === "loja"){ setActiveNav("loja"); pageStore(); }
   else if(head === "produto" && arg){ setActiveNav("loja"); pageProduct(arg); }
   else if(head === "diretorio" && arg){ setActiveNav("diretorio"); pageDirectoryEntry(arg); }
