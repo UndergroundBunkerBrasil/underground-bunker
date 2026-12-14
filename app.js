@@ -353,6 +353,12 @@ async function pageHome(){
       <p class="callout-text">Encontros físicos da comunidade espalhados pelas cidades: ponto de encontro, data, horário e quem organiza. Veja a agenda organizada por cidade e encontre o bunker perto de você.${counts.meetups ? ` ${counts.meetups} ${counts.meetups === 1 ? "encontro já está" : "encontros já estão"} na agenda.` : ""}</p>
       <a class="btn-hero-primary" href="#/encontros">Ver os encontros →</a>
     </div>
+    <div class="callout-panel texture-paper">
+      <p class="callout-kicker">Faça parte da equipe</p>
+      <h2>Colaboradores</h2>
+      <p class="callout-text">Design, escrita de textos, resenhas, entrevistas, fotografia, vídeo, tradução, divulgação e organização de encontros. Se você quer construir o bunker junto, apresente sua função.</p>
+      <a class="btn-hero-primary" href="#/colaboradores">Quero colaborar →</a>
+    </div>
   </section>
 
   <section class="section" aria-label="Loja do Bunker">
@@ -1108,6 +1114,88 @@ async function pageMeetup(id){
   }
 }
 
+/* ---------- Colaboradores ---------- */
+const COLLAB_AREAS = ["Design","Escrita de textos","Resenhas","Entrevistas",
+  "Fotografia","Vídeo","Tradução","Divulgação/redes sociais",
+  "Organização de encontros","Programação/site","Outro"];
+async function pageCollaborators(){
+  const divisions = await getDivisions().catch(() => []);
+  app.innerHTML = `<section class="section">
+    <p class="breadcrumb"><a href="#/">Início</a> › Colaboradores</p>
+    ${backLink("#/","Início")}
+    <p class="kicker">Faça parte da equipe</p><h1>Colaboradores</h1>
+    <p class="muted">O Underground Bunker é construído por quem escuta, escreve, desenha, fotografa, entrevista e organiza. Se você tem interesse em colaborar — com design, escrita de textos, resenhas, entrevistas ou outra função — apresente-se no formulário abaixo. A administração lê cada candidatura e entra em contato.</p>
+    <div class="grid">
+      ${[["Design","Identidade visual, cartazes, capas, artes para redes sociais e para as divisões."],
+         ["Escrita de textos","Textos sobre a cena, história dos gêneros, crônicas e cobertura do underground."],
+         ["Resenhas","Resenhas de álbuns, EPs, demos e shows, nas editorias das divisões."],
+         ["Entrevistas","Conversas com bandas, artistas, selos, estúdios e quem faz a cena acontecer."],
+         ["Fotografia e vídeo","Registro de shows, encontros e bastidores, foto e vídeo para as páginas."],
+         ["Outras funções","Tradução, divulgação, organização de encontros na sua cidade, site e o que mais somar."]]
+        .map(([t,d]) => `<div class="card"><h3>${t}</h3><p class="muted">${d}</p></div>`).join("")}
+    </div>
+    <h2 style="margin-top:2.5rem">Quero colaborar</h2>
+    <form id="collabForm" class="form" novalidate>
+      <div><label for="collabName">Seu nome *</label>
+        <input id="collabName" type="text" required autocomplete="name"></div>
+      <div><label for="collabEmail">E-mail *</label>
+        <input id="collabEmail" type="email" required autocomplete="email"></div>
+      <div><label for="collabWhatsapp">WhatsApp (com DDD, opcional)</label>
+        <input id="collabWhatsapp" type="tel" autocomplete="tel" placeholder="Ex.: 11 90000-0000"></div>
+      <div class="filters">
+        <div><label for="collabCity">Cidade</label><input id="collabCity" type="text"></div>
+        <div><label for="collabState">UF</label><input id="collabState" type="text" maxlength="2" placeholder="Ex.: MG"></div>
+      </div>
+      <div><label for="collabArea">Área em que quer colaborar *</label>
+        <select id="collabArea" required>
+          <option value="">Escolha a área…</option>
+          ${COLLAB_AREAS.map(a => `<option value="${esc(a)}">${esc(a)}</option>`).join("")}
+        </select></div>
+      <div><label for="collabDivision">Divisão/gênero de maior interesse (opcional)</label>
+        <select id="collabDivision">
+          <option value="">Todas / ainda não sei</option>
+          ${divisions.map(d => `<option value="${esc(d.name)}">${esc(d.name)} — ${esc(d.genre)}</option>`).join("")}
+        </select></div>
+      <div><label for="collabPortfolio">Portfólio ou trabalhos (links, opcional)</label>
+        <textarea id="collabPortfolio" rows="3" placeholder="Links de textos, artes, fotos, vídeos… um por linha"></textarea></div>
+      <div><label for="collabMessage">Conte sobre você e como quer colaborar *</label>
+        <textarea id="collabMessage" rows="6" required placeholder="Sua experiência, o que você escuta, quanto tempo tem, ideias para a área…"></textarea></div>
+      <p class="muted">Ao enviar, seus dados ficam só com a administração do Underground Bunker, para contato sobre a colaboração. Veja a <a href="#/privacidade">Privacidade</a>.</p>
+      <p id="collabFeedback" role="status"></p>
+      <button class="btn" type="submit" id="collabSubmit">Enviar candidatura</button>
+    </form>
+  </section>`;
+  document.getElementById("collabForm").addEventListener("submit", async ev => {
+    ev.preventDefault();
+    const val = id => document.getElementById(id).value.trim();
+    const feedback = document.getElementById("collabFeedback");
+    const btn = document.getElementById("collabSubmit");
+    const row = {
+      name: val("collabName"), email: val("collabEmail"),
+      whatsapp: val("collabWhatsapp") || null,
+      city: val("collabCity") || null,
+      state: val("collabState").toUpperCase() || null,
+      area: val("collabArea"),
+      division_interest: val("collabDivision") || null,
+      portfolio: val("collabPortfolio") || null,
+      message: val("collabMessage")
+    };
+    if(!row.name || !row.email || !row.area || !row.message){
+      feedback.textContent = "Preencha nome, e-mail, área e a mensagem sobre você.";
+      return;
+    }
+    btn.disabled = true; feedback.textContent = "Enviando…";
+    try{
+      await api("/rest/v1/collaborator_applications",
+        { method:"POST", body:row, prefer:"return=minimal" });
+      document.getElementById("collabForm").reset();
+      feedback.textContent = "Candidatura enviada. Obrigado por se apresentar — a administração vai ler e entrar em contato pelo e-mail ou WhatsApp informado.";
+    }catch(e){
+      feedback.textContent = "Não foi possível enviar agora. Tente de novo em instantes.";
+    }finally{ btn.disabled = false; }
+  });
+}
+
 /* ---------- Loja ---------- */
 async function pageStore(){
   loading();
@@ -1743,7 +1831,34 @@ function adminEntities(divisions, bands){
         ["Cidade/UF", e => esc([e.city, e.state].filter(Boolean).join("/") || "—")],
         ["No site", e => e.published ? "Sim" : "Escondido"]
       ],
-      nameOf: e => e.name }
+      nameOf: e => e.name },
+    { id:"collaborators", tab:"Colaboradores", table:"collaborator_applications",
+      singular:"candidatura", updatedAt:true, order:"created_at.desc",
+      intro:"Candidaturas de quem quer colaborar (design, textos, resenhas, entrevistas e outras funções), enviadas pelo formulário da página Colaboradores. Leia, entre em contato e marque a situação.",
+      empty:"Nenhuma candidatura recebida ainda.",
+      fields:[
+        { key:"name", label:"Nome", type:"text", required:true },
+        { key:"email", label:"E-mail", type:"email", required:true },
+        { key:"whatsapp", label:"WhatsApp", type:"tel" },
+        { key:"city", label:"Cidade", type:"text" },
+        { key:"state", label:"UF", type:"text", maxlength:2 },
+        { key:"area", label:"Área", type:"text", required:true },
+        { key:"division_interest", label:"Divisão de interesse", type:"text" },
+        { key:"portfolio", label:"Portfólio/trabalhos", type:"textarea" },
+        { key:"message", label:"Mensagem", type:"textarea", required:true },
+        { key:"status", label:"Situação", type:"select", required:true,
+          options:[["nova","Nova"],["contatado","Contatado"],["aprovado","Aprovado"],["arquivado","Arquivado"]] }
+      ],
+      columns:[
+        ["Nome", c => esc(c.name)],
+        ["Área", c => esc(c.area)],
+        ["Cidade/UF", c => esc([c.city, c.state].filter(Boolean).join("/") || "—")],
+        ["E-mail", c => esc(c.email)],
+        ["Situação", c => esc(c.status || "nova")],
+        ["Data", c => fmtDate(c.created_at)]
+      ],
+      nameOf: c => c.name }
+
   ];
 }
 
@@ -2076,6 +2191,7 @@ function route(){
   else if(head === "evento" && arg){ setActiveNav("eventos"); pageEvent(arg); }
   else if(head === "encontros"){ setActiveNav("encontros"); pageMeetups(); }
   else if(head === "encontro" && arg){ setActiveNav("encontros"); pageMeetup(arg); }
+  else if(head === "colaboradores"){ setActiveNav("colaboradores"); pageCollaborators(); }
   else if(head === "loja"){ setActiveNav("loja"); pageStore(); }
   else if(head === "produto" && arg){ setActiveNav("loja"); pageProduct(arg); }
   else if(head === "diretorio" && arg){ setActiveNav("diretorio"); pageDirectoryEntry(arg); }
