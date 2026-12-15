@@ -630,3 +630,9 @@ button.share-icon{background:none;cursor:pointer}
 .ficha-row dd{color:#fff}
 
 .post-heading{margin-bottom:1.4rem}
+
+/* Ficha centralizada, linhas finas */
+.ficha-tecnica{border:1px solid #666;margin-left:auto;margin-right:auto}
+.ficha-title{border-bottom:1px solid #666;text-align:center}
+.ficha-row{border-bottom:1px solid #444}
+.ficha-row dt{border-right:1px solid #444}
