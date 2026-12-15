@@ -544,3 +544,4 @@ textarea{min-height:130px;resize:vertical}
 .side-slogan small{color:var(--dim);text-transform:uppercase;letter-spacing:.08em}
 .review-sidebar .social-bar{border:0;padding:0;background:none}
 @media (max-width:900px){.review-layout{grid-template-columns:1fr}.review-sidebar{position:static}}
+.review-cover.post-hero-wide img{width:100%;max-width:none;aspect-ratio:16/9;object-fit:cover}

@@ -544,7 +544,7 @@ async function pagePost(id){
     const div = divisions.find(d => d.id === p.division_id);
     let recent = [];
     try{ recent = await db.list("posts",
-      "select=id,title,image_url,category,rating,created_at&order=created_at.desc&limit=6") || []; }catch(e){ recent = []; }
+      "select=id,title,image_url,category,rating,created_at&division_id=eq." + p.division_id + "&order=created_at.desc&limit=6") || []; }catch(e){ recent = []; }
     recent = recent.filter(r => r.id !== p.id).slice(0,4);
     const settings = await getSettings().catch(() => ({}));
     let storeProduct = null;
@@ -567,13 +567,13 @@ async function pagePost(id){
     const extraPhoto = p.id === 2
       ? `<figure class="review-band-photo"><img src="assets/benediction-banda-1990.jpg" alt="Benediction na época do Subconscious Terror"><figcaption>Benediction na época de Subconscious Terror (1990)</figcaption></figure>`
       : "";
-    if(isReview){
+    if(true){
       app.innerHTML = `<section class="section review-page">
-      <p class="breadcrumb"><a href="#/">Início</a>${div ? ` › <a href="#/divisao/${esc(div.slug)}">${esc(div.name)}</a>` : ""} › Resenhas</p>
+      <p class="breadcrumb"><a href="#/">Início</a>${div ? ` › <a href="#/divisao/${esc(div.slug)}">${esc(div.name)}</a>` : ""} › ${esc(postCategoryLabel(p.category))}</p>
       ${backLink(div ? "#/divisao/" + div.slug : "#/", div ? div.name : "Início")}
       <div class="review-layout">
         <article class="review-main">
-          <p class="review-meta"><span class="review-badge">Resenha</span>
+          <p class="review-meta"><span class="review-badge">${esc(postCategoryLabel(p.category).replace(/s$/,""))}</span>
             <span>${div ? esc(div.name) + " / " : ""}${fmtDate(p.created_at)}</span></p>
           <h1 class="review-title">${esc(p.title)}</h1>
           <div class="review-share" aria-label="Compartilhar">
@@ -581,7 +581,7 @@ async function pagePost(id){
             <a class="share-btn share-fb" target="_blank" rel="noopener" href="https://www.facebook.com/sharer/sharer.php?u=${shareUrl}">Facebook</a>
             <a class="share-btn share-tg" target="_blank" rel="noopener" href="https://t.me/share/url?url=${shareUrl}&text=${shareTitle}">Telegram</a>
           </div>
-          ${hero ? `<figure class="review-cover"><img src="${esc(hero)}" alt="Capa do álbum"></figure>` : ""}
+          ${hero ? `<figure class="review-cover${isReview ? "" : " post-hero-wide"}"><img src="${esc(hero)}" alt=""></figure>` : ""}
           ${ratingHtml(p.rating, true)}
           ${parts.fichaHtml}
           ${extraPhoto}
@@ -601,7 +601,7 @@ async function pagePost(id){
             <img src="assets/selo-podridao-organizada.jpg" alt="Selo Underground Bunker — Podridão Organizada">
             <p>Abrigar. Proteger. Preservar.</p>
           </div>
-          ${recent.length ? `<div class="side-widget"><p class="side-label">Últimas do bunker</p>
+          ${recent.length ? `<div class="side-widget"><p class="side-label">Últimas da ${div ? esc(div.name) : "divisão"}</p>
             ${recent.map(r => `<a class="side-post" href="#/post/${r.id}">
               ${r.image_url ? `<img src="${esc(r.image_url)}" alt="">` : `<img src="assets/selo-ub.jpg" alt="">`}
               <span><strong>${esc(r.title)}</strong><small>${esc(postCategoryLabel(r.category))} · ${fmtDate(r.created_at)}</small></span></a>`).join("")}
@@ -619,9 +619,6 @@ async function pagePost(id){
           <div class="side-widget side-slogan">
             <p>“A superfície desaba.<br>O bunker se organiza.”</p>
             <small>Underground Bunker — Podridão Organizada</small>
-          </div>
-          <div class="side-widget"><p class="side-label">Divisões</p>
-            <p class="side-tags">${divisions.map(d => `<a href="#/divisao/${esc(d.slug)}">${esc(d.name)}</a>`).join(" / ")}</p>
           </div>
         </aside>
       </div>
