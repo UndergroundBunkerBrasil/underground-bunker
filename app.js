@@ -214,7 +214,8 @@ const DIVISION_LOGOS = {
   "the-dark-frequencies-unit": "assets/the-dark-frequencies-unit-logo.jpg",
   "rupture-front": "assets/rupture-front-logo.jpg",
   "the-phantom-front": "assets/the-phantom-front-logo.jpg",
-  "veyrun-crypts-division": "assets/veyrun-crypts-division-logo.jpg"
+  "veyrun-crypts-division": "assets/veyrun-crypts-division-logo.jpg",
+  "space-caravan-division": "assets/space-caravan-division-logo.jpg"
 };
 function divisionLogoImg(d, cls){
   const logo = DIVISION_LOGOS[d.slug];
