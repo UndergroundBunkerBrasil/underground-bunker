@@ -666,3 +666,5 @@ figure:has(>img.review-cover),figure:has(>img.post-cover){text-align:center}
 .doc-index-row{display:flex;justify-content:space-between;align-items:flex-start;gap:2rem}
 .doc-bomba{width:260px;max-width:38vw;height:auto;flex-shrink:0}
 @media(max-width:640px){.doc-bomba{width:140px}}
+
+.doc-title-row{display:flex;justify-content:space-between;align-items:flex-start;gap:2rem}

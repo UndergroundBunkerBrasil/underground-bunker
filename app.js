@@ -1622,18 +1622,15 @@ function pageDoc(key){
     <p class="breadcrumb"><a href="#/">Início</a> › ${esc(doc.title)}</p>
     ${backLink("#/","Início")}
     <p class="kicker">Documentos oficiais</p>
-    <h1>${esc(doc.title)}</h1>
+    ${key === "manifesto"
+      ? `<div class="doc-title-row"><h1>${esc(doc.title)}</h1><img class="doc-bomba" src="assets/bomba.png" alt="" aria-hidden="true"></div>`
+      : `<h1>${esc(doc.title)}</h1>`}
     <p class="muted">${esc(doc.subtitle)}</p>
     <div class="panel"><p class="kicker">Resumo</p><p>${esc(doc.summary)}</p></div>
-    <div class="doc-index-row">
-      <div class="doc-index-col">
-        <h2>Índice</h2>
-        <ol class="doc-index">
-          ${doc.sections.map((sec,i) => `<li><button type="button" class="doc-index-link" data-doc-open="${i}">${esc(sec.title)}</button></li>`).join("")}
-        </ol>
-      </div>
-      <img class="doc-bomba" src="assets/bomba.png" alt="" aria-hidden="true">
-    </div>
+    ${key === "manifesto" ? "" : `<h2>Índice</h2>
+    <ol class="doc-index">
+      ${doc.sections.map((sec,i) => `<li><button type="button" class="doc-index-link" data-doc-open="${i}">${esc(sec.title)}</button></li>`).join("")}
+    </ol>`}
     <div class="actions">
       <button class="btn small ghost" type="button" id="docExpandAll">Expandir todas as seções</button>
       <button class="btn small ghost" type="button" id="docCollapseAll">Recolher todas as seções</button>
