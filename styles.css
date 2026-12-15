@@ -564,3 +564,6 @@ textarea{min-height:130px;resize:vertical}
 .share-label{font-family:"Barlow Condensed",sans-serif;text-transform:uppercase;letter-spacing:.08em;color:var(--dim);margin-right:.2rem}
 button.share-icon{background:none;cursor:pointer}
 .share-copied{color:var(--dim);font-size:.85rem}
+
+.side-ad-box{border:1px dashed var(--border);padding:1.2rem .8rem;text-align:center;font-family:"Barlow Condensed",sans-serif;text-transform:uppercase;letter-spacing:.08em;color:var(--dim);margin:0}
+.side-ad-box small{text-transform:none;letter-spacing:0}

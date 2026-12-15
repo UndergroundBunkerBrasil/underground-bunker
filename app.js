@@ -553,6 +553,20 @@ async function pagePost(id){
         "select=id,name,price_cents,photo_urls&published=eq.true&order=created_at.desc&limit=1");
       storeProduct = prods && prods[0];
     }catch(e){ storeProduct = null; }
+    const sideLatest = async (table, sel, order) => {
+      try{ const r = await db.list(table, sel + "&published=eq.true&order=" + order + "&limit=1"); return r && r[0]; }
+      catch(e){ return null; }
+    };
+    const [sideEvent, sideMeetup, sideStudio, sideArtist] = await Promise.all([
+      sideLatest("events","select=id,title,cover_url,event_date,city,state","event_date.asc"),
+      sideLatest("meetups","select=id,title,cover_url,meetup_date,city,state","meetup_date.asc"),
+      sideLatest("studios","select=id,name,cover_url,city,state,services","created_at.desc"),
+      sideLatest("artists","select=id,name,cover_url,city,state,artist_type,style","created_at.desc")
+    ]);
+    const sidePromo = (label, item, href, title, sub, img) => `<div class="side-widget"><p class="side-label">${label}</p>
+      <a class="side-product" href="${href}">${img ? `<img src="${esc(img)}" alt="">` : ""}
+      <strong>${esc(title)}</strong>${sub ? `<span>${esc(sub)}</span>` : ""}
+      <span class="side-product-cta">Ver →</span></a></div>`;
     let comments = [];
     try{
       comments = await db.list("comments",
@@ -619,6 +633,16 @@ async function pagePost(id){
               ${storeProduct.price_cents ? `<span>${money(storeProduct.price_cents)}</span>` : ""}
               <span class="side-product-cta">Ver na loja →</span></a>
           </div>` : ""}
+          ${sideEvent ? sidePromo("Shows e eventos", sideEvent, "#/evento/" + sideEvent.id, sideEvent.title,
+            [fmtDate(sideEvent.event_date), sideEvent.city ? sideEvent.city + "/" + (sideEvent.state || "") : ""].filter(Boolean).join(" · "), sideEvent.cover_url) : ""}
+          ${sideMeetup ? sidePromo("Encontros", sideMeetup, "#/encontro/" + sideMeetup.id, sideMeetup.title,
+            [fmtDate(sideMeetup.meetup_date), sideMeetup.city ? sideMeetup.city + "/" + (sideMeetup.state || "") : ""].filter(Boolean).join(" · "), sideMeetup.cover_url) : ""}
+          ${sideStudio ? sidePromo("Estúdio em destaque", sideStudio, "#/estudio/" + sideStudio.id, sideStudio.name,
+            [sideStudio.services, sideStudio.city ? sideStudio.city + "/" + (sideStudio.state || "") : ""].filter(Boolean).join(" · "), sideStudio.cover_url)
+            : `<div class="side-widget side-ad"><p class="side-label">Estúdios</p><p class="side-ad-box">Anuncie aqui<br><small>Espaço para o seu estúdio</small></p></div>`}
+          ${sideArtist ? sidePromo("Artista em destaque", sideArtist, "#/artista/" + sideArtist.id, sideArtist.name,
+            [sideArtist.style || sideArtist.artist_type, sideArtist.city ? sideArtist.city + "/" + (sideArtist.state || "") : ""].filter(Boolean).join(" · "), sideArtist.cover_url)
+            : `<div class="side-widget side-ad"><p class="side-label">Artistas</p><p class="side-ad-box">Anuncie aqui<br><small>Espaço para o seu trabalho</small></p></div>`}
           <div class="side-widget side-slogan">
             <p>“A superfície desaba.<br>O bunker se organiza.”</p>
             <small>Underground Bunker — Podridão Organizada</small>
