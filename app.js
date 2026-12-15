@@ -292,7 +292,7 @@ async function pageHome(){
     ["Quem publica as postagens?","As postagens de cada divisão são publicadas pela administração do Underground Bunker. Membros participam comentando e colaborando nas comunidades."],
     ["Como entro nos grupos de WhatsApp, Telegram e Discord?","Os links oficiais ficam na seção Comunidades desta página, assim que os grupos forem abertos."]
   ];
-  const about = "O Underground Bunker é uma estrutura cultural subterrânea criada para abrigar, organizar e preservar a música underground, reunindo comunidade, arquivo, identidade e ação cultural fora da superfície convencional.";
+  const about = "O Underground Bunker é um coletivo cultural subterrâneo criado para abrigar, organizar e preservar a música underground, reunindo comunidade, arquivo, identidade e ação cultural fora da superfície convencional.";
   app.innerHTML = `
   <section class="hero texture-paper">
     <p class="hero-kicker animate-rise">Central de Comando · Música underground</p>
