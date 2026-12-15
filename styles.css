@@ -651,3 +651,7 @@ button.share-icon{background:none;cursor:pointer}
 figure:has(>img.review-cover),figure:has(>img.post-cover){text-align:center}
 .review-cover img{margin-left:auto;margin-right:auto}
 .review-cover figcaption{text-align:center}
+
+/* Selo do topo com o dobro do tamanho */
+.header-logo img{height:6rem;width:6rem}
+@media(min-width:640px){.header-logo img{height:7rem;width:7rem}}
