@@ -621,3 +621,10 @@ button.share-icon{background:none;cursor:pointer}
 .ficha-row:last-child{border-bottom:none}
 .ficha-row dt{font-family:"Courier Prime","Courier New",monospace;color:#222;font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;padding:.55rem .7rem;border-right:1px solid #222}
 .ficha-row dd{font-family:"Courier Prime","Courier New",monospace;color:#333;font-size:14.5px;font-weight:400;padding:.55rem .7rem;line-height:1.35}
+
+/* Ficha arquivo typewriter em preto, vermelho e branco */
+.ficha-tecnica{background:#050505;color:#fff;border:2px solid #fff;border-top:2px solid #fff}
+.ficha-title{color:#fff;border-bottom:2px solid #fff}
+.ficha-row{border-bottom:1px solid #444}
+.ficha-row dt{color:var(--red-bright);border-right:1px solid #444}
+.ficha-row dd{color:#fff}
