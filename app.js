@@ -419,7 +419,7 @@ async function pageHome(){
   <section id="participar" class="section">
     ${sectionHead("06","Chamada aberta")}
     <div class="call-panel texture-paper">
-      <p>Se você entende que o underground não é resto, mas território vivo, esta chamada é para você. Entre no mapa do bunker. Escolha sua frente. Apresente sua função. Traga sua escuta, sua técnica, sua memória, sua raiva, sua disciplina e sua vontade de construir.</p>
+      <p>Se você entende que o underground não é resto, mas território vivo, esta chamada é para você. Entre no mapa do bunker. Escolha sua divisão. Traga sua escuta, sua técnica, sua memória, sua raiva, sua disciplina e sua vontade de construir.</p>
       <div class="call-buttons">
         <a class="btn-hero-primary" href="#/divisoes">Entrar no mapa →</a>
         <a class="btn-hero-ghost" href="${state.session ? "#/bandas" : "#/cadastrar"}">${state.session ? "Ver as bandas" : "Cadastrar-se"}</a>
