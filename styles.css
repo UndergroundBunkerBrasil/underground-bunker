@@ -527,3 +527,20 @@ textarea{min-height:130px;resize:vertical}
   .review-score{flex-wrap:wrap}
   .score-seal{margin-left:0}
 }
+
+/* Resenha reorganizada: texto+ficha à esquerda, lateral à direita */
+.review-layout{grid-template-columns:minmax(0,1fr) 320px;gap:2.6rem}
+.review-cover{margin:0 0 1rem}
+.review-cover img{width:min(450px,100%);height:auto;aspect-ratio:1/1}
+.review-main .ficha-tecnica{margin:1.2rem 0 1.8rem}
+.review-body{padding-left:0}
+.review-body .post-heading,.post-heading{margin-left:0}
+.review-sidebar{position:sticky;top:1rem}
+.side-product{display:grid;gap:.5rem;text-decoration:none;color:inherit}
+.side-product img{width:100%;display:block}
+.side-product strong{font-family:"Barlow Condensed",sans-serif;text-transform:uppercase;font-size:1.15rem;line-height:1.1}
+.side-product-cta{color:var(--red-bright,#e33);font-weight:700;text-transform:uppercase;font-size:.85rem}
+.side-slogan p{font-family:"Barlow Condensed",sans-serif;font-size:1.6rem;line-height:1.05;text-transform:uppercase;margin:0 0 .6rem}
+.side-slogan small{color:var(--dim);text-transform:uppercase;letter-spacing:.08em}
+.review-sidebar .social-bar{border:0;padding:0;background:none}
+@media (max-width:900px){.review-layout{grid-template-columns:1fr}.review-sidebar{position:static}}

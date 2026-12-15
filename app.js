@@ -546,6 +546,13 @@ async function pagePost(id){
     try{ recent = await db.list("posts",
       "select=id,title,image_url,category,rating,created_at&order=created_at.desc&limit=6") || []; }catch(e){ recent = []; }
     recent = recent.filter(r => r.id !== p.id).slice(0,4);
+    const settings = await getSettings().catch(() => ({}));
+    let storeProduct = null;
+    try{
+      const prods = await db.list("store_products",
+        "select=id,name,price_cents,photos&published=eq.true&order=created_at.desc&limit=1");
+      storeProduct = prods && prods[0];
+    }catch(e){ storeProduct = null; }
     let comments = [];
     try{
       comments = await db.list("comments",
@@ -574,13 +581,9 @@ async function pagePost(id){
             <a class="share-btn share-fb" target="_blank" rel="noopener" href="https://www.facebook.com/sharer/sharer.php?u=${shareUrl}">Facebook</a>
             <a class="share-btn share-tg" target="_blank" rel="noopener" href="https://t.me/share/url?url=${shareUrl}&text=${shareTitle}">Telegram</a>
           </div>
-          <div class="review-top">
-            ${hero ? `<figure class="review-cover"><img src="${esc(hero)}" alt="Capa do álbum"></figure>` : ""}
-            <div class="review-side-top">
-              ${ratingHtml(p.rating, true)}
-              ${parts.fichaHtml}
-            </div>
-          </div>
+          ${hero ? `<figure class="review-cover"><img src="${esc(hero)}" alt="Capa do álbum"></figure>` : ""}
+          ${ratingHtml(p.rating, true)}
+          ${parts.fichaHtml}
           ${extraPhoto}
           <div class="post-body post-body-rich review-body">${parts.html}</div>
           ${p.rating !== null && p.rating !== undefined ? `<aside class="review-score" aria-label="Nota da resenha">
@@ -603,6 +606,20 @@ async function pagePost(id){
               ${r.image_url ? `<img src="${esc(r.image_url)}" alt="">` : `<img src="assets/selo-ub.jpg" alt="">`}
               <span><strong>${esc(r.title)}</strong><small>${esc(postCategoryLabel(r.category))} · ${fmtDate(r.created_at)}</small></span></a>`).join("")}
           </div>` : ""}
+          <div class="side-widget"><p class="side-label">Comunidades e redes</p>
+            ${communityLinks(settings)}
+          </div>
+          ${storeProduct ? `<div class="side-widget"><p class="side-label">Loja do Bunker</p>
+            <a class="side-product" href="#/produto/${storeProduct.id}">
+              ${storeProduct.photos && storeProduct.photos[0] ? `<img src="${esc(storeProduct.photos[0])}" alt="">` : ""}
+              <strong>${esc(storeProduct.name)}</strong>
+              ${storeProduct.price_cents ? `<span>${money(storeProduct.price_cents)}</span>` : ""}
+              <span class="side-product-cta">Ver na loja →</span></a>
+          </div>` : ""}
+          <div class="side-widget side-slogan">
+            <p>“A superfície desaba.<br>O bunker se organiza.”</p>
+            <small>Underground Bunker — Podridão Organizada</small>
+          </div>
           <div class="side-widget"><p class="side-label">Divisões</p>
             <p class="side-tags">${divisions.map(d => `<a href="#/divisao/${esc(d.slug)}">${esc(d.name)}</a>`).join(" / ")}</p>
           </div>
