@@ -567,3 +567,12 @@ button.share-icon{background:none;cursor:pointer}
 
 .side-ad-box{border:1px dashed var(--border);padding:1.2rem .8rem;text-align:center;font-family:"Barlow Condensed",sans-serif;text-transform:uppercase;letter-spacing:.08em;color:var(--dim);margin:0}
 .side-ad-box small{text-transform:none;letter-spacing:0}
+
+/* Ficha técnica nas cores do selo Podridão Organizada */
+.ficha-tecnica{position:relative;border:1px solid #687058;border-top:4px solid #687058;background:linear-gradient(135deg,#101208 0%,#050505 55%,#0d0f08 100%);padding:1rem 8.5rem 1.1rem 1.2rem;overflow:hidden}
+.ficha-tecnica::after{content:"";position:absolute;right:.9rem;top:50%;transform:translateY(-50%);width:6.2rem;height:6.2rem;background:url("assets/selo-podridao-organizada.jpg") center/contain no-repeat;border-radius:50%}
+.ficha-title{color:#dcc9a9;letter-spacing:.1em;border-bottom:1px solid #3d4436;padding-bottom:.45rem}
+.ficha-row{border-bottom:1px dotted #333a2c}
+.ficha-row dt{color:#9aa78c}
+.ficha-row dd{color:#f3ead6}
+@media(max-width:640px){.ficha-tecnica{padding-right:1.2rem}.ficha-tecnica::after{display:none}}
