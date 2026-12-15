@@ -594,3 +594,7 @@ button.share-icon{background:none;cursor:pointer}
 .ficha-row{border-bottom:1px dotted #a8b09a}
 .ficha-row dt{color:#4c5543}
 .ficha-row dd{color:#3a3a3a}
+
+/* Ficha na largura da capa, título separado */
+.ficha-tecnica{max-width:450px}
+.ficha-title{margin-bottom:1rem;padding-bottom:.7rem}
