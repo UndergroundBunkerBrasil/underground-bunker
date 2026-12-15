@@ -576,3 +576,5 @@ button.share-icon{background:none;cursor:pointer}
 .ficha-row dt{color:#9aa78c}
 .ficha-row dd{color:#f3ead6}
 @media(max-width:640px){.ficha-tecnica{padding-right:1.2rem}.ficha-tecnica::after{display:none}}
+
+.review-cover figcaption,.review-band-photo figcaption{color:var(--dim);font-size:.82rem;margin-top:.35rem;text-align:right}

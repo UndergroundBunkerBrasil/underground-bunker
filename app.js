@@ -537,7 +537,7 @@ async function pagePost(id){
   try{
     const divisions = await getDivisions();
     const rows = await db.list("posts",
-      "select=id,division_id,title,body,image_url,youtube_url,category,rating,author_name,created_at&id=eq." + encodeURIComponent(id));
+      "select=id,division_id,title,body,image_url,youtube_url,category,rating,author_name,image_credit,extra_photo_url,extra_photo_credit,created_at&id=eq." + encodeURIComponent(id));
     const p = rows && rows[0];
     if(!p){ app.innerHTML = `<section class="section">${backLink("#/","Início")}
       <p class="empty">Postagem não encontrada.</p></section>`; return; }
@@ -578,8 +578,9 @@ async function pagePost(id){
     const parts = parsePostBody(p.body);
     const shareUrl = encodeURIComponent(location.href);
     const shareTitle = encodeURIComponent(p.title + " — Underground Bunker");
-    const extraPhoto = p.id === 2
-      ? `<figure class="review-band-photo"><img src="assets/benediction-banda-1990.jpg" alt="Benediction na época do Subconscious Terror"><figcaption>Benediction na época de Subconscious Terror (1990)</figcaption></figure>`
+    const extraSrc = p.extra_photo_url || (p.id === 2 ? "assets/benediction-banda-1990.jpg" : "");
+    const extraPhoto = extraSrc
+      ? `<figure class="review-band-photo"><img src="${esc(extraSrc)}" alt="">${p.extra_photo_credit ? `<figcaption>Foto: ${esc(p.extra_photo_credit)}</figcaption>` : ""}</figure>`
       : "";
     if(true){
       app.innerHTML = `<section class="section review-page">
@@ -598,7 +599,7 @@ async function pagePost(id){
             <button type="button" class="share-icon" id="copyLinkBtn" title="Copiar link" aria-label="Copiar link da postagem"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M10 14a4 4 0 0 0 6 0l3-3a4 4 0 1 0-6-6l-1.5 1.5"/><path d="M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 1 0 6 6L12.5 17.5"/></svg></button>
             <span class="share-copied" id="copyLinkMsg" role="status"></span>
           </div>
-          ${hero ? `<figure class="review-cover${isReview ? "" : " post-hero-wide"}"><img src="${esc(hero)}" alt=""></figure>` : ""}
+          ${hero ? `<figure class="review-cover${isReview ? "" : " post-hero-wide"}"><img src="${esc(hero)}" alt="">${p.image_credit ? `<figcaption>Foto: ${esc(p.image_credit)}</figcaption>` : ""}</figure>` : ""}
           ${ratingHtml(p.rating, true)}
           ${parts.fichaHtml}
           ${extraPhoto}
@@ -1771,6 +1772,9 @@ function adminEntities(divisions, bands){
         { key:"body", label:"Texto", type:"textarea", required:true },
         { key:"youtube_url", label:"Link do YouTube (opcional)", type:"url", placeholder:"https://www.youtube.com/watch?v=…" },
         { key:"image_url", label:"Imagem de destaque — link da imagem (opcional)", type:"url", placeholder:"https://…" },
+        { key:"image_credit", label:"Crédito da imagem de capa (autor da foto, quando houver)", type:"text", placeholder:"Nome do fotógrafo/autor" },
+        { key:"extra_photo_url", label:"Foto extra no corpo do texto — link da imagem (opcional)", type:"url", placeholder:"https://…" },
+        { key:"extra_photo_credit", label:"Crédito da foto extra (autor da foto, quando houver)", type:"text", placeholder:"Nome do fotógrafo/autor" },
         publishedField
       ],
       columns:[
