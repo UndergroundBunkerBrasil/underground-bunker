@@ -605,7 +605,7 @@ async function pagePost(id){
           ${extraPhoto}
           <div class="post-body post-body-rich review-body">${parts.html}</div>
           ${p.rating !== null && p.rating !== undefined ? `<aside class="review-score" aria-label="Nota da resenha">
-            <div class="score-square"><strong>${esc(p.rating)}</strong><span>de 5</span></div>
+            <div class="score-square"><img src="assets/nota-editor.jpg" alt=""><strong>${esc(p.rating)}</strong><span>de 5</span></div>
             <div class="score-text"><p class="score-label">▶ Nota do Bunker</p>
             ${ratingHtml(p.rating, true)}
             <p class="muted">Na escala do Underground Bunker, a nota é dada em cogumelos nucleares.</p></div>
