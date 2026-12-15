@@ -557,3 +557,10 @@ textarea{min-height:130px;resize:vertical}
 .review-share{gap:.6rem;align-items:center}
 .share-icon{color:#cfcfcf;display:inline-flex;padding:.35rem;border:1px solid var(--border);text-decoration:none}
 .share-icon:hover{color:#fff;border-color:#fff}
+
+.post-author{color:var(--dim);text-transform:uppercase;letter-spacing:.08em;font-size:.9rem;margin:-.4rem 0 1rem}
+.post-author strong{color:#fff}
+
+.share-label{font-family:"Barlow Condensed",sans-serif;text-transform:uppercase;letter-spacing:.08em;color:var(--dim);margin-right:.2rem}
+button.share-icon{background:none;cursor:pointer}
+.share-copied{color:var(--dim);font-size:.85rem}

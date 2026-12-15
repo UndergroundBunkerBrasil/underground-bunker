@@ -537,7 +537,7 @@ async function pagePost(id){
   try{
     const divisions = await getDivisions();
     const rows = await db.list("posts",
-      "select=id,division_id,title,body,image_url,youtube_url,category,rating,created_at&id=eq." + encodeURIComponent(id));
+      "select=id,division_id,title,body,image_url,youtube_url,category,rating,author_name,created_at&id=eq." + encodeURIComponent(id));
     const p = rows && rows[0];
     if(!p){ app.innerHTML = `<section class="section">${backLink("#/","Início")}
       <p class="empty">Postagem não encontrada.</p></section>`; return; }
@@ -576,10 +576,13 @@ async function pagePost(id){
           <p class="review-meta"><span class="review-badge">${esc(postCategoryLabel(p.category).replace(/s$/,""))}</span>
             <span>${div ? esc(div.name) + " / " : ""}${fmtDate(p.created_at)}</span></p>
           <h1 class="review-title">${esc(p.title)}</h1>
-          <div class="review-share" aria-label="Compartilhar">
+          ${p.author_name ? `<p class="post-author">Por <strong>${esc(p.author_name)}</strong></p>` : ""}
+          <div class="review-share" aria-label="Compartilhar"><span class="share-label">Compartilhar</span>
             <a class="share-icon" target="_blank" rel="noopener" title="Compartilhar no Facebook" aria-label="Compartilhar no Facebook" href="https://www.facebook.com/sharer/sharer.php?u=${shareUrl}"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M13.5 21v-7h2.4l.4-3h-2.8V9.1c0-.9.3-1.5 1.6-1.5h1.3V4.9c-.3 0-1.1-.1-2-.1-2 0-3.4 1.2-3.4 3.5V11H8.5v3H11v7h2.5z"/></svg></a>
             <a class="share-icon" target="_blank" rel="noopener" title="Compartilhar no Telegram" aria-label="Compartilhar no Telegram" href="https://t.me/share/url?url=${shareUrl}&text=${shareTitle}"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M21.9 4.6 19 18.3c-.2 1-.8 1.2-1.7.8l-4.6-3.4-2.2 2.1c-.3.3-.5.5-1 .5l.4-4.7L18.4 6c.4-.3-.1-.5-.6-.2L7.3 12.4 2.8 11c-1-.3-1-1 .2-1.4l17.6-6.8c.8-.3 1.5.2 1.3 1.8z"/></svg></a>
             <a class="share-icon" target="_blank" rel="noopener" title="Instagram" aria-label="Instagram" href="${esc((settings.communities && settings.communities.instagram) || "https://www.instagram.com/")}"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="4.5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r="1.1" fill="currentColor" stroke="none"/></svg></a>
+            <button type="button" class="share-icon" id="copyLinkBtn" title="Copiar link" aria-label="Copiar link da postagem"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M10 14a4 4 0 0 0 6 0l3-3a4 4 0 1 0-6-6l-1.5 1.5"/><path d="M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 1 0 6 6L12.5 17.5"/></svg></button>
+            <span class="share-copied" id="copyLinkMsg" role="status"></span>
           </div>
           ${hero ? `<figure class="review-cover${isReview ? "" : " post-hero-wide"}"><img src="${esc(hero)}" alt=""></figure>` : ""}
           ${ratingHtml(p.rating, true)}
@@ -655,6 +658,12 @@ async function pagePost(id){
         : `<p class="panel">Para comentar, <a href="#/entrar">entre na sua conta</a> ou
            <a href="#/cadastrar">cadastre-se como membro</a>.</p>`}
     </section>`;
+    const copyBtn = document.getElementById("copyLinkBtn");
+    if(copyBtn) copyBtn.addEventListener("click", async () => {
+      const msg = document.getElementById("copyLinkMsg");
+      try{ await navigator.clipboard.writeText(location.href); msg.textContent = "Link copiado."; }
+      catch(e){ msg.textContent = location.href; }
+    });
     const form = document.getElementById("commentForm");
     if(form) form.addEventListener("submit", async ev => {
       ev.preventDefault();
@@ -1734,6 +1743,7 @@ function adminEntities(divisions, bands){
         { key:"rating", label:"Nota (0 a 5, para resenhas)", type:"select", numeric:true,
           options:[["","Sem nota"],["0","0 cogumelos"],["1","1 cogumelo"],["2","2 cogumelos"],["3","3 cogumelos"],["4","4 cogumelos"],["5","5 cogumelos"]] },
         { key:"title", label:"Título", type:"text", required:true },
+        { key:"author_name", label:"Autor do texto", type:"text", placeholder:"Nome de quem escreveu" },
         { key:"body", label:"Texto", type:"textarea", required:true },
         { key:"youtube_url", label:"Link do YouTube (opcional)", type:"url", placeholder:"https://www.youtube.com/watch?v=…" },
         { key:"image_url", label:"Imagem de destaque — link da imagem (opcional)", type:"url", placeholder:"https://…" },
