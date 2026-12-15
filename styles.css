@@ -661,3 +661,8 @@ figure:has(>img.review-cover),figure:has(>img.post-cover){text-align:center}
 
 .footer-rights{text-align:center;color:var(--dim);font-size:.85rem;padding:1rem;margin:0;background:#050505}
 .doc-body{color:#fff}
+
+
+.doc-index-row{display:flex;justify-content:space-between;align-items:flex-start;gap:2rem}
+.doc-bomba{width:260px;max-width:38vw;height:auto;flex-shrink:0}
+@media(max-width:640px){.doc-bomba{width:140px}}

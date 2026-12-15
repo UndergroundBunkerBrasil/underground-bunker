@@ -1625,10 +1625,15 @@ function pageDoc(key){
     <h1>${esc(doc.title)}</h1>
     <p class="muted">${esc(doc.subtitle)}</p>
     <div class="panel"><p class="kicker">Resumo</p><p>${esc(doc.summary)}</p></div>
-    <h2>Índice</h2>
-    <ol class="doc-index">
-      ${doc.sections.map((sec,i) => `<li><button type="button" class="doc-index-link" data-doc-open="${i}">${esc(sec.title)}</button></li>`).join("")}
-    </ol>
+    <div class="doc-index-row">
+      <div class="doc-index-col">
+        <h2>Índice</h2>
+        <ol class="doc-index">
+          ${doc.sections.map((sec,i) => `<li><button type="button" class="doc-index-link" data-doc-open="${i}">${esc(sec.title)}</button></li>`).join("")}
+        </ol>
+      </div>
+      <img class="doc-bomba" src="assets/bomba.png" alt="" aria-hidden="true">
+    </div>
     <div class="actions">
       <button class="btn small ghost" type="button" id="docExpandAll">Expandir todas as seções</button>
       <button class="btn small ghost" type="button" id="docCollapseAll">Recolher todas as seções</button>
