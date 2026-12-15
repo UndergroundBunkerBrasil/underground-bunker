@@ -646,3 +646,8 @@ button.share-icon{background:none;cursor:pointer}
 @media(max-width:640px){.ficha-row{grid-template-columns:1fr 1fr}.ficha-row dt{padding-right:.7rem}.ficha-row dd{padding-left:.7rem}}
 
 .ficha-row dt{text-align:left;padding-left:.2rem}
+
+.review-cover,.post-cover,.post-hero-img{margin-left:auto;margin-right:auto;display:block}
+figure:has(>img.review-cover),figure:has(>img.post-cover){text-align:center}
+.review-cover img{margin-left:auto;margin-right:auto}
+.review-cover figcaption{text-align:center}
