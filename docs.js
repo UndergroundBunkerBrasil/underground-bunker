@@ -3,6 +3,59 @@
    Extraídos dos documentos .docx oficiais do Igor (ver campo "source" de cada documento).
    Termos adaptado dos dois termos oficiais, sem campos em branco de formulário. */
 const UB_DOCS = {
+ "manifesto": {
+ "title": "Manifesto",
+ "subtitle": "Manifesto Underground Bunker",
+ "summary": "O manifesto do Underground Bunker: abrigo, arquivo e convocação para quem mantém aceso o fogo sob as ruínas.",
+ "source": "Manifesto_Oficila_Underground_Bunker.docx",
+ "sections": [
+  {
+   "title": "Manifesto",
+   "blocks": [
+    {
+     "type": "p",
+     "text": "O mundo lá fora está ruindo em tempo real. As cidades apodrecem em excesso, as vozes se perdem no ruído, a pressa devora o sentido, e tudo o que parecia sólido começa a ceder sob o próprio peso. O colapso não chegou como anúncio distante. Ele está nas ruas, nas telas, nos corpos cansados, na cultura domesticada, na arte transformada em produto descartável e na tentativa constante de apagar aquilo que ainda pulsa fora da superfície."
+    },
+    {
+     "type": "p",
+     "text": "Mas abaixo dessa superfície ainda existe abrigo. Ainda existe fogo. Ainda existe quem escute o estrondo da queda sem confundir ruína com fim. No subterrâneo, onde muitos enxergam apenas sobra, existe território, memória, presença e força. É nesse lugar que o Underground Bunker se ergue: não como fuga covarde, nem como esconderijo para quem desistiu, mas como fortaleza para quem decidiu permanecer vivo, lúcido e em movimento."
+    },
+    {
+     "type": "p",
+     "text": "O Underground Bunker nasce como resposta organizada ao colapso cultural. Ele não pede licença ao mundo convencional, não implora aceitação e não tenta suavizar aquilo que carrega no sangue. Aqui, a música underground não é resto, nostalgia ou decoração de rebeldia. É linguagem de sobrevivência. É o som de quem recolhe escombros, transforma queda em forma, transforma isolamento em rede, transforma raiva em construção e transforma ruído em chamado."
+    },
+    {
+     "type": "p",
+     "text": "Chamamos para dentro aqueles que compreendem que não há futuro sem ruptura. Bandas, artistas, videomakers, fotógrafos, designers, ilustradores, produtores, escritores, colecionadores, pesquisadores, agitadores culturais e criadores de todas as frentes: este bunker também é de vocês. Entrem com sua arte, sua fome, sua técnica, sua visão, sua disciplina, sua inquietação e sua vontade de participar de algo maior que o caos ao redor."
+    },
+    {
+     "type": "p",
+     "text": "Este não é um espaço para domesticar cenas, higienizar sons ou reduzir gêneros a vitrines vazias. O bunker é casa para quem não se encaixa nas ruínas do mundo convencional. É núcleo, divisão, frente, arquivo e ramificação viva. Cada gênero, cada subgênero e cada desdobramento encontra aqui um espaço para pulsar com identidade própria, sem perder o vínculo com uma arquitetura comum de resistência. Cada divisão carrega sua insígnia, sua voz, sua estética e sua sentença; todas, porém, permanecem ligadas pela mesma estrutura subterrânea."
+    },
+    {
+     "type": "p",
+     "text": "Não acreditamos em cena morta. Acreditamos em cena ferida, cena dispersa, cena esquecida, cena soterrada, cena insurgente; e justamente por isso, cena ainda capaz de se reorganizar. Acreditamos em autonomia, troca justa, colaboração real, produção constante, memória preservada, trabalho que não explora, arte que não se ajoelha e comunicação que não trai a força daquilo que representa."
+    },
+    {
+     "type": "p",
+     "text": "O Underground Bunker é ponte e abrigo. É arquivo e combate simbólico. É proteção contra a avalanche e plataforma para o que ainda vai surgir depois dela. É onde o som encontra forma, onde a presença vira rede, onde o fragmento vira coleção, onde o fascículo vira documento, onde a cena aprende a se proteger sem perder o dente."
+    },
+    {
+     "type": "p",
+     "text": "Se o mundo insiste em desabar, cavamos mais fundo. Se tentarem enterrar a cena, faremos do subsolo uma cidade viva. Se o colapso vier com fome, ruído e silêncio, responderemos com organização, arte, pertencimento e permanência. Não queremos apenas assistir ao underground sobreviver em pequenos focos isolados. Queremos dar forma ao subterrâneo, reunir suas frentes, preservar sua memória e criar uma estrutura onde novas vozes possam surgir sem pedir autorização ao centro."
+    },
+    {
+     "type": "p",
+     "text": "O bunker não é apenas um nome. É uma convocação. É um chamado aos que ainda acreditam em comunidade, criação, presença e resistência cultural. É um lugar para entrar, permanecer e construir. Uma casa para os que recusam a anestesia, para os que ainda procuram som com espinha, imagem com cicatriz, palavra com peso e encontro com verdade."
+    },
+    {
+     "type": "p",
+     "text": "Underground Bunker: acolher os que resistem, reunir os que criam e manter aceso o fogo sob as ruínas."
+    }
+   ]
+  }
+ ]
+},
  "regulamento": {
   "title": "Regulamento",
   "subtitle": "Regulamento Geral e Código de Convivência — ambientes físicos, virtuais e relações entre participantes",
