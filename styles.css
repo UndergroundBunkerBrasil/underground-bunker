@@ -628,3 +628,5 @@ button.share-icon{background:none;cursor:pointer}
 .ficha-row{border-bottom:1px solid #444}
 .ficha-row dt{color:var(--red-bright);border-right:1px solid #444}
 .ficha-row dd{color:#fff}
+
+.post-heading{margin-bottom:1.4rem}
