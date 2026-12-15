@@ -545,3 +545,12 @@ textarea{min-height:130px;resize:vertical}
 .review-sidebar .social-bar{border:0;padding:0;background:none}
 @media (max-width:900px){.review-layout{grid-template-columns:1fr}.review-sidebar{position:static}}
 .review-cover.post-hero-wide img{width:100%;max-width:none;aspect-ratio:16/9;object-fit:cover}
+
+/* Ficha técnica compacta e destacada */
+.ficha-tecnica{padding:.9rem 1.1rem 1rem}
+.ficha-title{font-size:22px;margin:0 0 .5rem}
+.ficha-tecnica dl{display:grid;grid-template-columns:1fr 1fr;column-gap:2rem}
+.ficha-row{grid-template-columns:118px 1fr;gap:.1rem .8rem;padding:.32rem 0;align-items:baseline}
+.ficha-row dt{font-family:"Barlow Condensed",sans-serif;font-size:15px;font-weight:700;letter-spacing:.06em;color:var(--red-bright);padding-top:0}
+.ficha-row dd{font-size:15px;font-weight:600;color:#fff;line-height:1.35}
+@media(max-width:760px){.ficha-tecnica dl{grid-template-columns:1fr}.ficha-row{grid-template-columns:118px 1fr}}
