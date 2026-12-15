@@ -19,6 +19,12 @@ const ARTIST_TYPE_FILTERS = [["ilustrador","Ilustradores"],["fotografo","Fotógr
   ["designer","Designers"],["artista-plastico","Artistas plásticos"],["outros","Outros"]];
 const POST_CATEGORIES = [["resenhas","Resenhas"],["entrevistas","Entrevistas"],
   ["textos","Textos"],["lancamentos","Lançamentos do ano"]];
+function ratingHtml(rating, big){
+  if(rating === null || rating === undefined || rating === "") return "";
+  const r = Math.max(0, Math.min(5, Number(rating) || 0));
+  const stars = "★".repeat(r) + "☆".repeat(5 - r);
+  return `<p class="rating${big ? " rating-big" : ""}" aria-label="Nota ${r} de 5"><span aria-hidden="true">${stars}</span> <span class="rating-num">${r}/5</span></p>`;
+}
 function postCategoryLabel(c){
   const found = POST_CATEGORIES.find(([v]) => v === c);
   return found ? found[1] : "Textos";
@@ -238,6 +244,7 @@ function postCard(p, divisions){
     ${p.image_url ? `<div class="post-media"><img src="${esc(p.image_url)}" alt="" loading="lazy"></div>` : ""}
     <div class="post-body-card">
       ${div ? `<p class="post-division">${esc(div.name)} · ${esc(postCategoryLabel(p.category))}</p>` : ""}
+      ${ratingHtml(p.rating)}
       <h3 class="post-title">${esc(p.title)}</h3>
       ${p.body ? `<p class="post-excerpt">${esc(String(p.body).slice(0,220))}</p>` : ""}
       <p class="post-meta"><span>${fmtDate(p.created_at)}</span><span class="post-open">Ler →</span></p>
@@ -252,7 +259,7 @@ async function pageHome(){
   try{
     const [divs, postRows, setts, bandRows, artistRows, studioRows, eventRows, meetupRows, productRows, dirRows] = await Promise.all([
       getDivisions(),
-      db.list("posts","select=id,division_id,title,body,image_url,category,created_at&published=eq.true&order=created_at.desc&limit=6"),
+      db.list("posts","select=id,division_id,title,body,image_url,category,rating,created_at&published=eq.true&order=created_at.desc&limit=6"),
       getSettings(),
       db.list("bands","select=id&published=eq.true").catch(() => []),
       db.list("artists","select=id&published=eq.true").catch(() => []),
@@ -447,7 +454,7 @@ async function pageDivision(slug){
     if(!d){ app.innerHTML = `<section class="section">${backLink("#/divisoes","Divisões")}
       <p class="empty">Divisão não encontrada.</p></section>`; return; }
     const posts = await db.list("posts",
-      "select=id,division_id,title,body,image_url,category,created_at&published=eq.true&division_id=eq." +
+      "select=id,division_id,title,body,image_url,category,rating,created_at&published=eq.true&division_id=eq." +
       d.id + "&order=created_at.desc");
     app.innerHTML = `<section class="section">
       <p class="breadcrumb"><a href="#/">Início</a> › <a href="#/divisoes">Divisões</a> › ${esc(d.name)}</p>
@@ -491,7 +498,7 @@ async function pagePost(id){
   try{
     const divisions = await getDivisions();
     const rows = await db.list("posts",
-      "select=id,division_id,title,body,image_url,youtube_url,category,created_at&id=eq." + encodeURIComponent(id));
+      "select=id,division_id,title,body,image_url,youtube_url,category,rating,created_at&id=eq." + encodeURIComponent(id));
     const p = rows && rows[0];
     if(!p){ app.innerHTML = `<section class="section">${backLink("#/","Início")}
       <p class="empty">Postagem não encontrada.</p></section>`; return; }
@@ -506,6 +513,7 @@ async function pagePost(id){
       ${backLink(div ? "#/divisao/" + div.slug : "#/", div ? div.name : "Início")}
       <h1>${esc(p.title)}</h1>
       <p class="muted">${div ? esc(div.name) + " · " : ""}${esc(postCategoryLabel(p.category))} · ${fmtDate(p.created_at)}</p>
+      ${ratingHtml(p.rating, true)}
       ${(() => { const thumb = youtubeId(p.youtube_url);
         const hero = p.image_url || (thumb ? `https://img.youtube.com/vi/${thumb}/maxresdefault.jpg` : "");
         return hero ? `<img class="hero-img" src="${esc(hero)}" alt="">` : ""; })()}
@@ -1605,6 +1613,8 @@ function adminEntities(divisions, bands){
         { key:"division_id", label:"Divisão", type:"select", numeric:true, required:true, options:divisionOptions },
         { key:"category", label:"Editoria (menu da divisão)", type:"select", required:true,
           options:[["resenhas","Resenhas"],["entrevistas","Entrevistas"],["textos","Textos"],["lancamentos","Lançamentos do ano"]] },
+        { key:"rating", label:"Nota (0 a 5, para resenhas)", type:"select", numeric:true,
+          options:[["","Sem nota"],["0","☆☆☆☆☆ (0)"],["1","★☆☆☆☆ (1)"],["2","★★☆☆☆ (2)"],["3","★★★☆☆ (3)"],["4","★★★★☆ (4)"],["5","★★★★★ (5)"]] },
         { key:"title", label:"Título", type:"text", required:true },
         { key:"body", label:"Texto", type:"textarea", required:true },
         { key:"youtube_url", label:"Link do YouTube (opcional)", type:"url", placeholder:"https://www.youtube.com/watch?v=…" },
@@ -1615,6 +1625,7 @@ function adminEntities(divisions, bands){
         ["Título", p => `<a href="#/post/${p.id}">${esc(p.title)}</a>`],
         ["Divisão", p => { const d = divisions.find(x => x.id === p.division_id); return d ? esc(d.name) : "—"; }],
         ["Editoria", p => esc(postCategoryLabel(p.category))],
+        ["Nota", p => p.rating === null || p.rating === undefined ? "—" : esc(String(p.rating)) + "/5"],
         ["Data", p => fmtDate(p.created_at)],
         ["No site", p => p.published ? "Sim" : "Escondida"]
       ],
