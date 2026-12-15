@@ -439,6 +439,75 @@ async function pageDivisions(){
   loading();
   try{
     const divisions = await getDivisions();
+    app.innerHTML = `<section class="section">
+      <p class="breadcrumb"><a href="#/">Início</a> › Divisões</p>
+      ${sectionHead("03","Escolha a divisão que quer fazer parte","Uma divisão para cada frente da música underground.")}
+      <div class="divisions-grid">${divisions.map(divisionCard).join("")}</div>
+    </section>`;
+  }catch(e){ app.innerHTML = `<section class="section">${errorBox(e)}</section>`; }
+}
+
+async function pageDivision(slug){
+  loading();
+  try{
+    const divisions = await getDivisions();
+    const div = divisions.find(d => d.slug === slug);
+    if(!div){ app.innerHTML = `<section class="section">${backLink("#/divisoes","Divisões")}
+      <p class="empty">Divisão não encontrada.</p></section>`; return; }
+    const posts = await db.list("posts",
+      "select=id,division_id,title,body,image_url,category,rating,created_at&division_id=eq." + div.id + "&order=created_at.desc") || [];
+    const cats = [["tudo","Tudo"]].concat(POST_CATEGORIES);
+    app.innerHTML = `<section class="section">
+      <p class="breadcrumb"><a href="#/">Início</a> › <a href="#/divisoes">Divisões</a> › ${esc(div.name)}</p>
+      ${backLink("#/divisoes","Divisões")}
+      <div class="division-head">
+        ${divisionLogoImg(div, "division-head-logo")}
+        <div><h1>${esc(div.name)}</h1>
+        <p class="genre">${esc(div.genre)}</p>
+        ${div.description ? `<p>${esc(div.description)}</p>` : ""}</div>
+      </div>
+      <nav class="chips" aria-label="Editorias da divisão">
+        ${cats.map(([v,label]) => {
+          const n = v === "tudo" ? posts.length : posts.filter(p => (p.category || "textos") === v).length;
+          return `<button type="button" class="chip${v === "tudo" ? " active" : ""}" data-cat="${v}">${label} (${n})</button>`;
+        }).join("")}
+      </nav>
+      <div id="divisionPosts"></div>
+    </section>`;
+    const list = document.getElementById("divisionPosts");
+    function render(cat){
+      const filtered = cat === "tudo" ? posts : posts.filter(p => (p.category || "textos") === cat);
+      list.innerHTML = filtered.length
+        ? `<div class="grid wide">${filtered.map(p => postCard(p, divisions)).join("")}</div>`
+        : `<p class="empty">Nenhuma postagem nesta editoria ainda.</p>`;
+      document.querySelectorAll("[data-cat]").forEach(ch =>
+        ch.classList.toggle("active", ch.dataset.cat === cat));
+    }
+    document.querySelectorAll("[data-cat]").forEach(ch =>
+      ch.addEventListener("click", () => render(ch.dataset.cat)));
+    render("tudo");
+  }catch(e){ app.innerHTML = `<section class="section">${errorBox(e)}</section>`; }
+}
+
+async function pagePost(id){
+  loading();
+  try{
+    const divisions = await getDivisions();
+    const rows = await db.list("posts",
+      "select=id,division_id,title,body,image_url,youtube_url,category,rating,created_at&id=eq." + encodeURIComponent(id));
+    const p = rows && rows[0];
+    if(!p){ app.innerHTML = `<section class="section">${backLink("#/","Início")}
+      <p class="empty">Postagem não encontrada.</p></section>`; return; }
+    const div = divisions.find(d => d.id === p.division_id);
+    let recent = [];
+    try{ recent = await db.list("posts",
+      "select=id,title,image_url,category,rating,created_at&order=created_at.desc&limit=6") || []; }catch(e){ recent = []; }
+    recent = recent.filter(r => r.id !== p.id).slice(0,4);
+    let comments = [];
+    try{
+      comments = await db.list("comments",
+        "select=id,body,created_at,author_id&post_id=eq." + p.id + "&order=created_at.asc");
+    }catch(e){ comments = []; }
     const thumb = youtubeId(p.youtube_url);
     const hero = p.image_url || (thumb ? `https://img.youtube.com/vi/${thumb}/maxresdefault.jpg` : "");
     const isReview = p.category === "resenhas";
