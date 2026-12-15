@@ -472,3 +472,9 @@ textarea{min-height:130px;resize:vertical}
 
 /* Capa de álbum nas resenhas: quadrada, 450x450 */
 .hero-img.hero-cover{width:min(450px,100%);height:auto;aspect-ratio:1/1;object-fit:cover;display:block}
+
+/* Nota com cogumelo nuclear 20x20 */
+.rating-icons{display:inline-flex;gap:3px;vertical-align:middle}
+.rating-icon{width:20px;height:20px;object-fit:contain}
+.rating-icon-off{opacity:.22;filter:grayscale(1)}
+.rating{letter-spacing:0}

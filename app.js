@@ -22,8 +22,9 @@ const POST_CATEGORIES = [["resenhas","Resenhas"],["entrevistas","Entrevistas"],
 function ratingHtml(rating, big){
   if(rating === null || rating === undefined || rating === "") return "";
   const r = Math.max(0, Math.min(5, Number(rating) || 0));
-  const stars = "★".repeat(r) + "☆".repeat(5 - r);
-  return `<p class="rating${big ? " rating-big" : ""}" aria-label="Nota ${r} de 5"><span aria-hidden="true">${stars}</span> <span class="rating-num">${r}/5</span></p>`;
+  const icons = Array.from({length:5}, (_, i) =>
+    `<img class="rating-icon${i < r ? "" : " rating-icon-off"}" src="assets/nota-cogumelo.png" alt="" aria-hidden="true" width="20" height="20">`).join("");
+  return `<p class="rating${big ? " rating-big" : ""}" aria-label="Nota ${r} de 5"><span class="rating-icons" aria-hidden="true">${icons}</span> <span class="rating-num">${r}/5</span></p>`;
 }
 function postCategoryLabel(c){
   const found = POST_CATEGORIES.find(([v]) => v === c);
@@ -1650,7 +1651,7 @@ function adminEntities(divisions, bands){
         { key:"category", label:"Editoria (menu da divisão)", type:"select", required:true,
           options:[["resenhas","Resenhas"],["entrevistas","Entrevistas"],["textos","Textos"],["lancamentos","Lançamentos do ano"]] },
         { key:"rating", label:"Nota (0 a 5, para resenhas)", type:"select", numeric:true,
-          options:[["","Sem nota"],["0","☆☆☆☆☆ (0)"],["1","★☆☆☆☆ (1)"],["2","★★☆☆☆ (2)"],["3","★★★☆☆ (3)"],["4","★★★★☆ (4)"],["5","★★★★★ (5)"]] },
+          options:[["","Sem nota"],["0","0 cogumelos"],["1","1 cogumelo"],["2","2 cogumelos"],["3","3 cogumelos"],["4","4 cogumelos"],["5","5 cogumelos"]] },
         { key:"title", label:"Título", type:"text", required:true },
         { key:"body", label:"Texto", type:"textarea", required:true },
         { key:"youtube_url", label:"Link do YouTube (opcional)", type:"url", placeholder:"https://www.youtube.com/watch?v=…" },
