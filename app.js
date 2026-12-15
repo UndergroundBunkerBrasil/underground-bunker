@@ -493,6 +493,42 @@ async function pageDivision(slug){
   }catch(e){ app.innerHTML = `<section class="section">${errorBox(e)}</section>`; }
 }
 
+function renderPostBody(body){
+  const paras = String(body || "").split(/\n\s*\n/).map(t => t.trim()).filter(Boolean);
+  const fichaIdx = paras.findIndex(t => /^ficha técnica$/i.test(t));
+  let fichaHtml = "", rest = paras;
+  if(fichaIdx >= 0){
+    const rows = [];
+    let i = fichaIdx + 1;
+    while(i < paras.length){
+      const m = paras[i].match(/^([^:]{2,40}):\s+([\s\S]+)$/);
+      if(!m) break;
+      rows.push([m[1].trim(), m[2].trim()]);
+      i++;
+    }
+    if(rows.length >= 3){
+      fichaHtml = `<aside class="ficha-tecnica" aria-label="Ficha técnica">
+        <p class="ficha-title">Ficha técnica</p>
+        <dl>${rows.map(([k,v]) => `<div class="ficha-row"><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>
+      </aside>`;
+      rest = paras.slice(0, fichaIdx).concat(paras.slice(i));
+    }
+  }
+  const html = rest.map((t, idx) => {
+    if(/^nota editorial:/i.test(t)) return `<p class="post-note">${esc(t)}</p>`;
+    if(/^(NECROPSIA DE ÁLBUM|Leitura crítica rápida|Fontes consultadas)$/.test(t))
+      return `<h2 class="post-heading">${esc(t)}</h2>`;
+    if(/^Veredito:/.test(t)) return `<p class="post-veredito">${esc(t)}</p>`;
+    if(/^Nota .+:\s*[★☆]/.test(t)) return `<p class="post-nota">${esc(t)}</p>`;
+    if(idx === 0 && fichaHtml) return `<p class="post-lead">${esc(t)}</p>`;
+    const m = t.match(/^([^:]{2,40}):\s+([\s\S]+)$/);
+    if(m && /^(Faixas para começar|Melhor qualidade|Maior limitação|Para quem serve|Para quem pode não funcionar)$/.test(m[1].trim()))
+      return `<p class="post-quick"><strong>${esc(m[1].trim())}:</strong> ${esc(m[2].trim())}</p>`;
+    return `<p>${esc(t)}</p>`;
+  }).join("");
+  return fichaHtml + `<div class="post-body post-body-rich">${html}</div>`;
+}
+
 async function pagePost(id){
   loading();
   try{
@@ -516,8 +552,8 @@ async function pagePost(id){
       ${ratingHtml(p.rating, true)}
       ${(() => { const thumb = youtubeId(p.youtube_url);
         const hero = p.image_url || (thumb ? `https://img.youtube.com/vi/${thumb}/maxresdefault.jpg` : "");
-        return hero ? `<img class="hero-img" src="${esc(hero)}" alt="">` : ""; })()}
-      <div class="post-body">${esc(p.body)}</div>
+        return hero ? `<img class="hero-img${p.category === "resenhas" ? " hero-cover" : ""}" src="${esc(hero)}" alt="">` : ""; })()}
+      ${renderPostBody(p.body)}
       ${youtubeId(p.youtube_url) ? `<h2 style="margin-top:2.4rem">Assista</h2>
       ${youtubeEmbed(p.youtube_url, p.title)}` : ""}
       <h2 style="margin-top:2.4rem">Comentários</h2>
