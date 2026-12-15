@@ -598,3 +598,10 @@ button.share-icon{background:none;cursor:pointer}
 /* Ficha na largura da capa, título separado */
 .ficha-tecnica{max-width:450px}
 .ficha-title{margin-bottom:1rem;padding-bottom:.7rem}
+
+/* Ficha preto, branco e vermelho */
+.ficha-tecnica{background:#050505;border:1px solid var(--border);border-top:4px solid var(--red,#b80008)}
+.ficha-title{color:#fff;border-bottom:1px solid var(--border)}
+.ficha-row{border-bottom:1px dotted #333}
+.ficha-row dt{color:var(--red-bright)}
+.ficha-row dd{color:#fff}
