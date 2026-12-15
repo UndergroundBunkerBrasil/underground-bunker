@@ -578,3 +578,8 @@ button.share-icon{background:none;cursor:pointer}
 @media(max-width:640px){.ficha-tecnica{padding-right:1.2rem}.ficha-tecnica::after{display:none}}
 
 .review-cover figcaption,.review-band-photo figcaption{color:var(--dim);font-size:.82rem;margin-top:.35rem;text-align:right}
+
+/* Ficha em uma coluna */
+.ficha-tecnica dl{grid-template-columns:1fr}
+.ficha-row{grid-template-columns:150px 1fr}
+@media(max-width:640px){.ficha-row{grid-template-columns:118px 1fr}}
