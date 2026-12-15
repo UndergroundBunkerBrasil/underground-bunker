@@ -199,7 +199,12 @@ function loading(){ app.innerHTML = `<section class="section"><p class="loading"
 function backLink(href,label){
   return `<p class="back-btn"><a class="back-link" href="${href}">← Voltar para ${esc(label)}</a></p>`;
 }
-const DIVISION_LOGOS = { "gore-squad": "assets/gore-squad-logo.jpg" };
+const DIVISION_LOGOS = {
+  "gore-squad": "assets/gore-squad-logo.jpg",
+  "militia-inferis": "assets/militia-inferis-logo.jpg",
+  "legio-tenebris": "assets/legio-tenebris-logo.jpg",
+  "noise-front": "assets/noise-front-logo.jpg"
+};
 function divisionLogoImg(d, cls){
   const logo = DIVISION_LOGOS[d.slug];
   return logo
