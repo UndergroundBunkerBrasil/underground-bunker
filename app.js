@@ -439,125 +439,80 @@ async function pageDivisions(){
   loading();
   try{
     const divisions = await getDivisions();
-    app.innerHTML = `<section class="section">
-      <p class="breadcrumb"><a href="#/">Início</a> › Divisões</p>
-      <p class="kicker">Mapa do Bunker</p>
-      <h1>Escolha a divisão que quer fazer parte</h1>
-      <div class="division-grid">${divisions.map(divisionCard).join("")}</div></section>`;
-  }catch(e){ app.innerHTML = `<section class="section">${errorBox(e)}</section>`; }
-}
-
-async function pageDivision(slug){
-  loading();
-  try{
-    const divisions = await getDivisions();
-    const d = divisions.find(x => x.slug === slug);
-    if(!d){ app.innerHTML = `<section class="section">${backLink("#/divisoes","Divisões")}
-      <p class="empty">Divisão não encontrada.</p></section>`; return; }
-    const posts = await db.list("posts",
-      "select=id,division_id,title,body,image_url,category,rating,created_at&published=eq.true&division_id=eq." +
-      d.id + "&order=created_at.desc");
-    app.innerHTML = `<section class="section">
-      <p class="breadcrumb"><a href="#/">Início</a> › <a href="#/divisoes">Divisões</a> › ${esc(d.name)}</p>
-      ${backLink("#/divisoes","Divisões")}
-      <div class="division-header">
-        ${divisionLogoImg(d, "")}
-        <div style="min-width:0;flex:1">
-          <h1>${esc(d.name)}</h1><p class="genre">${esc(d.genre)}</p>
-          ${d.description ? `<p class="desc">${esc(d.description)}</p>` : ""}
-        </div>
+    const thumb = youtubeId(p.youtube_url);
+    const hero = p.image_url || (thumb ? `https://img.youtube.com/vi/${thumb}/maxresdefault.jpg` : "");
+    const isReview = p.category === "resenhas";
+    const parts = parsePostBody(p.body);
+    const shareUrl = encodeURIComponent(location.href);
+    const shareTitle = encodeURIComponent(p.title + " — Underground Bunker");
+    const extraPhoto = p.id === 2
+      ? `<figure class="review-band-photo"><img src="assets/benediction-banda-1990.jpg" alt="Benediction na época do Subconscious Terror"><figcaption>Benediction na época de Subconscious Terror (1990)</figcaption></figure>`
+      : "";
+    if(isReview){
+      app.innerHTML = `<section class="section review-page">
+      <p class="breadcrumb"><a href="#/">Início</a>${div ? ` › <a href="#/divisao/${esc(div.slug)}">${esc(div.name)}</a>` : ""} › Resenhas</p>
+      ${backLink(div ? "#/divisao/" + div.slug : "#/", div ? div.name : "Início")}
+      <div class="review-layout">
+        <article class="review-main">
+          <p class="review-meta"><span class="review-badge">Resenha</span>
+            <span>${div ? esc(div.name) + " / " : ""}${fmtDate(p.created_at)}</span></p>
+          <h1 class="review-title">${esc(p.title)}</h1>
+          <div class="review-share" aria-label="Compartilhar">
+            <a class="share-btn share-wa" target="_blank" rel="noopener" href="https://wa.me/?text=${shareTitle}%20${shareUrl}">WhatsApp</a>
+            <a class="share-btn share-fb" target="_blank" rel="noopener" href="https://www.facebook.com/sharer/sharer.php?u=${shareUrl}">Facebook</a>
+            <a class="share-btn share-tg" target="_blank" rel="noopener" href="https://t.me/share/url?url=${shareUrl}&text=${shareTitle}">Telegram</a>
+          </div>
+          <div class="review-top">
+            ${hero ? `<figure class="review-cover"><img src="${esc(hero)}" alt="Capa do álbum"></figure>` : ""}
+            <div class="review-side-top">
+              ${ratingHtml(p.rating, true)}
+              ${parts.fichaHtml}
+            </div>
+          </div>
+          ${extraPhoto}
+          <div class="post-body post-body-rich review-body">${parts.html}</div>
+          ${p.rating !== null && p.rating !== undefined ? `<aside class="review-score" aria-label="Nota da resenha">
+            <div class="score-square"><strong>${esc(p.rating)}</strong><span>de 5</span></div>
+            <div class="score-text"><p class="score-label">▶ Nota do Bunker</p>
+            ${ratingHtml(p.rating, true)}
+            <p class="muted">Na escala do Underground Bunker, a nota é dada em cogumelos nucleares.</p></div>
+            <img class="score-seal" src="assets/selo-podridao-organizada.jpg" alt="Selo Underground Bunker — Podridão Organizada">
+          </aside>` : ""}
+          ${youtubeId(p.youtube_url) ? `<h2 class="post-heading"><span class="heading-no">▶</span><span>Assista</span></h2>
+          ${youtubeEmbed(p.youtube_url, p.title)}` : ""}
+        </article>
+        <aside class="review-sidebar">
+          <div class="side-widget side-seal">
+            <img src="assets/selo-podridao-organizada.jpg" alt="Selo Underground Bunker — Podridão Organizada">
+            <p>Abrigar. Proteger. Preservar.</p>
+          </div>
+          ${recent.length ? `<div class="side-widget"><p class="side-label">Últimas do bunker</p>
+            ${recent.map(r => `<a class="side-post" href="#/post/${r.id}">
+              ${r.image_url ? `<img src="${esc(r.image_url)}" alt="">` : `<img src="assets/selo-ub.jpg" alt="">`}
+              <span><strong>${esc(r.title)}</strong><small>${esc(postCategoryLabel(r.category))} · ${fmtDate(r.created_at)}</small></span></a>`).join("")}
+          </div>` : ""}
+          <div class="side-widget"><p class="side-label">Divisões</p>
+            <p class="side-tags">${divisions.map(d => `<a href="#/divisao/${esc(d.slug)}">${esc(d.name)}</a>`).join(" / ")}</p>
+          </div>
+        </aside>
       </div>
-      <div class="social-wrap">${communityLinks(await getSettings())}</div>
-      <nav class="chips" id="divisionMenu" aria-label="Menu da divisão" style="margin-top:2rem">
-        <button type="button" class="chip active" data-category="">Tudo</button>
-        ${POST_CATEGORIES.map(([v,l]) => `<button type="button" class="chip" data-category="${v}">${l} (${posts.filter(p => (p.category || "textos") === v).length})</button>`).join("")}
-      </nav>
-      <h2 id="divisionPostsTitle" style="margin-top:1.2rem">Postagens</h2>
-      <div id="divisionPosts"></div>
-    </section>`;
-    const menu = document.getElementById("divisionMenu");
-    function renderDivisionPosts(category){
-      const filtered = category ? posts.filter(p => (p.category || "textos") === category) : posts;
-      document.getElementById("divisionPostsTitle").textContent =
-        category ? postCategoryLabel(category) : "Postagens";
-      document.getElementById("divisionPosts").innerHTML = filtered.length
-        ? `<div class="grid wide">${filtered.map(p => postCard(p, divisions)).join("")}</div>`
-        : `<p class="empty">${category
-            ? "Ainda não há " + postCategoryLabel(category).toLowerCase() + " nesta divisão."
-            : "Ainda não há postagens nesta divisão. A frente está se organizando."}</p>`;
-      menu.querySelectorAll(".chip").forEach(ch =>
-        ch.classList.toggle("active", ch.dataset.category === category));
-    }
-    menu.querySelectorAll(".chip").forEach(ch =>
-      ch.addEventListener("click", () => renderDivisionPosts(ch.dataset.category)));
-    renderDivisionPosts("");
-  }catch(e){ app.innerHTML = `<section class="section">${errorBox(e)}</section>`; }
-}
-
-function renderPostBody(body){
-  const paras = String(body || "").split(/\n\s*\n/).map(t => t.trim()).filter(Boolean);
-  const fichaIdx = paras.findIndex(t => /^ficha técnica$/i.test(t));
-  let fichaHtml = "", rest = paras;
-  if(fichaIdx >= 0){
-    const rows = [];
-    let i = fichaIdx + 1;
-    while(i < paras.length){
-      const m = paras[i].match(/^([^:]{2,40}):\s+([\s\S]+)$/);
-      if(!m) break;
-      rows.push([m[1].trim(), m[2].trim()]);
-      i++;
-    }
-    if(rows.length >= 3){
-      fichaHtml = `<aside class="ficha-tecnica" aria-label="Ficha técnica">
-        <p class="ficha-title">Ficha técnica</p>
-        <dl>${rows.map(([k,v]) => `<div class="ficha-row"><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>
-      </aside>`;
-      rest = paras.slice(0, fichaIdx).concat(paras.slice(i));
-    }
-  }
-  const html = rest.map((t, idx) => {
-    if(/^nota editorial:/i.test(t)) return `<p class="post-note">${esc(t)}</p>`;
-    if(/^(NECROPSIA DE ÁLBUM|Leitura crítica rápida|Fontes consultadas)$/.test(t))
-      return `<h2 class="post-heading">${esc(t)}</h2>`;
-    if(/^Veredito:/.test(t)) return `<p class="post-veredito">${esc(t)}</p>`;
-    if(/^Nota .+:\s*[★☆]/.test(t)) return `<p class="post-nota">${esc(t)}</p>`;
-    if(idx === 0 && fichaHtml) return `<p class="post-lead">${esc(t)}</p>`;
-    const m = t.match(/^([^:]{2,40}):\s+([\s\S]+)$/);
-    if(m && /^(Faixas para começar|Melhor qualidade|Maior limitação|Para quem serve|Para quem pode não funcionar)$/.test(m[1].trim()))
-      return `<p class="post-quick"><strong>${esc(m[1].trim())}:</strong> ${esc(m[2].trim())}</p>`;
-    return `<p>${esc(t)}</p>`;
-  }).join("");
-  return fichaHtml + `<div class="post-body post-body-rich">${html}</div>`;
-}
-
-async function pagePost(id){
-  loading();
-  try{
-    const divisions = await getDivisions();
-    const rows = await db.list("posts",
-      "select=id,division_id,title,body,image_url,youtube_url,category,rating,created_at&id=eq." + encodeURIComponent(id));
-    const p = rows && rows[0];
-    if(!p){ app.innerHTML = `<section class="section">${backLink("#/","Início")}
-      <p class="empty">Postagem não encontrada.</p></section>`; return; }
-    const div = divisions.find(d => d.id === p.division_id);
-    let comments = [];
-    try{
-      comments = await db.list("comments",
-        "select=id,body,created_at,author_id&post_id=eq." + p.id + "&order=created_at.asc");
-    }catch(e){ comments = []; }
-    app.innerHTML = `<section class="section">
+      <h2 class="post-heading comments-heading"><span class="heading-no">✚</span><span>Comentários</span></h2>
+`
+    } else {
+      app.innerHTML = `<section class="section">
       <p class="breadcrumb"><a href="#/">Início</a>${div ? ` › <a href="#/divisao/${esc(div.slug)}">${esc(div.name)}</a>` : ""} › Postagem</p>
       ${backLink(div ? "#/divisao/" + div.slug : "#/", div ? div.name : "Início")}
       <h1>${esc(p.title)}</h1>
       <p class="muted">${div ? esc(div.name) + " · " : ""}${esc(postCategoryLabel(p.category))} · ${fmtDate(p.created_at)}</p>
       ${ratingHtml(p.rating, true)}
-      ${(() => { const thumb = youtubeId(p.youtube_url);
-        const hero = p.image_url || (thumb ? `https://img.youtube.com/vi/${thumb}/maxresdefault.jpg` : "");
-        return hero ? `<img class="hero-img${p.category === "resenhas" ? " hero-cover" : ""}" src="${esc(hero)}" alt="">` : ""; })()}
+      ${hero ? `<img class="hero-img" src="${esc(hero)}" alt="">` : ""}
       ${renderPostBody(p.body)}
       ${youtubeId(p.youtube_url) ? `<h2 style="margin-top:2.4rem">Assista</h2>
       ${youtubeEmbed(p.youtube_url, p.title)}` : ""}
       <h2 style="margin-top:2.4rem">Comentários</h2>
+`
+    }
+    app.innerHTML += `
       <div id="commentList">
         ${comments.length ? comments.map(c => `<div class="comment">
             <p class="who">Membro do bunker <span class="when">· ${fmtDate(c.created_at)}</span></p>
