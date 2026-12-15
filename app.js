@@ -203,7 +203,14 @@ const DIVISION_LOGOS = {
   "gore-squad": "assets/gore-squad-logo.jpg",
   "militia-inferis": "assets/militia-inferis-logo.jpg",
   "legio-tenebris": "assets/legio-tenebris-logo.jpg",
-  "noise-front": "assets/noise-front-logo.jpg"
+  "noise-front": "assets/noise-front-logo.jpg",
+  "kult-komando": "assets/kult-komando-logo.jpg",
+  "ashen-groove-regiment": "assets/ashen-groove-regiment-logo.jpg",
+  "buss-patrol": "assets/buss-patrol-logo.jpg",
+  "coffin-legion": "assets/coffin-legion-logo.jpg",
+  "echo-chamber-regiment": "assets/echo-chamber-regiment-logo.jpg",
+  "psychotronic-division": "assets/psychotronic-division-logo.jpg",
+  "residual-noise-brigade": "assets/residual-noise-brigade-logo.jpg"
 };
 function divisionLogoImg(d, cls){
   const logo = DIVISION_LOGOS[d.slug];
