@@ -587,3 +587,10 @@ button.share-icon{background:none;cursor:pointer}
 /* Ficha sem selo */
 .ficha-tecnica{padding-right:1.2rem}
 .ficha-tecnica::after{display:none}
+
+/* Ficha bege, verde musgo e cinza */
+.ficha-tecnica{background:linear-gradient(135deg,#e6dcc3 0%,#dcc9a9 100%);border:1px solid #687058;border-top:4px solid #4c5543}
+.ficha-title{color:#3f4a38;border-bottom:1px solid #a8b09a}
+.ficha-row{border-bottom:1px dotted #a8b09a}
+.ficha-row dt{color:#4c5543}
+.ficha-row dd{color:#3a3a3a}
