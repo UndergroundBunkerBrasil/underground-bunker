@@ -535,7 +535,7 @@ textarea{min-height:130px;resize:vertical}
 .review-main .ficha-tecnica{margin:1.2rem 0 1.8rem}
 .review-body{padding-left:0}
 .review-body .post-heading,.post-heading{margin-left:0}
-.review-sidebar{position:sticky;top:1rem}
+.review-sidebar{position:static}
 .side-product{display:grid;gap:.5rem;text-decoration:none;color:inherit}
 .side-product img{width:100%;display:block}
 .side-product strong{font-family:"Barlow Condensed",sans-serif;text-transform:uppercase;font-size:1.15rem;line-height:1.1}

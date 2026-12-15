@@ -550,7 +550,7 @@ async function pagePost(id){
     let storeProduct = null;
     try{
       const prods = await db.list("store_products",
-        "select=id,name,price_cents,photos&published=eq.true&order=created_at.desc&limit=1");
+        "select=id,name,price_cents,photo_urls&published=eq.true&order=created_at.desc&limit=1");
       storeProduct = prods && prods[0];
     }catch(e){ storeProduct = null; }
     let comments = [];
@@ -611,7 +611,7 @@ async function pagePost(id){
           </div>
           ${storeProduct ? `<div class="side-widget"><p class="side-label">Loja do Bunker</p>
             <a class="side-product" href="#/produto/${storeProduct.id}">
-              ${storeProduct.photos && storeProduct.photos[0] ? `<img src="${esc(storeProduct.photos[0])}" alt="">` : ""}
+              ${storeProduct.photo_urls && storeProduct.photo_urls[0] ? `<img src="${esc(storeProduct.photo_urls[0])}" alt="">` : ""}
               <strong>${esc(storeProduct.name)}</strong>
               ${storeProduct.price_cents ? `<span>${money(storeProduct.price_cents)}</span>` : ""}
               <span class="side-product-cta">Ver na loja →</span></a>
