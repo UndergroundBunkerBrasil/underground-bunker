@@ -657,3 +657,4 @@ figure:has(>img.review-cover),figure:has(>img.post-cover){text-align:center}
 @media(min-width:640px){.header-logo img{height:7rem;width:7rem}}
 
 .footer-mascara{width:220px;max-width:70vw;height:auto;display:block;margin-top:1rem}
+.footer-mascara{width:340px}
