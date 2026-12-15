@@ -583,3 +583,7 @@ button.share-icon{background:none;cursor:pointer}
 .ficha-tecnica dl{grid-template-columns:1fr}
 .ficha-row{grid-template-columns:150px 1fr}
 @media(max-width:640px){.ficha-row{grid-template-columns:118px 1fr}}
+
+/* Ficha sem selo */
+.ficha-tecnica{padding-right:1.2rem}
+.ficha-tecnica::after{display:none}
