@@ -554,3 +554,6 @@ textarea{min-height:130px;resize:vertical}
 .ficha-row dt{font-family:"Barlow Condensed",sans-serif;font-size:15px;font-weight:700;letter-spacing:.06em;color:var(--red-bright);padding-top:0}
 .ficha-row dd{font-size:15px;font-weight:600;color:#fff;line-height:1.35}
 @media(max-width:760px){.ficha-tecnica dl{grid-template-columns:1fr}.ficha-row{grid-template-columns:118px 1fr}}
+.review-share{gap:.6rem;align-items:center}
+.share-icon{color:#cfcfcf;display:inline-flex;padding:.35rem;border:1px solid var(--border);text-decoration:none}
+.share-icon:hover{color:#fff;border-color:#fff}

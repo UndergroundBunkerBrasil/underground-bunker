@@ -577,9 +577,9 @@ async function pagePost(id){
             <span>${div ? esc(div.name) + " / " : ""}${fmtDate(p.created_at)}</span></p>
           <h1 class="review-title">${esc(p.title)}</h1>
           <div class="review-share" aria-label="Compartilhar">
-            <a class="share-btn share-wa" target="_blank" rel="noopener" href="https://wa.me/?text=${shareTitle}%20${shareUrl}">WhatsApp</a>
-            <a class="share-btn share-fb" target="_blank" rel="noopener" href="https://www.facebook.com/sharer/sharer.php?u=${shareUrl}">Facebook</a>
-            <a class="share-btn share-tg" target="_blank" rel="noopener" href="https://t.me/share/url?url=${shareUrl}&text=${shareTitle}">Telegram</a>
+            <a class="share-icon" target="_blank" rel="noopener" title="Compartilhar no Facebook" aria-label="Compartilhar no Facebook" href="https://www.facebook.com/sharer/sharer.php?u=${shareUrl}"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M13.5 21v-7h2.4l.4-3h-2.8V9.1c0-.9.3-1.5 1.6-1.5h1.3V4.9c-.3 0-1.1-.1-2-.1-2 0-3.4 1.2-3.4 3.5V11H8.5v3H11v7h2.5z"/></svg></a>
+            <a class="share-icon" target="_blank" rel="noopener" title="Compartilhar no Telegram" aria-label="Compartilhar no Telegram" href="https://t.me/share/url?url=${shareUrl}&text=${shareTitle}"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M21.9 4.6 19 18.3c-.2 1-.8 1.2-1.7.8l-4.6-3.4-2.2 2.1c-.3.3-.5.5-1 .5l.4-4.7L18.4 6c.4-.3-.1-.5-.6-.2L7.3 12.4 2.8 11c-1-.3-1-1 .2-1.4l17.6-6.8c.8-.3 1.5.2 1.3 1.8z"/></svg></a>
+            <a class="share-icon" target="_blank" rel="noopener" title="Instagram" aria-label="Instagram" href="${esc((settings.communities && settings.communities.instagram) || "https://www.instagram.com/")}"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="4.5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r="1.1" fill="currentColor" stroke="none"/></svg></a>
           </div>
           ${hero ? `<figure class="review-cover${isReview ? "" : " post-hero-wide"}"><img src="${esc(hero)}" alt=""></figure>` : ""}
           ${ratingHtml(p.rating, true)}
