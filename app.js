@@ -199,10 +199,17 @@ function loading(){ app.innerHTML = `<section class="section"><p class="loading"
 function backLink(href,label){
   return `<p class="back-btn"><a class="back-link" href="${href}">← Voltar para ${esc(label)}</a></p>`;
 }
+const DIVISION_LOGOS = { "gore-squad": "assets/gore-squad-logo.jpg" };
+function divisionLogoImg(d, cls){
+  const logo = DIVISION_LOGOS[d.slug];
+  return logo
+    ? `<img class="${cls} division-logo" src="${logo}" alt="Logo ${esc(d.name)}" loading="lazy">`
+    : `<img class="${cls}" src="assets/selo-ub.jpg" alt="" aria-hidden="true" loading="lazy">`;
+}
 function divisionCard(d){
   return `<a class="division-card" href="#/divisao/${esc(d.slug)}">
     <span class="corner stripes-red" aria-hidden="true"></span>
-    <img class="seal" src="assets/selo-ub.jpg" alt="" aria-hidden="true" loading="lazy">
+    ${divisionLogoImg(d, "seal")}
     <span class="division-name">${esc(d.name)}</span>
     <span class="division-genre">${esc(d.genre)}</span>
     ${d.description ? `<span class="division-counts">${esc(d.description)}</span>` : ""}
@@ -429,7 +436,7 @@ async function pageDivision(slug){
       <p class="breadcrumb"><a href="#/">Início</a> › <a href="#/divisoes">Divisões</a> › ${esc(d.name)}</p>
       ${backLink("#/divisoes","Divisões")}
       <div class="division-header">
-        <img src="assets/selo-ub.jpg" alt="" aria-hidden="true">
+        ${divisionLogoImg(d, "")}
         <div style="min-width:0;flex:1">
           <h1>${esc(d.name)}</h1><p class="genre">${esc(d.genre)}</p>
           ${d.description ? `<p class="desc">${esc(d.description)}</p>` : ""}
