@@ -636,3 +636,11 @@ button.share-icon{background:none;cursor:pointer}
 .ficha-title{border-bottom:1px solid #666;text-align:center}
 .ficha-row{border-bottom:1px solid #444}
 .ficha-row dt{border-right:1px solid #444}
+
+/* Ficha sem borda externa, largura da coluna, escritos centralizados */
+.ficha-tecnica{border:none;max-width:none;width:100%;margin-left:0;margin-right:0}
+.ficha-title{text-align:center}
+.ficha-row{grid-template-columns:1fr 1fr}
+.ficha-row dt{border-right:1px solid #444;text-align:right;padding-right:1.2rem}
+.ficha-row dd{text-align:left;padding-left:1.2rem}
+@media(max-width:640px){.ficha-row{grid-template-columns:1fr 1fr}.ficha-row dt{padding-right:.7rem}.ficha-row dd{padding-left:.7rem}}
