@@ -611,3 +611,13 @@ button.share-icon{background:none;cursor:pointer}
 .score-square strong,.score-square span{position:relative;text-shadow:0 2px 8px #000}
 
 .score-square img{opacity:1}
+
+
+/* Ficha técnica estilo arquivo, letra typewriter */
+.ficha-tecnica{background:#efe9da;color:#222;border:2px solid #222;border-top:2px solid #222;max-width:450px;padding:0;font-family:"Courier Prime","Courier New",monospace}
+.ficha-title{font-family:"Courier Prime","Courier New",monospace;color:#222;text-transform:uppercase;letter-spacing:.14em;font-size:20px;font-weight:700;text-align:center;border-bottom:2px solid #222;margin:0;padding:.8rem .6rem .7rem}
+.ficha-tecnica dl{display:block;margin:0}
+.ficha-row{display:grid;grid-template-columns:132px 1fr;gap:0;padding:0;border-bottom:1px solid #222;align-items:stretch}
+.ficha-row:last-child{border-bottom:none}
+.ficha-row dt{font-family:"Courier Prime","Courier New",monospace;color:#222;font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;padding:.55rem .7rem;border-right:1px solid #222}
+.ficha-row dd{font-family:"Courier Prime","Courier New",monospace;color:#333;font-size:14.5px;font-weight:400;padding:.55rem .7rem;line-height:1.35}
