@@ -210,7 +210,11 @@ const DIVISION_LOGOS = {
   "coffin-legion": "assets/coffin-legion-logo.jpg",
   "echo-chamber-regiment": "assets/echo-chamber-regiment-logo.jpg",
   "psychotronic-division": "assets/psychotronic-division-logo.jpg",
-  "residual-noise-brigade": "assets/residual-noise-brigade-logo.jpg"
+  "residual-noise-brigade": "assets/residual-noise-brigade-logo.jpg",
+  "the-dark-frequencies-unit": "assets/the-dark-frequencies-unit-logo.jpg",
+  "rupture-front": "assets/rupture-front-logo.jpg",
+  "the-phantom-front": "assets/the-phantom-front-logo.jpg",
+  "veyrun-crypts-division": "assets/veyrun-crypts-division-logo.jpg"
 };
 function divisionLogoImg(d, cls){
   const logo = DIVISION_LOGOS[d.slug];
