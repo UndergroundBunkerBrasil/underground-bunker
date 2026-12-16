@@ -2892,6 +2892,59 @@ window.addEventListener("scroll", () => {
 backTop.addEventListener("click", () => window.scrollTo({ top:0, behavior:"smooth" }));
 window.addEventListener("hashchange", route);
 
+/* Paginação de 12 por página nas listas (bandas, artistas, gravadoras,
+   estúdios, eventos, encontros, loja e diretório), com Anteriores/Próximas. */
+const PAGINATED_LISTS = ["bandList","artistList","labelList","studioList",
+  "eventList","meetupList","storeList","dirList"];
+let paginating = false;
+function paginateLists(){
+  if(paginating) return;
+  paginating = true;
+  try{
+    for(const id of PAGINATED_LISTS){
+      const box = document.getElementById(id);
+      if(!box) continue;
+      const cards = [...box.querySelectorAll(".grid > .card")];
+      const old = box.querySelector(".pagination");
+      const sig = cards.length + ":" + (box.dataset.page || 1);
+      if(old && box.dataset.pgSig === sig) continue;
+      if(old) old.remove();
+      box.dataset.pgSig = sig;
+      if(cards.length <= 12){ cards.forEach(c => c.style.display = ""); continue; }
+      const totalPages = Math.ceil(cards.length / 12);
+      let page = Number(box.dataset.page || 1);
+      if(page > totalPages) page = totalPages;
+      box.dataset.page = page;
+      cards.forEach((c, i) =>
+        c.style.display = (i >= (page - 1) * 12 && i < page * 12) ? "" : "none");
+      const nav = document.createElement("nav");
+      nav.className = "pagination";
+      nav.setAttribute("aria-label", "Páginas da lista");
+      nav.innerHTML =
+        `<button class="chip" type="button" data-pg="prev" ${page <= 1 ? "disabled" : ""}>← Anteriores</button>` +
+        Array.from({ length: totalPages }, (_, i) =>
+          `<button class="chip ${i + 1 === page ? "active" : ""}" type="button" data-pg="${i + 1}">${i + 1}</button>`).join("") +
+        `<button class="chip" type="button" data-pg="next" ${page >= totalPages ? "disabled" : ""}>Próximas →</button>`;
+      nav.querySelectorAll("button").forEach(btn =>
+        btn.addEventListener("click", () => {
+          const v = btn.dataset.pg;
+          box.dataset.page = v === "prev" ? page - 1 : v === "next" ? page + 1 : Number(v);
+          paginateLists();
+          box.scrollIntoView({ behavior:"smooth", block:"start" });
+        }));
+      box.appendChild(nav);
+    }
+  }finally{ paginating = false; }
+}
+new MutationObserver(() => {
+  /* lista refeita (busca/filtro/página nova): volta para a página 1 */
+  for(const id of PAGINATED_LISTS){
+    const box = document.getElementById(id);
+    if(box && !box.querySelector(".pagination")) delete box.dataset.page;
+  }
+  paginateLists();
+}).observe(app, { childList:true, subtree:true });
+
 (async function init(){
   loadSession();
   await handleAuthCallback();
