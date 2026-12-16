@@ -236,7 +236,6 @@ function divisionCard(d){
     ${divisionLogoImg(d, "seal")}
     <span class="division-name">${esc(d.name)}</span>
     <span class="division-genre">${esc(d.genre)}</span>
-    ${d.description ? `<span class="division-counts">${esc(d.description)}</span>` : ""}
     <span class="division-enter">Entrar →</span></a>`;
 }
 function postCard(p, divisions){
@@ -503,11 +502,11 @@ async function pageDivision(slug){
     app.innerHTML = `<section class="section">
       <p class="breadcrumb"><a href="#/">Início</a> › <a href="#/divisoes">Divisões</a> › ${esc(div.name)}</p>
       ${backLink("#/divisoes","Divisões")}
-      <div class="division-head">
-        ${divisionLogoImg(div, "division-head-logo")}
+      <div class="division-header">
+        ${divisionLogoImg(div, "division-logo")}
         <div><h1>${esc(div.name)}</h1>
         <p class="genre">${esc(div.genre)}</p>
-        ${div.description ? `<p>${esc(div.description)}</p>` : ""}</div>
+        ${div.description ? `<p class="desc">${esc(div.description)}</p>` : ""}</div>
       </div>
       <nav class="chips" aria-label="Editorias da divisão">
         ${cats.map(([v,label]) => {
