@@ -508,7 +508,7 @@ async function pageDivision(slug){
         ${div.description ? div.description.split(/\n\s*\n/).map(par =>
           `<p class="desc">${esc(par.trim())}</p>`).join("") : ""}</div>
       </div>
-      <nav class="chips" aria-label="Editorias da divisão">
+      <nav class="chips division-chips" aria-label="Editorias da divisão">
         ${cats.map(([v,label]) => {
           const n = v === "tudo" ? posts.length : posts.filter(p => (p.category || "textos") === v).length;
           return `<button type="button" class="chip${v === "tudo" ? " active" : ""}" data-cat="${v}">${label} (${n})</button>`;
@@ -517,17 +517,32 @@ async function pageDivision(slug){
       <div id="divisionPosts"></div>
     </section>`;
     const list = document.getElementById("divisionPosts");
-    function render(cat){
+    const PER_PAGE = 9;
+    function render(cat, page){
       const filtered = cat === "tudo" ? posts : posts.filter(p => (p.category || "textos") === cat);
+      const pages = Math.max(1, Math.ceil(filtered.length / PER_PAGE));
+      page = Math.min(Math.max(1, page || 1), pages);
+      const slice = filtered.slice((page - 1) * PER_PAGE, page * PER_PAGE);
+      const pager = pages > 1 ? `<nav class="pagination" aria-label="Páginas de postagens">
+          <button type="button" class="chip" data-page="${page - 1}"${page === 1 ? " disabled" : ""}>← Anteriores</button>
+          ${Array.from({length: pages}, (_, i) =>
+            `<button type="button" class="chip${i + 1 === page ? " active" : ""}" data-page="${i + 1}">${i + 1}</button>`).join("")}
+          <button type="button" class="chip" data-page="${page + 1}"${page === pages ? " disabled" : ""}>Próximas →</button>
+        </nav>` : "";
       list.innerHTML = filtered.length
-        ? `<div class="grid wide">${filtered.map(p => postCard(p, divisions)).join("")}</div>`
+        ? `<div class="grid wide">${slice.map(p => postCard(p, divisions)).join("")}</div>${pager}`
         : `<p class="empty">Nenhuma postagem nesta editoria ainda.</p>`;
       document.querySelectorAll("[data-cat]").forEach(ch =>
         ch.classList.toggle("active", ch.dataset.cat === cat));
+      list.querySelectorAll("[data-page]").forEach(btn =>
+        btn.addEventListener("click", () => {
+          render(cat, Number(btn.dataset.page));
+          list.scrollIntoView({ behavior: "smooth", block: "start" });
+        }));
     }
     document.querySelectorAll("[data-cat]").forEach(ch =>
-      ch.addEventListener("click", () => render(ch.dataset.cat)));
-    render("tudo");
+      ch.addEventListener("click", () => render(ch.dataset.cat, 1)));
+    render("tudo", 1);
   }catch(e){ app.innerHTML = `<section class="section">${errorBox(e)}</section>`; }
 }
 

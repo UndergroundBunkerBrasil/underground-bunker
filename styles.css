@@ -440,7 +440,11 @@ textarea{min-height:130px;resize:vertical}
 
 /* Logo próprio da divisão (ex.: Gore Squad) no lugar do selo circular */
 .division-card img.seal.division-logo{width:100%;height:5.5rem;border-radius:0;object-fit:contain;background:#000}
-.division-header img.division-logo{width:13rem;height:auto;max-width:60vw;border-radius:0;object-fit:contain;background:#000}
+.division-header img.division-logo{width:26rem;height:auto;max-width:90vw;border-radius:0;object-fit:contain;background:#000}
+@media(max-width:900px){.division-header{flex-direction:column}}
+.division-chips{margin-top:3rem}
+.pagination{margin-top:2rem;display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;justify-content:center}
+.pagination .chip[disabled]{opacity:.4;cursor:default}
 
 /* Nota da resenha (0 a 5) */
 .rating{margin:.35rem 0 0;color:#c4a017;font-size:18px;letter-spacing:.15em;line-height:1}
