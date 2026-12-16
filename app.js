@@ -255,9 +255,9 @@ function postCard(p, divisions){
 async function pageHome(){
   loading();
   let divisions = [], posts = [], settings = {}, loadError = null;
-  const counts = { bands:0, artists:0, studios:0, labels:0, events:0, meetups:0, products:0, directory:0 };
+  const counts = { bands:0, artists:0, studios:0, labels:0, channels:0, events:0, meetups:0, products:0, directory:0 };
   try{
-    const [divs, postRows, setts, bandRows, artistRows, studioRows, labelRows, eventRows, meetupRows, productRows, dirRows] = await Promise.all([
+    const [divs, postRows, setts, bandRows, artistRows, studioRows, labelRows, channelRows, eventRows, meetupRows, productRows, dirRows] = await Promise.all([
       getDivisions(),
       db.list("posts","select=id,division_id,title,body,image_url,category,rating,created_at&published=eq.true&order=created_at.desc&limit=6"),
       getSettings(),
@@ -265,6 +265,7 @@ async function pageHome(){
       db.list("artists","select=id&published=eq.true").catch(() => []),
       db.list("studios","select=id&published=eq.true").catch(() => []),
       db.list("labels","select=id&published=eq.true").catch(() => []),
+      db.list("youtube_channels","select=id&published=eq.true").catch(() => []),
       db.list("events","select=id&published=eq.true").catch(() => []),
       db.list("meetups","select=id&published=eq.true").catch(() => []),
       db.list("store_products","select=id&published=eq.true").catch(() => []),
@@ -275,6 +276,7 @@ async function pageHome(){
     counts.artists = (artistRows || []).length;
     counts.studios = (studioRows || []).length;
     counts.labels = (labelRows || []).length;
+    counts.channels = (channelRows || []).length;
     counts.events = (eventRows || []).length;
     counts.meetups = (meetupRows || []).length;
     counts.products = (productRows || []).length;
@@ -365,6 +367,12 @@ async function pageHome(){
       <p class="callout-text">Gravadoras e selos que lançam a música underground: gêneros que lançam, catálogo, cidade e estado, e contato direto pelo WhatsApp.${counts.labels ? ` ${counts.labels} ${counts.labels === 1 ? "gravadora já está" : "gravadoras já estão"} no catálogo.` : ""}</p>
       <a class="btn-hero-primary" href="#/gravadoras">Ver as gravadoras →</a>
     </div>
+    <div class="callout-panel texture-paper">
+      <p class="callout-kicker">Vídeo e cena</p>
+      <h2>Canais do YouTube</h2>
+      <p class="callout-text">Canais que cobrem o underground: entrevistas, resenhas, shows ao vivo, documentários e a história da cena em vídeo, com contato direto.${counts.channels ? ` ${counts.channels} ${counts.channels === 1 ? "canal já está" : "canais já estão"} no catálogo.` : ""}</p>
+      <a class="btn-hero-primary" href="#/canais">Ver os canais →</a>
+    </div>
   </section>
 
   <section class="section" aria-label="Ilustradores e fotógrafos">
@@ -425,7 +433,7 @@ async function pageHome(){
   </section>
 
   <section id="comunidades" class="section" aria-label="Comunidades e redes sociais">
-    ${sectionHead("05","Comunidades","A conversa continua fora das postagens: grupos e redes do bunker.")}
+    ${sectionHead("05","Redes Sociais","A conversa continua fora das postagens: grupos e redes do bunker.")}
     <div style="margin-top:1.5rem">${communityLinks(settings)}</div>
   </section>
 
@@ -1225,6 +1233,99 @@ async function pageLabel(id){
   }
 }
 
+/* ---------- Canais do YouTube ---------- */
+async function pageChannels(){
+  loading();
+  let channels = [], loadError = null;
+  try{
+    channels = await db.list("youtube_channels",
+      "select=id,name,theme,cover_url,city,state,description&published=eq.true&order=name.asc");
+  }catch(e){ if(isMissingTable(e,"youtube_channels")) channels = []; else loadError = e; }
+  app.innerHTML = `<section class="section">
+    <p class="breadcrumb"><a href="#/">Início</a> › Canais do YouTube</p>
+    ${backLink("#/","Início")}
+    <p class="kicker">Vídeo e cena</p><h1>Canais do YouTube</h1>
+    <p class="muted">Canais que cobrem a música underground: entrevistas, resenhas, shows ao vivo, documentários e a história da cena em vídeo. Filtre por cidade e estado e fale direto pelo WhatsApp.</p>
+    <div class="filters" role="search">
+      <div><label for="channelSearch">Buscar</label>
+        <input id="channelSearch" type="search" placeholder="Nome ou tema…"></div>
+      ${cityStateFilterHtml("channel", channels)}
+    </div>
+    <p class="count" id="channelCount"></p>
+    <div id="channelList">${loadError ? errorBox(loadError) : ""}</div>
+  </section>`;
+  if(loadError) return;
+  const search = document.getElementById("channelSearch");
+  const citySel = document.getElementById("channelCity");
+  const stateSel = document.getElementById("channelState");
+  function render(){
+    const q = search.value.trim().toLowerCase();
+    const filtered = channels.filter(ch =>
+      (!citySel.value || ch.city === citySel.value) &&
+      (!stateSel.value || ch.state === stateSel.value) &&
+      (!q || (ch.name + " " + (ch.theme || "") + " " + (ch.city || "")).toLowerCase().includes(q)));
+    document.getElementById("channelCount").textContent =
+      filtered.length + (filtered.length === 1 ? " canal encontrado" : " canais encontrados");
+    document.getElementById("channelList").innerHTML = filtered.length
+      ? `<div class="grid wide">${filtered.map(ch => `<a class="card" href="#/canal/${ch.id}">
+          ${ch.cover_url ? `<img class="cover label-logo" src="${esc(ch.cover_url)}" alt="" loading="lazy">` : ""}
+          <h3>${esc(ch.name)}</h3>
+          ${ch.theme ? `<p class="genre">${esc(ch.theme)}</p>` : ""}
+          ${[ch.city, ch.state].filter(Boolean).length
+            ? `<p class="muted">${esc([ch.city, ch.state].filter(Boolean).join("/"))}</p>` : ""}
+        </a>`).join("")}</div>`
+      : `<p class="empty">${channels.length
+          ? "Nenhum canal com esse filtro. Limpe a busca ou escolha outra cidade/estado."
+          : "Ainda não há canais cadastrados. Os primeiros canais do bunker estão a caminho."}</p>
+         ${(q || citySel.value || stateSel.value) ? `<p><button class="btn small ghost" type="button" id="channelClear">Limpar filtros</button></p>` : ""}`;
+    const clear = document.getElementById("channelClear");
+    if(clear) clear.addEventListener("click", () => { search.value = ""; citySel.value = ""; stateSel.value = ""; render(); });
+  }
+  search.addEventListener("input", render);
+  citySel.addEventListener("change", render);
+  stateSel.addEventListener("change", render);
+  render();
+}
+
+async function pageChannel(id){
+  loading();
+  try{
+    const rows = await db.list("youtube_channels", "select=*&id=eq." + encodeURIComponent(id));
+    const ch = rows && rows[0];
+    if(!ch){ app.innerHTML = `<section class="section">${backLink("#/canais","Canais do YouTube")}
+      <p class="empty">Canal não encontrado.</p></section>`; return; }
+    const wa = waLink(ch.whatsapp,
+      "Olá, " + ch.name + "! Vim pelo Underground Bunker e quero falar sobre o canal.");
+    const gallery = (ch.gallery_urls || []).filter(Boolean);
+    app.innerHTML = `<section class="section">
+      <p class="breadcrumb"><a href="#/">Início</a> › <a href="#/canais">Canais do YouTube</a> › ${esc(ch.name)}</p>
+      ${backLink("#/canais","Canais do YouTube")}
+      ${ch.cover_url ? `<img class="hero-img label-logo" src="${esc(ch.cover_url)}" alt="${esc(ch.name)}">` : ""}
+      <h1>${esc(ch.name)}</h1>
+      ${ch.theme ? `<p style="color:var(--red-bright);font-weight:700;text-transform:uppercase">${esc(ch.theme)}</p>` : ""}
+      ${[ch.city, ch.state].filter(Boolean).length
+        ? `<p class="muted">${esc([ch.city, ch.state].filter(Boolean).join("/"))}</p>` : ""}
+      ${ch.description ? `<div class="panel"><p class="kicker">Conheça o canal</p>
+        <h2>Sobre</h2><div class="post-body">${esc(ch.description)}</div></div>` : ""}
+      <div class="actions">
+        ${ch.youtube_url ? `<a class="btn" href="${esc(ch.youtube_url)}" target="_blank" rel="noopener">Assistir no YouTube</a>` : ""}
+        ${wa ? `<a class="btn ghost" href="${wa}" target="_blank" rel="noopener">Falar no WhatsApp</a>` : ""}
+        ${ch.email ? `<a class="btn ghost" href="mailto:${esc(ch.email)}">E-mail</a>` : ""}
+        ${ch.website_url ? `<a class="btn ghost" href="${esc(ch.website_url)}" target="_blank" rel="noopener">Site</a>` : ""}
+        ${socialButtons(ch.social_links)}
+      </div>
+      ${(!ch.youtube_url && !wa && !ch.email && !ch.website_url && !socialButtons(ch.social_links))
+        ? `<p class="muted">Os contatos deste canal ainda não foram cadastrados.</p>` : ""}
+      ${galleryHtml(gallery, ch.name)}
+    </section>`;
+  }catch(e){
+    if(isMissingTable(e,"youtube_channels")){
+      app.innerHTML = `<section class="section">${backLink("#/canais","Canais do YouTube")}
+        <p class="empty">Canal não encontrado.</p></section>`;
+    }else app.innerHTML = `<section class="section">${errorBox(e)}</section>`;
+  }
+}
+
 function fmtEventDate(iso){
   if(!iso) return "";
   const d = new Date(iso + "T12:00:00");
@@ -1816,8 +1917,8 @@ async function pageCommunities(){
   loading();
   const settings = await getSettings();
   app.innerHTML = `<section class="section">
-    <p class="breadcrumb"><a href="#/">Início</a> › Comunidades</p>
-    <p class="kicker">Comunidades e redes</p><h1>Comunidades</h1>
+    <p class="breadcrumb"><a href="#/">Início</a> › Redes Sociais</p>
+    <p class="kicker">Redes sociais e comunidades</p><h1>Redes Sociais</h1>
     <p class="list-intro">A conversa continua fora das postagens: grupos e redes do bunker.</p>
     <div class="hazard-stripes list-hazard" aria-hidden="true"></div>
     <div class="social-wrap">${communityLinks(settings)}</div>
@@ -2143,6 +2244,32 @@ function adminEntities(divisions, bands){
         ["No site", l => l.published ? "Sim" : "Escondida"]
       ],
       nameOf: l => l.name },
+    { id:"youtube_channels", tab:"Canais do YouTube", table:"youtube_channels", singular:"canal", updatedAt:true,
+      intro:"Cadastre os canais do YouTube que cobrem a cena: tema, sobre, link do canal, cidade e estado para o filtro da página de Canais, e contatos. O logotipo entra pelo link da imagem.",
+      order:"name.asc", empty:"Nenhum canal cadastrado ainda.",
+      fields:[
+        { key:"name", label:"Nome do canal", type:"text", required:true },
+        { key:"theme", label:"Tema / gêneros que cobre (opcional)", type:"text", placeholder:"Ex.: Entrevistas, shows ao vivo, Death Metal" },
+        { key:"description", label:"Sobre o canal", type:"textarea", placeholder:"Quem faz, o que publica, desde quando…" },
+        { key:"youtube_url", label:"Link do canal no YouTube", type:"url", required:true, placeholder:"https://www.youtube.com/@canal" },
+        { key:"cover_url", label:"Logotipo — link da imagem (opcional)", type:"url", placeholder:"https://…" },
+        { key:"gallery_urls", label:"Galeria de imagens — um link por linha", type:"lines",
+          placeholder:"https://…/imagem1.jpg\nhttps://…/imagem2.jpg" },
+        { key:"whatsapp", label:"WhatsApp (com DDD)", type:"tel", placeholder:"Ex.: 11 90000-0000" },
+        { key:"email", label:"E-mail (opcional)", type:"email" },
+        { key:"city", label:"Cidade", type:"text", required:true },
+        { key:"state", label:"UF", type:"text", maxlength:2, required:true, placeholder:"Ex.: SP" },
+        { key:"website_url", label:"Site (opcional)", type:"url", placeholder:"https://…" },
+        ...socialAdminFields(["instagram","facebook","youtube","tiktok"]),
+        publishedField
+      ],
+      columns:[
+        ["Canal", c => `<a href="#/canal/${c.id}">${esc(c.name)}</a>`],
+        ["Tema", c => esc(c.theme || "—")],
+        ["Cidade/UF", c => esc([c.city, c.state].filter(Boolean).join("/") || "—")],
+        ["No site", c => c.published ? "Sim" : "Escondido"]
+      ],
+      nameOf: c => c.name },
     { id:"studios", tab:"Estúdios", table:"studios", singular:"estúdio", updatedAt:true,
       intro:"Cadastre estúdios de gravação, ensaio, mixagem e produção, com cidade e estado para o filtro da página de Estúdios. Fotos entram pelo link da imagem, um por linha, no campo da galeria.",
       order:"name.asc", empty:"Nenhum estúdio cadastrado ainda.",
@@ -2728,6 +2855,8 @@ function route(){
   else if(head === "estudio" && arg){ setActiveNav("estudios"); pageStudio(arg); }
   else if(head === "gravadoras"){ setActiveNav("gravadoras"); pageLabels(); }
   else if(head === "gravadora" && arg){ setActiveNav("gravadoras"); pageLabel(arg); }
+  else if(head === "canais"){ setActiveNav("canais"); pageChannels(); }
+  else if(head === "canal" && arg){ setActiveNav("canais"); pageChannel(arg); }
   else if(head === "eventos"){ setActiveNav("eventos"); pageEvents(); }
   else if(head === "evento" && arg){ setActiveNav("eventos"); pageEvent(arg); }
   else if(head === "encontros"){ setActiveNav("encontros"); pageMeetups(); }
@@ -2738,7 +2867,7 @@ function route(){
   else if(head === "produto" && arg){ setActiveNav("loja"); pageProduct(arg); }
   else if(head === "diretorio" && arg){ setActiveNav("diretorio"); pageDirectoryEntry(arg); }
   else if(head === "diretorio"){ setActiveNav("diretorio"); pageDirectory(); }
-  else if(head === "comunidades"){ setActiveNav("comunidades"); pageCommunities(); }
+  else if(head === "comunidades" || head === "redes-sociais"){ pageCommunities(); }
   else if(head === "bem-vindo"){ setActiveNav(""); pageWelcome(); }
   else if(head === "entrar"){ setActiveNav(""); authForm("entrar"); }
   else if(head === "cadastrar"){ setActiveNav(""); authForm("cadastrar"); }
