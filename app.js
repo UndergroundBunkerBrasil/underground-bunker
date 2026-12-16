@@ -1165,7 +1165,7 @@ async function pageLabels(){
       filtered.length + (filtered.length === 1 ? " gravadora encontrada" : " gravadoras encontradas");
     document.getElementById("labelList").innerHTML = filtered.length
       ? `<div class="grid wide">${filtered.map(lb => `<a class="card" href="#/gravadora/${lb.id}">
-          ${lb.cover_url ? `<img class="cover" src="${esc(lb.cover_url)}" alt="" loading="lazy">` : ""}
+          ${lb.cover_url ? `<img class="cover label-logo" src="${esc(lb.cover_url)}" alt="" loading="lazy">` : ""}
           <h3>${esc(lb.name)}</h3>
           ${lb.genres ? `<p class="genre">${esc(lb.genres)}</p>` : ""}
           ${[lb.city, lb.state].filter(Boolean).length
@@ -1197,7 +1197,7 @@ async function pageLabel(id){
     app.innerHTML = `<section class="section">
       <p class="breadcrumb"><a href="#/">Início</a> › <a href="#/gravadoras">Gravadoras</a> › ${esc(lb.name)}</p>
       ${backLink("#/gravadoras","Gravadoras")}
-      ${lb.cover_url ? `<img class="hero-img" src="${esc(lb.cover_url)}" alt="${esc(lb.name)}">` : ""}
+      ${lb.cover_url ? `<img class="hero-img label-logo" src="${esc(lb.cover_url)}" alt="${esc(lb.name)}">` : ""}
       <h1>${esc(lb.name)}</h1>
       ${lb.genres ? `<p style="color:var(--red-bright);font-weight:700;text-transform:uppercase">${esc(lb.genres)}</p>` : ""}
       ${[lb.city, lb.state].filter(Boolean).length
