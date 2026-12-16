@@ -14,9 +14,9 @@ const DIRECTORY_CATEGORIES = ["Gravadoras e Selos","Estúdios","Lojas e Distros"
   "Canais do YouTube","Zines e Mídia","Podcasts","Produtores e Promotores de Eventos"];
 
 const ARTIST_TYPES = { ilustrador:"Ilustrador", fotografo:"Fotógrafo", designer:"Designer",
-  "artista-plastico":"Artista plástico", outros:"Outros", ambos:"Ilustrador e fotógrafo" };
+  "artista-plastico":"Artista plástico", videomaker:"Videomaker", outros:"Outros", ambos:"Ilustrador e fotógrafo" };
 const ARTIST_TYPE_FILTERS = [["ilustrador","Ilustradores"],["fotografo","Fotógrafos"],
-  ["designer","Designers"],["artista-plastico","Artistas plásticos"],["outros","Outros"]];
+  ["designer","Designers"],["artista-plastico","Artistas plásticos"],["videomaker","Videomakers"],["outros","Outros"]];
 const POST_CATEGORIES = [["resenhas","Resenhas"],["entrevistas","Entrevistas"],
   ["textos","Textos"],["lancamentos","Lançamentos do ano"]];
 function ratingHtml(rating, big){
@@ -379,7 +379,7 @@ async function pageHome(){
     <div class="callout-panel texture-paper">
       <p class="callout-kicker">Artes visuais</p>
       <h2>Artistas do bunker</h2>
-      <p class="callout-text">Ilustradores, fotógrafos, designers, artistas plásticos e outros artistas visuais da cena: galeria de fotos e ilustrações, biografia, redes sociais e contato direto pelo WhatsApp para encomendas, capas, cartazes e cobertura de shows.${counts.artists ? ` ${counts.artists} ${counts.artists === 1 ? "artista já está" : "artistas já estão"} no catálogo.` : ""}</p>
+      <p class="callout-text">Ilustradores, fotógrafos, designers, artistas plásticos, videomakers e outros artistas visuais da cena: galeria de fotos e ilustrações, biografia, redes sociais e contato direto pelo WhatsApp para encomendas, capas, cartazes e cobertura de shows.${counts.artists ? ` ${counts.artists} ${counts.artists === 1 ? "artista já está" : "artistas já estão"} no catálogo.` : ""}</p>
       <a class="btn-hero-primary" href="#/artistas">Ver os artistas →</a>
     </div>
     <div class="callout-panel texture-paper">
@@ -902,7 +902,7 @@ async function pageArtists(){
     <p class="breadcrumb"><a href="#/">Início</a> › Artistas</p>
     ${backLink("#/","Início")}
     <p class="kicker">Artes visuais</p><h1>Artistas</h1>
-    <p class="muted">Ilustradores, fotógrafos, designers, artistas plásticos e outros artistas visuais da cena: veja as galerias, conheça cada artista e fale direto pelo WhatsApp.</p>
+    <p class="muted">Ilustradores, fotógrafos, designers, artistas plásticos, videomakers e outros artistas visuais da cena: veja as galerias, conheça cada artista e fale direto pelo WhatsApp.</p>
     <div class="filters" role="search">
       <div><label for="artistSearch">Buscar</label>
         <input id="artistSearch" type="search" placeholder="Nome ou estilo…"></div>
@@ -2194,7 +2194,7 @@ function adminEntities(divisions, bands){
       intro:"Cadastre ilustradores, fotógrafos, designers, artistas plásticos e outros artistas visuais com galeria, biografia, redes sociais e WhatsApp. No campo Tipo, escolha um dos tipos sugeridos ou escreva um tipo novo (ex.: grafiteiro, tatuador, videomaker) — ele entra automaticamente no filtro da página de Artistas. Por enquanto, as fotos e ilustrações entram pelo link da imagem: cole o endereço (URL) de cada imagem, um por linha, no campo da galeria.",
       order:"name.asc", empty:"Nenhum artista cadastrado ainda.",
       fields:[
-        { key:"artist_type", label:"Tipo — ilustrador, fotografo, designer, artista-plastico, outros ou um tipo novo", type:"text", required:true,
+        { key:"artist_type", label:"Tipo — ilustrador, fotografo, designer, artista-plastico, videomaker, outros ou um tipo novo", type:"text", required:true,
           placeholder:"Ex.: ilustrador" },
         { key:"name", label:"Nome do artista", type:"text", required:true },
         { key:"style", label:"Estilo (opcional)", type:"text", placeholder:"Ex.: capa de álbum, cartaz, foto de show…" },
