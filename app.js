@@ -2360,6 +2360,47 @@ async function pageAdmin(activeTab){
   }catch(e){ app.innerHTML = `<section class="section">${errorBox(e)}</section>`; }
 }
 
+/* ---------- Boas-vindas (confirmação de e-mail) ---------- */
+function pageWelcome(){
+  const name = displayName();
+  app.innerHTML = `<section class="section" style="text-align:center">
+    <p class="kicker">Cadastro confirmado</p>
+    <h1>Bem-vindo ao bunker${name ? ", " + esc(name) : ""}.</h1>
+    <img src="assets/logo-oficial.jpg" alt="Underground Bunker: cogumelo nuclear sobre o nome Underground Bunker"
+      style="display:block;margin:1.5rem auto;max-width:min(560px,100%);width:100%;height:auto">
+    <p class="hero-motto">Abrigar. Proteger. Preservar.</p>
+    <p class="muted" style="max-width:560px;margin:1rem auto">Seu e-mail foi confirmado e sua conta já está ativa.
+      Escolha a divisão que quer fazer parte, leia, comente e colabore.</p>
+    <div class="hero-buttons" style="justify-content:center">
+      <a class="btn-hero-primary" href="#/divisoes">Escolha a divisão ↓</a>
+      <a class="btn-hero-ghost" href="#/">Ir para o início</a>
+    </div>
+  </section>`;
+}
+/* O link de confirmação do e-mail volta para o site com os dados da sessão
+   no endereço (#access_token=...&type=signup). Sem tratar isso, o roteador
+   cai em "Página não encontrada". Aqui a sessão é guardada e a pessoa cai
+   na tela de boas-vindas, já logada. */
+async function handleAuthCallback(){
+  const hash = location.hash.replace(/^#/, "");
+  if(!hash.includes("access_token=") && !hash.includes("error=")) return false;
+  const params = new URLSearchParams(hash);
+  if(params.get("error")){
+    history.replaceState(null, "", location.pathname + location.search + "#/entrar");
+    return true;
+  }
+  const accessToken = params.get("access_token");
+  if(!accessToken) return false;
+  saveSession({ access_token: accessToken, refresh_token: params.get("refresh_token"), user: null });
+  try{
+    const user = await api("/auth/v1/user");
+    saveSession({ access_token: accessToken, refresh_token: params.get("refresh_token"), user });
+    await ensureProfile(user, null);
+  }catch(e){ /* sessão segue guardada; perfil é refeito no próximo login */ }
+  history.replaceState(null, "", location.pathname + location.search + "#/bem-vindo");
+  return true;
+}
+
 /* ---------- Roteador ---------- */
 function setActiveNav(key){
   document.querySelectorAll("[data-nav]").forEach(a =>
@@ -2390,6 +2431,7 @@ function route(){
   else if(head === "diretorio" && arg){ setActiveNav("diretorio"); pageDirectoryEntry(arg); }
   else if(head === "diretorio"){ setActiveNav("diretorio"); pageDirectory(); }
   else if(head === "comunidades"){ setActiveNav("comunidades"); pageCommunities(); }
+  else if(head === "bem-vindo"){ setActiveNav(""); pageWelcome(); }
   else if(head === "entrar"){ setActiveNav(""); authForm("entrar"); }
   else if(head === "cadastrar"){ setActiveNav(""); authForm("cadastrar"); }
   else if(head === "admin"){ setActiveNav(""); pageAdmin(); }
@@ -2412,6 +2454,7 @@ window.addEventListener("hashchange", route);
 
 (async function init(){
   loadSession();
+  await handleAuthCallback();
   await refreshProfile();
   renderNavAuth();
   route();
