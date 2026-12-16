@@ -504,8 +504,7 @@ async function pageDivision(slug){
       ${backLink("#/divisoes","Divisões")}
       <div class="division-header">
         ${divisionLogoImg(div, "division-logo")}
-        <div><h1>${esc(div.name)}</h1>
-        <p class="genre">${esc(div.genre)}</p>
+        <div><h1>${esc(div.genre)}</h1>
         ${div.description ? `<p class="desc">${esc(div.description)}</p>` : ""}</div>
       </div>
       <nav class="chips" aria-label="Editorias da divisão">
