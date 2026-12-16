@@ -505,7 +505,8 @@ async function pageDivision(slug){
       <div class="division-header">
         ${divisionLogoImg(div, "division-logo")}
         <div><h1>${esc(div.genre)}</h1>
-        ${div.description ? `<p class="desc">${esc(div.description)}</p>` : ""}</div>
+        ${div.description ? div.description.split(/\n\s*\n/).map(par =>
+          `<p class="desc">${esc(par.trim())}</p>`).join("") : ""}</div>
       </div>
       <nav class="chips" aria-label="Editorias da divisão">
         ${cats.map(([v,label]) => {
