@@ -1245,45 +1245,53 @@ async function pageChannels(){
     <p class="breadcrumb"><a href="#/">Início</a> › Canais do YouTube</p>
     ${backLink("#/","Início")}
     <p class="kicker">Vídeo e cena</p><h1>Canais do YouTube</h1>
-    <p class="muted">Canais que cobrem a música underground: entrevistas, resenhas, shows ao vivo, documentários e a história da cena em vídeo. Filtre por cidade e estado e fale direto pelo WhatsApp.</p>
+    <p class="muted">Canais que cobrem a música underground: entrevistas, resenhas, shows ao vivo, documentários e a história da cena em vídeo.</p>
     <div class="filters" role="search">
       <div><label for="channelSearch">Buscar</label>
         <input id="channelSearch" type="search" placeholder="Nome ou tema…"></div>
-      ${cityStateFilterHtml("channel", channels)}
     </div>
     <p class="count" id="channelCount"></p>
     <div id="channelList">${loadError ? errorBox(loadError) : ""}</div>
   </section>`;
   if(loadError) return;
   const search = document.getElementById("channelSearch");
-  const citySel = document.getElementById("channelCity");
-  const stateSel = document.getElementById("channelState");
+  const PER_PAGE = 12;
+  let page = 1;
   function render(){
     const q = search.value.trim().toLowerCase();
     const filtered = channels.filter(ch =>
-      (!citySel.value || ch.city === citySel.value) &&
-      (!stateSel.value || ch.state === stateSel.value) &&
-      (!q || (ch.name + " " + (ch.theme || "") + " " + (ch.city || "")).toLowerCase().includes(q)));
+      (!q || (ch.name + " " + (ch.theme || "")).toLowerCase().includes(q)));
+    const totalPages = Math.max(1, Math.ceil(filtered.length / PER_PAGE));
+    if(page > totalPages) page = totalPages;
+    const pageItems = filtered.slice((page - 1) * PER_PAGE, page * PER_PAGE);
     document.getElementById("channelCount").textContent =
       filtered.length + (filtered.length === 1 ? " canal encontrado" : " canais encontrados");
+    const pager = totalPages > 1 ? `<nav class="pagination" aria-label="Páginas de canais">
+        <button class="chip" type="button" id="channelPrev" ${page <= 1 ? "disabled" : ""}>← Anteriores</button>
+        ${Array.from({ length: totalPages }, (_, i) =>
+          `<button class="chip ${i + 1 === page ? "active" : ""}" type="button" data-channel-page="${i + 1}">${i + 1}</button>`).join("")}
+        <button class="chip" type="button" id="channelNext" ${page >= totalPages ? "disabled" : ""}>Próximas →</button>
+      </nav>` : "";
     document.getElementById("channelList").innerHTML = filtered.length
-      ? `<div class="grid wide">${filtered.map(ch => `<a class="card" href="#/canal/${ch.id}">
+      ? `<div class="grid wide">${pageItems.map(ch => `<a class="card" href="#/canal/${ch.id}">
           ${ch.cover_url ? `<img class="cover label-logo" src="${esc(ch.cover_url)}" alt="" loading="lazy">` : ""}
           <h3>${esc(ch.name)}</h3>
           ${ch.theme ? `<p class="genre">${esc(ch.theme)}</p>` : ""}
-          ${[ch.city, ch.state].filter(Boolean).length
-            ? `<p class="muted">${esc([ch.city, ch.state].filter(Boolean).join("/"))}</p>` : ""}
-        </a>`).join("")}</div>`
+        </a>`).join("")}</div>${pager}`
       : `<p class="empty">${channels.length
-          ? "Nenhum canal com esse filtro. Limpe a busca ou escolha outra cidade/estado."
+          ? "Nenhum canal com essa busca. Limpe a busca para ver todos."
           : "Ainda não há canais cadastrados. Os primeiros canais do bunker estão a caminho."}</p>
-         ${(q || citySel.value || stateSel.value) ? `<p><button class="btn small ghost" type="button" id="channelClear">Limpar filtros</button></p>` : ""}`;
+         ${q ? `<p><button class="btn small ghost" type="button" id="channelClear">Limpar busca</button></p>` : ""}`;
     const clear = document.getElementById("channelClear");
-    if(clear) clear.addEventListener("click", () => { search.value = ""; citySel.value = ""; stateSel.value = ""; render(); });
+    if(clear) clear.addEventListener("click", () => { search.value = ""; page = 1; render(); });
+    const prev = document.getElementById("channelPrev");
+    if(prev) prev.addEventListener("click", () => { if(page > 1){ page--; render(); } });
+    const next = document.getElementById("channelNext");
+    if(next) next.addEventListener("click", () => { if(page < totalPages){ page++; render(); } });
+    document.querySelectorAll("[data-channel-page]").forEach(btn =>
+      btn.addEventListener("click", () => { page = Number(btn.dataset.channelPage); render(); }));
   }
-  search.addEventListener("input", render);
-  citySel.addEventListener("change", render);
-  stateSel.addEventListener("change", render);
+  search.addEventListener("input", () => { page = 1; render(); });
   render();
 }
 
@@ -1303,8 +1311,6 @@ async function pageChannel(id){
       ${ch.cover_url ? `<img class="hero-img label-logo" src="${esc(ch.cover_url)}" alt="${esc(ch.name)}">` : ""}
       <h1>${esc(ch.name)}</h1>
       ${ch.theme ? `<p style="color:var(--red-bright);font-weight:700;text-transform:uppercase">${esc(ch.theme)}</p>` : ""}
-      ${[ch.city, ch.state].filter(Boolean).length
-        ? `<p class="muted">${esc([ch.city, ch.state].filter(Boolean).join("/"))}</p>` : ""}
       ${ch.description ? `<div class="panel"><p class="kicker">Conheça o canal</p>
         <h2>Sobre</h2><div class="post-body">${esc(ch.description)}</div></div>` : ""}
       <div class="actions">
@@ -2245,7 +2251,7 @@ function adminEntities(divisions, bands){
       ],
       nameOf: l => l.name },
     { id:"youtube_channels", tab:"Canais do YouTube", table:"youtube_channels", singular:"canal", updatedAt:true,
-      intro:"Cadastre os canais do YouTube que cobrem a cena: tema, sobre, link do canal, cidade e estado para o filtro da página de Canais, e contatos. O logotipo entra pelo link da imagem.",
+      intro:"Cadastre os canais do YouTube que cobrem a cena: tema, sobre, link do canal e contatos. O logotipo entra pelo link da imagem.",
       order:"name.asc", empty:"Nenhum canal cadastrado ainda.",
       fields:[
         { key:"name", label:"Nome do canal", type:"text", required:true },
@@ -2257,8 +2263,6 @@ function adminEntities(divisions, bands){
           placeholder:"https://…/imagem1.jpg\nhttps://…/imagem2.jpg" },
         { key:"whatsapp", label:"WhatsApp (com DDD)", type:"tel", placeholder:"Ex.: 11 90000-0000" },
         { key:"email", label:"E-mail (opcional)", type:"email" },
-        { key:"city", label:"Cidade", type:"text", required:true },
-        { key:"state", label:"UF", type:"text", maxlength:2, required:true, placeholder:"Ex.: SP" },
         { key:"website_url", label:"Site (opcional)", type:"url", placeholder:"https://…" },
         ...socialAdminFields(["instagram","facebook","youtube","tiktok"]),
         publishedField
@@ -2266,7 +2270,6 @@ function adminEntities(divisions, bands){
       columns:[
         ["Canal", c => `<a href="#/canal/${c.id}">${esc(c.name)}</a>`],
         ["Tema", c => esc(c.theme || "—")],
-        ["Cidade/UF", c => esc([c.city, c.state].filter(Boolean).join("/") || "—")],
         ["No site", c => c.published ? "Sim" : "Escondido"]
       ],
       nameOf: c => c.name },
