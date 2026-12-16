@@ -924,7 +924,7 @@ async function pageArtists(){
       filtered.length + (filtered.length === 1 ? " artista encontrado" : " artistas encontrados");
     document.getElementById("artistList").innerHTML = filtered.length
       ? `<div class="grid wide">${filtered.map(a => `<a class="card" href="#/artista/${a.id}">
-          ${a.cover_url ? `<img class="cover" src="${esc(a.cover_url)}" alt="" loading="lazy">` : ""}
+          ${a.cover_url ? `<img class="cover artist-photo" src="${esc(a.cover_url)}" alt="" loading="lazy">` : ""}
           <h3>${esc(a.name)}</h3>
           <p class="genre">${esc(artistTypeLabel(a.artist_type))}${a.style ? " · " + esc(a.style) : ""}</p>
           ${[a.city, a.state].filter(Boolean).length
@@ -959,7 +959,7 @@ async function pageArtist(id){
     app.innerHTML = `<section class="section">
       <p class="breadcrumb"><a href="#/">Início</a> › <a href="#/artistas">Artistas</a> › ${esc(a.name)}</p>
       ${backLink("#/artistas","Artistas")}
-      ${a.cover_url ? `<img class="hero-img" src="${esc(a.cover_url)}" alt="Trabalho de ${esc(a.name)}">` : ""}
+      ${a.cover_url ? `<img class="hero-img artist-photo" src="${esc(a.cover_url)}" alt="Trabalho de ${esc(a.name)}">` : ""}
       <h1>${esc(a.name)}</h1>
       <p style="color:var(--red-bright);font-weight:700;text-transform:uppercase">${esc(artistTypeLabel(a.artist_type))}${a.style ? " · " + esc(a.style) : ""}</p>
       ${[a.city, a.state].filter(Boolean).length
