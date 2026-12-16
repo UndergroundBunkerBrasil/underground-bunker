@@ -390,6 +390,12 @@ async function pageHome(){
       <p class="callout-text">Design, escrita de textos, resenhas, entrevistas, fotografia, vídeo, tradução, divulgação e organização de encontros. Se você quer construir o bunker junto, apresente sua função.</p>
       <a class="btn-hero-primary" href="#/colaboradores">Quero colaborar →</a>
     </div>
+    <div class="callout-panel texture-paper">
+      <p class="callout-kicker">Construir junto</p>
+      <h2>Projetos colaborativos</h2>
+      <p class="callout-text">Uma estampa para virar camiseta do bunker, um lançamento em parceria, um evento, uma publicação ou qualquer proposta de quem faz a cena. Cadastre sua ideia e a administração entra em contato.</p>
+      <a class="btn-hero-primary" href="#/projetos">Apresentar um projeto →</a>
+    </div>
   </section>
 
   <section class="section" aria-label="Loja do Bunker">
@@ -1421,6 +1427,91 @@ async function pageCollaborators(){
   });
 }
 
+/* ---------- Projetos colaborativos ---------- */
+const PROJECT_TYPES = ["Estampa / camiseta","Produto para a Loja","Arte / ilustração",
+  "Música / lançamento","Evento / show","Zine / publicação","Vídeo / foto",
+  "Parceria com banda, selo ou espaço","Outro projeto"];
+async function pageProjects(){
+  const divisions = await getDivisions().catch(() => []);
+  app.innerHTML = `<section class="section">
+    <p class="breadcrumb"><a href="#/">Início</a> › Projetos colaborativos</p>
+    ${backLink("#/","Início")}
+    <p class="kicker">Construir junto</p><h1>Projetos colaborativos</h1>
+    <p class="muted">O Underground Bunker também se constrói com propostas de quem está na cena. Um ilustrador que quer criar uma estampa para virar camiseta do bunker, uma banda propondo um lançamento em parceria, um selo, um espaço, um coletivo com uma ideia na cabeça — este é o lugar de apresentar a proposta. A administração lê cada projeto enviado e entra em contato para conversar sobre como tirar a ideia do papel.</p>
+    <div class="grid">
+      ${[["Estampas e produtos","Arte para camiseta, moletom, patch, adesivo e outros produtos da Loja do Bunker, em parceria com quem desenha."],
+         ["Música e lançamentos","Coletâneas, splits, edições especiais e projetos musicais ligados às divisões."],
+         ["Eventos e encontros","Shows, feiras, exposições e encontros propostos por quem organiza na sua cidade."],
+         ["Publicações e mídia","Zines, revistas, canais, podcasts e coberturas em parceria com o bunker."],
+         ["Arte e design","Capas, cartazes, identidade de divisões e artes para as comunidades."],
+         ["Outras parcerias","Selos, estúdios, lojas, espaços e qualquer proposta que some para a cena."]]
+        .map(([t,d]) => `<div class="card"><h3>${t}</h3><p class="muted">${d}</p></div>`).join("")}
+    </div>
+    <h2 style="margin-top:2.5rem">Cadastrar minha proposta</h2>
+    <form id="projectForm" class="form" novalidate>
+      <div><label for="projName">Seu nome *</label>
+        <input id="projName" type="text" required autocomplete="name"></div>
+      <div><label for="projEmail">E-mail *</label>
+        <input id="projEmail" type="email" required autocomplete="email"></div>
+      <div><label for="projWhatsapp">WhatsApp (com DDD, opcional)</label>
+        <input id="projWhatsapp" type="tel" autocomplete="tel" placeholder="Ex.: 11 90000-0000"></div>
+      <div class="filters">
+        <div><label for="projCity">Cidade</label><input id="projCity" type="text"></div>
+        <div><label for="projState">UF</label><input id="projState" type="text" maxlength="2" placeholder="Ex.: MG"></div>
+      </div>
+      <div><label for="projType">Tipo de projeto *</label>
+        <select id="projType" required>
+          <option value="">Escolha o tipo…</option>
+          ${PROJECT_TYPES.map(a => `<option value="${esc(a)}">${esc(a)}</option>`).join("")}
+        </select></div>
+      <div><label for="projTitle">Nome da proposta *</label>
+        <input id="projTitle" type="text" required placeholder="Ex.: Estampa caveira para camiseta da Gore Squad"></div>
+      <div><label for="projDivision">Divisão ligada ao projeto (opcional)</label>
+        <select id="projDivision">
+          <option value="">O bunker inteiro / ainda não sei</option>
+          ${divisions.map(d => `<option value="${esc(d.name)}">${esc(d.name)} — ${esc(d.genre)}</option>`).join("")}
+        </select></div>
+      <div><label for="projDescription">Descreva a proposta *</label>
+        <textarea id="projDescription" rows="7" required placeholder="Qual é a ideia, como você imagina a parceria, o que você já tem pronto, o que precisaria do bunker, prazos e custos se houver…"></textarea></div>
+      <div><label for="projLinks">Links da proposta ou do seu trabalho (opcional)</label>
+        <textarea id="projLinks" rows="3" placeholder="Links de artes, portfólio, redes sociais… um por linha"></textarea></div>
+      <p class="muted">Ao enviar, sua proposta e seus dados ficam só com a administração do Underground Bunker, para contato sobre o projeto. Veja a <a href="#/privacidade">Privacidade</a>.</p>
+      <p id="projFeedback" role="status"></p>
+      <button class="btn" type="submit" id="projSubmit">Enviar proposta</button>
+    </form>
+  </section>`;
+  document.getElementById("projectForm").addEventListener("submit", async ev => {
+    ev.preventDefault();
+    const val = id => document.getElementById(id).value.trim();
+    const feedback = document.getElementById("projFeedback");
+    const btn = document.getElementById("projSubmit");
+    const row = {
+      name: val("projName"), email: val("projEmail"),
+      whatsapp: val("projWhatsapp") || null,
+      city: val("projCity") || null,
+      state: val("projState").toUpperCase() || null,
+      project_type: val("projType"),
+      title: val("projTitle"),
+      division_interest: val("projDivision") || null,
+      description: val("projDescription"),
+      links: val("projLinks") || null
+    };
+    if(!row.name || !row.email || !row.project_type || !row.title || !row.description){
+      feedback.textContent = "Preencha nome, e-mail, tipo de projeto, nome da proposta e a descrição.";
+      return;
+    }
+    btn.disabled = true; feedback.textContent = "Enviando…";
+    try{
+      await api("/rest/v1/project_proposals",
+        { method:"POST", body:row, prefer:"return=minimal" });
+      document.getElementById("projectForm").reset();
+      feedback.textContent = "Proposta enviada. Obrigado por apresentar seu projeto — a administração vai ler e entrar em contato pelo e-mail ou WhatsApp informado.";
+    }catch(e){
+      feedback.textContent = "Não foi possível enviar agora. Tente de novo em instantes.";
+    }finally{ btn.disabled = false; }
+  });
+}
+
 /* ---------- Loja ---------- */
 async function pageStore(){
   loading();
@@ -2107,7 +2198,34 @@ function adminEntities(divisions, bands){
         ["Situação", c => esc(c.status || "nova")],
         ["Data", c => fmtDate(c.created_at)]
       ],
-      nameOf: c => c.name }
+      nameOf: c => c.name },
+    { id:"project_proposals", tab:"Projetos", table:"project_proposals",
+      singular:"proposta de projeto", updatedAt:true, order:"created_at.desc",
+      intro:"Propostas de projetos colaborativos enviadas pelo formulário da página Projetos: estampas para camiseta, produtos, lançamentos, eventos, publicações e outras parcerias. Leia, entre em contato e marque a situação.",
+      empty:"Nenhuma proposta de projeto recebida ainda.",
+      fields:[
+        { key:"name", label:"Nome", type:"text", required:true },
+        { key:"email", label:"E-mail", type:"email", required:true },
+        { key:"whatsapp", label:"WhatsApp", type:"tel" },
+        { key:"city", label:"Cidade", type:"text" },
+        { key:"state", label:"UF", type:"text", maxlength:2 },
+        { key:"project_type", label:"Tipo de projeto", type:"text", required:true },
+        { key:"title", label:"Nome da proposta", type:"text", required:true },
+        { key:"division_interest", label:"Divisão ligada", type:"text" },
+        { key:"description", label:"Descrição da proposta", type:"textarea", required:true },
+        { key:"links", label:"Links", type:"textarea" },
+        { key:"status", label:"Situação", type:"select", required:true,
+          options:[["nova","Nova"],["contatado","Contatado"],["em-conversa","Em conversa"],["aprovado","Aprovado"],["arquivado","Arquivado"]] }
+      ],
+      columns:[
+        ["Proposta", p => esc(p.title)],
+        ["Tipo", p => esc(p.project_type)],
+        ["Quem propôs", p => esc(p.name)],
+        ["Cidade/UF", p => esc([p.city, p.state].filter(Boolean).join("/") || "—")],
+        ["Situação", p => esc(p.status || "nova")],
+        ["Data", p => fmtDate(p.created_at)]
+      ],
+      nameOf: p => p.title }
 
   ];
 }
@@ -2483,6 +2601,7 @@ function route(){
   else if(head === "encontros"){ setActiveNav("encontros"); pageMeetups(); }
   else if(head === "encontro" && arg){ setActiveNav("encontros"); pageMeetup(arg); }
   else if(head === "colaboradores"){ setActiveNav("colaboradores"); pageCollaborators(); }
+  else if(head === "projetos"){ setActiveNav("projetos"); pageProjects(); }
   else if(head === "loja"){ setActiveNav("loja"); pageStore(); }
   else if(head === "produto" && arg){ setActiveNav("loja"); pageProduct(arg); }
   else if(head === "diretorio" && arg){ setActiveNav("diretorio"); pageDirectoryEntry(arg); }
