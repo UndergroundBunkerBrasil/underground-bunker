@@ -255,15 +255,16 @@ function postCard(p, divisions){
 async function pageHome(){
   loading();
   let divisions = [], posts = [], settings = {}, loadError = null;
-  const counts = { bands:0, artists:0, studios:0, events:0, meetups:0, products:0, directory:0 };
+  const counts = { bands:0, artists:0, studios:0, labels:0, events:0, meetups:0, products:0, directory:0 };
   try{
-    const [divs, postRows, setts, bandRows, artistRows, studioRows, eventRows, meetupRows, productRows, dirRows] = await Promise.all([
+    const [divs, postRows, setts, bandRows, artistRows, studioRows, labelRows, eventRows, meetupRows, productRows, dirRows] = await Promise.all([
       getDivisions(),
       db.list("posts","select=id,division_id,title,body,image_url,category,rating,created_at&published=eq.true&order=created_at.desc&limit=6"),
       getSettings(),
       db.list("bands","select=id&published=eq.true").catch(() => []),
       db.list("artists","select=id&published=eq.true").catch(() => []),
       db.list("studios","select=id&published=eq.true").catch(() => []),
+      db.list("labels","select=id&published=eq.true").catch(() => []),
       db.list("events","select=id&published=eq.true").catch(() => []),
       db.list("meetups","select=id&published=eq.true").catch(() => []),
       db.list("store_products","select=id&published=eq.true").catch(() => []),
@@ -273,6 +274,7 @@ async function pageHome(){
     counts.bands = (bandRows || []).length;
     counts.artists = (artistRows || []).length;
     counts.studios = (studioRows || []).length;
+    counts.labels = (labelRows || []).length;
     counts.events = (eventRows || []).length;
     counts.meetups = (meetupRows || []).length;
     counts.products = (productRows || []).length;
@@ -371,6 +373,12 @@ async function pageHome(){
       <h2>Estúdios do bunker</h2>
       <p class="callout-text">Estúdios de gravação, ensaio, mixagem e produção da cena, com fotos, serviços, cidade e estado, e contato direto pelo WhatsApp para agendar horário.${counts.studios ? ` ${counts.studios} ${counts.studios === 1 ? "estúdio já está" : "estúdios já estão"} no catálogo.` : ""}</p>
       <a class="btn-hero-primary" href="#/estudios">Ver os estúdios →</a>
+    </div>
+    <div class="callout-panel texture-paper">
+      <p class="callout-kicker">Selos da cena</p>
+      <h2>Gravadoras do bunker</h2>
+      <p class="callout-text">Gravadoras e selos que lançam a música underground: gêneros que lançam, catálogo, cidade e estado, e contato direto pelo WhatsApp.${counts.labels ? ` ${counts.labels} ${counts.labels === 1 ? "gravadora já está" : "gravadoras já estão"} no catálogo.` : ""}</p>
+      <a class="btn-hero-primary" href="#/gravadoras">Ver as gravadoras →</a>
     </div>
     <div class="callout-panel texture-paper">
       <p class="callout-kicker">Agenda da cena</p>
@@ -1118,6 +1126,101 @@ async function pageStudio(id){
     if(isMissingTable(e,"studios")){
       app.innerHTML = `<section class="section">${backLink("#/estudios","Estúdios")}
         <p class="empty">Estúdio não encontrado.</p></section>`;
+    }else app.innerHTML = `<section class="section">${errorBox(e)}</section>`;
+  }
+}
+
+/* ---------- Gravadoras ---------- */
+async function pageLabels(){
+  loading();
+  let labels = [], loadError = null;
+  try{
+    labels = await db.list("labels",
+      "select=id,name,genres,cover_url,city,state,description&published=eq.true&order=name.asc");
+  }catch(e){ if(isMissingTable(e,"labels")) labels = []; else loadError = e; }
+  app.innerHTML = `<section class="section">
+    <p class="breadcrumb"><a href="#/">Início</a> › Gravadoras</p>
+    ${backLink("#/","Início")}
+    <p class="kicker">Selos da cena</p><h1>Gravadoras</h1>
+    <p class="muted">Gravadoras e selos que lançam a música underground: quem são, que gêneros lançam, catálogo e contato direto. Filtre por cidade e estado.</p>
+    <div class="filters" role="search">
+      <div><label for="labelSearch">Buscar</label>
+        <input id="labelSearch" type="search" placeholder="Nome ou gênero…"></div>
+      ${cityStateFilterHtml("label", labels)}
+    </div>
+    <p class="count" id="labelCount"></p>
+    <div id="labelList">${loadError ? errorBox(loadError) : ""}</div>
+  </section>`;
+  if(loadError) return;
+  const search = document.getElementById("labelSearch");
+  const citySel = document.getElementById("labelCity");
+  const stateSel = document.getElementById("labelState");
+  function render(){
+    const q = search.value.trim().toLowerCase();
+    const filtered = labels.filter(lb =>
+      (!citySel.value || lb.city === citySel.value) &&
+      (!stateSel.value || lb.state === stateSel.value) &&
+      (!q || (lb.name + " " + (lb.genres || "") + " " + (lb.city || "")).toLowerCase().includes(q)));
+    document.getElementById("labelCount").textContent =
+      filtered.length + (filtered.length === 1 ? " gravadora encontrada" : " gravadoras encontradas");
+    document.getElementById("labelList").innerHTML = filtered.length
+      ? `<div class="grid wide">${filtered.map(lb => `<a class="card" href="#/gravadora/${lb.id}">
+          ${lb.cover_url ? `<img class="cover" src="${esc(lb.cover_url)}" alt="" loading="lazy">` : ""}
+          <h3>${esc(lb.name)}</h3>
+          ${lb.genres ? `<p class="genre">${esc(lb.genres)}</p>` : ""}
+          ${[lb.city, lb.state].filter(Boolean).length
+            ? `<p class="muted">${esc([lb.city, lb.state].filter(Boolean).join("/"))}</p>` : ""}
+        </a>`).join("")}</div>`
+      : `<p class="empty">${labels.length
+          ? "Nenhuma gravadora com esse filtro. Limpe a busca ou escolha outra cidade/estado."
+          : "Ainda não há gravadoras cadastradas. As primeiras gravadoras do bunker estão a caminho."}</p>
+         ${(q || citySel.value || stateSel.value) ? `<p><button class="btn small ghost" type="button" id="labelClear">Limpar filtros</button></p>` : ""}`;
+    const clear = document.getElementById("labelClear");
+    if(clear) clear.addEventListener("click", () => { search.value = ""; citySel.value = ""; stateSel.value = ""; render(); });
+  }
+  search.addEventListener("input", render);
+  citySel.addEventListener("change", render);
+  stateSel.addEventListener("change", render);
+  render();
+}
+
+async function pageLabel(id){
+  loading();
+  try{
+    const rows = await db.list("labels", "select=*&id=eq." + encodeURIComponent(id));
+    const lb = rows && rows[0];
+    if(!lb){ app.innerHTML = `<section class="section">${backLink("#/gravadoras","Gravadoras")}
+      <p class="empty">Gravadora não encontrada.</p></section>`; return; }
+    const wa = waLink(lb.whatsapp,
+      "Olá, " + lb.name + "! Vim pelo Underground Bunker e quero informações sobre os lançamentos da gravadora.");
+    const gallery = (lb.gallery_urls || []).filter(Boolean);
+    app.innerHTML = `<section class="section">
+      <p class="breadcrumb"><a href="#/">Início</a> › <a href="#/gravadoras">Gravadoras</a> › ${esc(lb.name)}</p>
+      ${backLink("#/gravadoras","Gravadoras")}
+      ${lb.cover_url ? `<img class="hero-img" src="${esc(lb.cover_url)}" alt="${esc(lb.name)}">` : ""}
+      <h1>${esc(lb.name)}</h1>
+      ${lb.genres ? `<p style="color:var(--red-bright);font-weight:700;text-transform:uppercase">${esc(lb.genres)}</p>` : ""}
+      ${[lb.city, lb.state].filter(Boolean).length
+        ? `<p class="muted">${esc([lb.city, lb.state].filter(Boolean).join("/"))}</p>` : ""}
+      ${lb.description ? `<div class="panel"><p class="kicker">Conheça a gravadora</p>
+        <h2>Sobre</h2><div class="post-body">${esc(lb.description)}</div></div>` : ""}
+      ${lb.releases ? `<div class="panel"><p class="kicker">Catálogo</p>
+        <h2>Lançamentos</h2><div class="post-body">${esc(lb.releases)}</div></div>` : ""}
+      <div class="actions">
+        ${wa ? `<a class="btn" href="${wa}" target="_blank" rel="noopener">Falar no WhatsApp</a>` : ""}
+        ${lb.email ? `<a class="btn ghost" href="mailto:${esc(lb.email)}">E-mail</a>` : ""}
+        ${lb.website_url ? `<a class="btn ghost" href="${esc(lb.website_url)}" target="_blank" rel="noopener">Site / loja</a>` : ""}
+        ${lb.catalog_url ? `<a class="btn ghost" href="${esc(lb.catalog_url)}" target="_blank" rel="noopener">Catálogo</a>` : ""}
+        ${socialButtons(lb.social_links)}
+      </div>
+      ${(!wa && !lb.email && !lb.website_url && !lb.catalog_url && !socialButtons(lb.social_links))
+        ? `<p class="muted">Os contatos desta gravadora ainda não foram cadastrados.</p>` : ""}
+      ${galleryHtml(gallery, lb.name)}
+    </section>`;
+  }catch(e){
+    if(isMissingTable(e,"labels")){
+      app.innerHTML = `<section class="section">${backLink("#/gravadoras","Gravadoras")}
+        <p class="empty">Gravadora não encontrada.</p></section>`;
     }else app.innerHTML = `<section class="section">${errorBox(e)}</section>`;
   }
 }
@@ -2013,6 +2116,33 @@ function adminEntities(divisions, bands){
         ["No site", a => a.published ? "Sim" : "Escondido"]
       ],
       nameOf: a => a.name },
+    { id:"labels", tab:"Gravadoras", table:"labels", singular:"gravadora", updatedAt:true,
+      intro:"Cadastre as gravadoras e selos da cena: gêneros que lançam, sobre, lançamentos/catálogo, cidade e estado para o filtro da página de Gravadoras, e contatos. Fotos entram pelo link da imagem, um por linha, no campo da galeria.",
+      order:"name.asc", empty:"Nenhuma gravadora cadastrada ainda.",
+      fields:[
+        { key:"name", label:"Nome da gravadora / selo", type:"text", required:true },
+        { key:"genres", label:"Gêneros que lança (opcional)", type:"text", placeholder:"Ex.: Death Metal, Black Metal, Doom" },
+        { key:"description", label:"Sobre a gravadora", type:"textarea", placeholder:"História, proposta, bandas do cast…" },
+        { key:"releases", label:"Lançamentos / catálogo (opcional)", type:"textarea", placeholder:"Principais lançamentos, um por linha…" },
+        { key:"cover_url", label:"Logo / foto de capa — link da imagem (opcional)", type:"url", placeholder:"https://…" },
+        { key:"gallery_urls", label:"Galeria de fotos/capas — um link de imagem por linha", type:"lines",
+          placeholder:"https://…/capa1.jpg\nhttps://…/capa2.jpg" },
+        { key:"whatsapp", label:"WhatsApp (com DDD)", type:"tel", placeholder:"Ex.: 11 90000-0000" },
+        { key:"email", label:"E-mail (opcional)", type:"email" },
+        { key:"city", label:"Cidade", type:"text", required:true },
+        { key:"state", label:"UF", type:"text", maxlength:2, required:true, placeholder:"Ex.: SP" },
+        { key:"website_url", label:"Site / loja (opcional)", type:"url", placeholder:"https://…" },
+        { key:"catalog_url", label:"Catálogo — link (opcional)", type:"url", placeholder:"https://…" },
+        ...socialAdminFields(["instagram","facebook","youtube","bandcamp","spotify","tiktok"]),
+        publishedField
+      ],
+      columns:[
+        ["Gravadora", l => `<a href="#/gravadora/${l.id}">${esc(l.name)}</a>`],
+        ["Gêneros", l => esc(l.genres || "—")],
+        ["Cidade/UF", l => esc([l.city, l.state].filter(Boolean).join("/") || "—")],
+        ["No site", l => l.published ? "Sim" : "Escondida"]
+      ],
+      nameOf: l => l.name },
     { id:"studios", tab:"Estúdios", table:"studios", singular:"estúdio", updatedAt:true,
       intro:"Cadastre estúdios de gravação, ensaio, mixagem e produção, com cidade e estado para o filtro da página de Estúdios. Fotos entram pelo link da imagem, um por linha, no campo da galeria.",
       order:"name.asc", empty:"Nenhum estúdio cadastrado ainda.",
@@ -2596,6 +2726,8 @@ function route(){
   else if(head === "artista" && arg){ setActiveNav("artistas"); pageArtist(arg); }
   else if(head === "estudios"){ setActiveNav("estudios"); pageStudios(); }
   else if(head === "estudio" && arg){ setActiveNav("estudios"); pageStudio(arg); }
+  else if(head === "gravadoras"){ setActiveNav("gravadoras"); pageLabels(); }
+  else if(head === "gravadora" && arg){ setActiveNav("gravadoras"); pageLabel(arg); }
   else if(head === "eventos"){ setActiveNav("eventos"); pageEvents(); }
   else if(head === "evento" && arg){ setActiveNav("eventos"); pageEvent(arg); }
   else if(head === "encontros"){ setActiveNav("encontros"); pageMeetups(); }
