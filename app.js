@@ -1931,6 +1931,29 @@ async function pageCommunities(){
   </section>`;
 }
 
+async function pageFiles(){
+  loading();
+  let files = [];
+  try{
+    files = await db.list("public_files",
+      "select=id,title,description,file_url,created_at&published=eq.true&order=created_at.desc") || [];
+  }catch(e){ files = []; }
+  app.innerHTML = `<section class="section">
+    <p class="breadcrumb"><a href="#/">Início</a> › Arquivos</p>
+    ${backLink("#/","Início")}
+    <p class="kicker">Documentos</p><h1>Arquivos</h1>
+    <p class="muted">Arquivos gratuitos do Underground Bunker para baixar: documentos, zines, imagens e materiais da cena.</p>
+    ${files.length
+      ? `<div class="download-list">${files.map(f => `
+          <div class="download-item">
+            <div><h3>${esc(f.title)}</h3>
+            ${f.description ? `<p>${esc(f.description)}</p>` : ""}</div>
+            <a class="btn" href="${esc(f.file_url)}" download target="_blank" rel="noopener">Baixar grátis ↓</a>
+          </div>`).join("")}</div>`
+      : `<p class="empty">Nenhum arquivo disponível para baixar ainda. Os primeiros arquivos do bunker estão a caminho.</p>`}
+  </section>`;
+}
+
 function docBlockHtml(block){
   if(block.type === "bullet") return `<li>${esc(block.text)}</li>`;
   if(block.type === "callout") return `<div class="panel doc-callout"><p>${esc(block.text)}</p></div>`;
@@ -2143,6 +2166,20 @@ function adminEntities(divisions, bands){
       columns:[
         ["Arquivo", d => esc(d.title)],
         ["Divisão", d => { const x = divisions.find(y => y.id === d.division_id); return x ? esc(x.name) : "—"; }],
+        ["No site", d => d.published ? "Sim" : "Escondido"]
+      ],
+      nameOf: d => d.title },
+    { id:"public_files", tab:"Arquivos", table:"public_files", singular:"arquivo",
+      intro:"Arquivos gratuitos do bunker, que aparecem em Documentos > Arquivos no rodapé: documentos, zines, wallpapers, press kits e outros arquivos para baixar. Por enquanto o arquivo entra pelo link direto dele.",
+      order:"created_at.desc", empty:"Nenhum arquivo cadastrado ainda.",
+      fields:[
+        { key:"title", label:"Nome do arquivo", type:"text", required:true, placeholder:"Ex.: Manifesto Underground Bunker (PDF)" },
+        { key:"description", label:"Descrição curta (opcional)", type:"textarea", placeholder:"O que é o arquivo, formato, tamanho…" },
+        { key:"file_url", label:"Link direto do arquivo", type:"url", required:true, placeholder:"https://…/arquivo.pdf" },
+        publishedField
+      ],
+      columns:[
+        ["Arquivo", d => esc(d.title)],
         ["No site", d => d.published ? "Sim" : "Escondido"]
       ],
       nameOf: d => d.title },
@@ -2871,6 +2908,7 @@ function route(){
   else if(head === "diretorio" && arg){ setActiveNav("diretorio"); pageDirectoryEntry(arg); }
   else if(head === "diretorio"){ setActiveNav("diretorio"); pageDirectory(); }
   else if(head === "comunidades" || head === "redes-sociais"){ pageCommunities(); }
+  else if(head === "arquivos"){ setActiveNav(""); pageFiles(); }
   else if(head === "bem-vindo"){ setActiveNav(""); pageWelcome(); }
   else if(head === "entrar"){ setActiveNav(""); authForm("entrar"); }
   else if(head === "cadastrar"){ setActiveNav(""); authForm("cadastrar"); }
