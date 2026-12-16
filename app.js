@@ -498,7 +498,19 @@ async function pageDivision(slug){
       <p class="empty">Divisão não encontrada.</p></section>`; return; }
     const posts = await db.list("posts",
       "select=id,division_id,title,body,image_url,category,rating,created_at&division_id=eq." + div.id + "&order=created_at.desc") || [];
-    const cats = [["tudo","Tudo"]].concat(POST_CATEGORIES);
+    let downloads = [];
+    try{
+      downloads = await db.list("division_downloads",
+        "select=id,title,description,file_url,created_at&division_id=eq." + div.id +
+        "&published=eq.true&order=created_at.desc") || [];
+    }catch(e){ downloads = []; }
+    const logoFile = DIVISION_LOGOS[div.slug];
+    const downloadItems = (logoFile ? [{
+      title: "Logotipo " + div.name,
+      description: "Logotipo oficial da divisão " + div.name + " (" + div.genre + "), para baixar e usar na divulgação da cena.",
+      file_url: logoFile
+    }] : []).concat(downloads);
+    const cats = [["tudo","Tudo"]].concat(POST_CATEGORIES, [["downloads","Downloads"]]);
     app.innerHTML = `<section class="section">
       <p class="breadcrumb"><a href="#/">Início</a> › <a href="#/divisoes">Divisões</a> › ${esc(div.name)}</p>
       ${backLink("#/divisoes","Divisões")}
@@ -510,7 +522,9 @@ async function pageDivision(slug){
       </div>
       <nav class="chips division-chips" aria-label="Editorias da divisão">
         ${cats.map(([v,label]) => {
-          const n = v === "tudo" ? posts.length : posts.filter(p => (p.category || "textos") === v).length;
+          const n = v === "tudo" ? posts.length
+            : v === "downloads" ? downloadItems.length
+            : posts.filter(p => (p.category || "textos") === v).length;
           return `<button type="button" class="chip${v === "tudo" ? " active" : ""}" data-cat="${v}">${label} (${n})</button>`;
         }).join("")}
       </nav>
@@ -519,6 +533,19 @@ async function pageDivision(slug){
     const list = document.getElementById("divisionPosts");
     const PER_PAGE = 9;
     function render(cat, page){
+      if(cat === "downloads"){
+        list.innerHTML = downloadItems.length
+          ? `<div class="download-list">${downloadItems.map(d => `
+              <div class="download-item">
+                <div><h3>${esc(d.title)}</h3>
+                ${d.description ? `<p>${esc(d.description)}</p>` : ""}</div>
+                <a class="btn" href="${esc(d.file_url)}" download target="_blank" rel="noopener">Baixar grátis ↓</a>
+              </div>`).join("")}</div>`
+          : `<p class="empty">Nenhum arquivo para baixar nesta divisão ainda.</p>`;
+        document.querySelectorAll("[data-cat]").forEach(ch =>
+          ch.classList.toggle("active", ch.dataset.cat === cat));
+        return;
+      }
       const filtered = cat === "tudo" ? posts : posts.filter(p => (p.category || "textos") === cat);
       const pages = Math.max(1, Math.ceil(filtered.length / PER_PAGE));
       page = Math.min(Math.max(1, page || 1), pages);
@@ -1802,6 +1829,22 @@ function adminEntities(divisions, bands){
         ["No site", p => p.published ? "Sim" : "Escondida"]
       ],
       nameOf: p => p.title },
+    { id:"division_downloads", tab:"Downloads", table:"division_downloads", singular:"download",
+      intro:"Arquivos gratuitos de cada divisão, que aparecem no menu Downloads dentro da página da divisão: logotipo, wallpapers, zines, press kits e outros arquivos. Por enquanto o arquivo entra pelo link direto dele. O logotipo de cada divisão já aparece para baixar automaticamente, sem precisar cadastrar.",
+      order:"created_at.desc", empty:"Nenhum download cadastrado ainda.",
+      fields:[
+        { key:"division_id", label:"Divisão", type:"select", numeric:true, required:true, options:divisionOptions },
+        { key:"title", label:"Nome do arquivo", type:"text", required:true, placeholder:"Ex.: Logotipo Gore Squad (PNG)" },
+        { key:"description", label:"Descrição curta (opcional)", type:"textarea", placeholder:"O que é o arquivo, formato, tamanho…" },
+        { key:"file_url", label:"Link direto do arquivo", type:"url", required:true, placeholder:"https://…/arquivo.zip" },
+        publishedField
+      ],
+      columns:[
+        ["Arquivo", d => esc(d.title)],
+        ["Divisão", d => { const x = divisions.find(y => y.id === d.division_id); return x ? esc(x.name) : "—"; }],
+        ["No site", d => d.published ? "Sim" : "Escondido"]
+      ],
+      nameOf: d => d.title },
     { id:"bands", tab:"Bandas", table:"bands", singular:"banda", updatedAt:true,
       intro:"Cadastre as bandas da assessoria: biografia, fotos, player de música, vídeo, press kit, comprar álbum e contatos. Fotos entram pelo link da imagem, um por linha na galeria.",
       order:"name.asc", empty:"Nenhuma banda cadastrada ainda.",
