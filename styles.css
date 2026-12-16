@@ -680,3 +680,5 @@ figure:has(>img.review-cover),figure:has(>img.post-cover){text-align:center}
 img.hero-img.label-logo{width:auto;max-width:min(26rem,90vw);max-height:14rem;object-fit:contain;background:#000}
 .card img.cover.artist-photo{height:8rem;object-fit:cover}
 img.hero-img.artist-photo{width:auto;max-width:min(22rem,90vw);max-height:16rem;object-fit:cover}
+.footer-nav ul{gap:.15rem}
+.footer-nav a{min-height:28px;font-size:15px;line-height:20px}
