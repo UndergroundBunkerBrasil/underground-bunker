@@ -359,6 +359,12 @@ async function pageHome(){
       <p class="callout-text">Página de divulgação de cada banda: fotos, biografia, press kit, contatos diretos e uma faixa para ouvir. Gostou do som? Apoie a cena e compre o álbum direto com a banda.${counts.bands ? ` ${counts.bands} ${counts.bands === 1 ? "banda já está" : "bandas já estão"} no catálogo.` : ""}</p>
       <a class="btn-hero-primary" href="#/bandas">Ver as bandas →</a>
     </div>
+    <div class="callout-panel texture-paper">
+      <p class="callout-kicker">Selos da cena</p>
+      <h2>Gravadoras do bunker</h2>
+      <p class="callout-text">Gravadoras e selos que lançam a música underground: gêneros que lançam, catálogo, cidade e estado, e contato direto pelo WhatsApp.${counts.labels ? ` ${counts.labels} ${counts.labels === 1 ? "gravadora já está" : "gravadoras já estão"} no catálogo.` : ""}</p>
+      <a class="btn-hero-primary" href="#/gravadoras">Ver as gravadoras →</a>
+    </div>
   </section>
 
   <section class="section" aria-label="Ilustradores e fotógrafos">
@@ -373,12 +379,6 @@ async function pageHome(){
       <h2>Estúdios do bunker</h2>
       <p class="callout-text">Estúdios de gravação, ensaio, mixagem e produção da cena, com fotos, serviços, cidade e estado, e contato direto pelo WhatsApp para agendar horário.${counts.studios ? ` ${counts.studios} ${counts.studios === 1 ? "estúdio já está" : "estúdios já estão"} no catálogo.` : ""}</p>
       <a class="btn-hero-primary" href="#/estudios">Ver os estúdios →</a>
-    </div>
-    <div class="callout-panel texture-paper">
-      <p class="callout-kicker">Selos da cena</p>
-      <h2>Gravadoras do bunker</h2>
-      <p class="callout-text">Gravadoras e selos que lançam a música underground: gêneros que lançam, catálogo, cidade e estado, e contato direto pelo WhatsApp.${counts.labels ? ` ${counts.labels} ${counts.labels === 1 ? "gravadora já está" : "gravadoras já estão"} no catálogo.` : ""}</p>
-      <a class="btn-hero-primary" href="#/gravadoras">Ver as gravadoras →</a>
     </div>
     <div class="callout-panel texture-paper">
       <p class="callout-kicker">Agenda da cena</p>
