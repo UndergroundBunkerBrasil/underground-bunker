@@ -18,7 +18,8 @@ const ARTIST_TYPES = { ilustrador:"Ilustrador", fotografo:"Fotógrafo", designer
 const ARTIST_TYPE_FILTERS = [["ilustrador","Ilustradores"],["fotografo","Fotógrafos"],
   ["designer","Designers"],["artista-plastico","Artistas plásticos"],["videomaker","Videomakers"],["outros","Outros"]];
 const POST_CATEGORIES = [["resenhas","Resenhas"],["entrevistas","Entrevistas"],
-  ["textos","Textos"],["lancamentos","Lançamentos do ano"]];
+  ["textos","Textos"],["lancamentos","Lançamentos do ano"],
+  ["videoclipes","Videoclipes"],["ao-vivo","Apresentações ao vivo"]];
 function ratingHtml(rating, big){
   if(rating === null || rating === undefined || rating === "") return "";
   const r = Math.max(0, Math.min(5, Number(rating) || 0));
@@ -2131,7 +2132,7 @@ function adminEntities(divisions, bands){
       fields:[
         { key:"division_id", label:"Divisão", type:"select", numeric:true, required:true, options:divisionOptions },
         { key:"category", label:"Editoria (menu da divisão)", type:"select", required:true,
-          options:[["resenhas","Resenhas"],["entrevistas","Entrevistas"],["textos","Textos"],["lancamentos","Lançamentos do ano"]] },
+          options:[["resenhas","Resenhas"],["entrevistas","Entrevistas"],["textos","Textos"],["lancamentos","Lançamentos do ano"],["videoclipes","Videoclipes"],["ao-vivo","Apresentações ao vivo"]] },
         { key:"rating", label:"Nota (0 a 5, para resenhas)", type:"select", numeric:true,
           options:[["","Sem nota"],["0","0 cogumelos"],["1","1 cogumelo"],["2","2 cogumelos"],["3","3 cogumelos"],["4","4 cogumelos"],["5","5 cogumelos"]] },
         { key:"title", label:"Título", type:"text", required:true },
