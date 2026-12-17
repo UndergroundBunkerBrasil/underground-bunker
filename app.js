@@ -270,7 +270,7 @@ async function pageHome(){
       db.list("youtube_channels","select=id,name,theme,cover_url,origin&published=eq.true&order=created_at.desc").catch(() => []),
       db.list("events","select=id,title,cover_url,city,state,event_date&published=eq.true&order=event_date.asc").catch(() => []),
       db.list("meetups","select=id,title,cover_url,city,state,meetup_date&published=eq.true&order=meetup_date.asc").catch(() => []),
-      db.list("store_products","select=id,name,photo_urls,price&published=eq.true&order=created_at.desc").catch(() => []),
+      db.list("store_products","select=id,name,photo_urls,price_cents&published=eq.true&order=created_at.desc").catch(() => []),
       db.list("directory_entries","select=id,name,category,cover_url,city,state&published=eq.true&order=created_at.desc").catch(() => [])
     ]);
     divisions = divs; posts = postRows; settings = setts;
@@ -424,18 +424,6 @@ async function pageHome(){
       ${sampleGrid(samples.meetups, m => "#/encontro/" + m.id, m => m.cover_url, m => m.title, m => [m.meetup_date ? fmtEventDate(m.meetup_date) : "", [m.city,m.state].filter(Boolean).join("/")].filter(Boolean).join(" · "))}
       <a class="btn-hero-primary" href="#/encontros">Ver os encontros →</a>
     </div>
-    <div class="callout-panel texture-paper">
-      <p class="callout-kicker">Faça parte da equipe</p>
-      <h2>Colaboradores</h2>
-      <p class="callout-text">Design, escrita de textos, resenhas, entrevistas, fotografia, vídeo, tradução, divulgação e organização de encontros. Se você quer construir o bunker junto, apresente sua função.</p>
-      <a class="btn-hero-primary" href="#/colaboradores">Quero colaborar →</a>
-    </div>
-    <div class="callout-panel texture-paper">
-      <p class="callout-kicker">Construir junto</p>
-      <h2>Projetos colaborativos</h2>
-      <p class="callout-text">Uma estampa para virar camiseta do bunker, um lançamento em parceria, um evento, uma publicação ou qualquer proposta de quem faz a cena. Cadastre sua ideia e a administração entra em contato.</p>
-      <a class="btn-hero-primary" href="#/projetos">Apresentar um projeto →</a>
-    </div>
   </section>
 
   <section class="section" aria-label="Loja do Bunker">
@@ -443,7 +431,7 @@ async function pageHome(){
       <p class="callout-kicker">Loja do Bunker</p>
       <h2>Loja do bunker</h2>
       <p class="callout-text">Produtos e catálogos do bunker, com fotos, tamanhos e cores. Peça pelo WhatsApp ou pague pelo link de pagamento, conforme cada produto.${counts.products ? ` ${counts.products} ${counts.products === 1 ? "produto já está" : "produtos já estão"} na loja.` : ""}</p>
-      ${sampleGrid(samples.products, pr => "#/produto/" + pr.id, pr => (pr.photo_urls||[])[0], pr => pr.name, pr => pr.price ? "R$ " + Number(pr.price).toFixed(2).replace(".",",") : "")}
+      ${sampleGrid(samples.products, pr => "#/produto/" + pr.id, pr => (pr.photo_urls||[])[0], pr => pr.name, pr => pr.price_cents != null ? money(pr.price_cents) : "")}
       <a class="btn-hero-primary" href="#/loja">Abrir a loja →</a>
     </div>
   </section>
