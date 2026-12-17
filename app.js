@@ -7,7 +7,7 @@ const SUPABASE_KEY = "sb_publishable_PzVQfz5I8aEsqP-M7uZf1g_9T1gWuUX";
 
 const GENRES = ["Death Metal","Black Metal","Doom Metal","Hardcore/Punk","Thrash Metal",
   "Gótico/Death Rock","Neofolk e Militar Industrial","Garage Rock","Psychobilly",
-  "Rock Progressivo e Psicodelia","EMB/Industrial Music","Post Punk/Newave","New Metal",
+  "Rock Progressivo e Psicodelia","EMB/Industrial Music","Pós-Punk/New Wave","New Metal",
   "Stoner Rock/Sludge","Guitar Rock/Surf Rock","Dungeon Synth"];
 const DIRECTORY_CATEGORIES = ["Gravadoras e Selos","Estúdios","Lojas e Distros",
   "Locais de Shows","Bares","Ilustradores","Fotógrafos","Artistas Gráficos e Designers",
