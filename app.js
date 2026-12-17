@@ -1240,7 +1240,7 @@ async function pageChannels(){
   let channels = [], loadError = null;
   try{
     channels = await db.list("youtube_channels",
-      "select=id,name,theme,cover_url,city,state,description&published=eq.true&order=name.asc");
+      "select=id,name,theme,cover_url,description,origin&published=eq.true&order=name.asc");
   }catch(e){ if(isMissingTable(e,"youtube_channels")) channels = []; else loadError = e; }
   app.innerHTML = `<section class="section">
     <p class="breadcrumb"><a href="#/">Início</a> › Canais do YouTube</p>
@@ -1250,17 +1250,30 @@ async function pageChannels(){
     <div class="filters" role="search">
       <div><label for="channelSearch">Buscar</label>
         <input id="channelSearch" type="search" placeholder="Nome ou tema…"></div>
+      <div><label for="channelOrigin">Categoria</label>
+        <select id="channelOrigin">
+          <option value="">Nacionais e internacionais</option>
+          <option value="nacional">Nacionais</option>
+          <option value="internacional">Internacionais</option>
+        </select></div>
+    </div>
+    <div class="chips" id="channelOriginChips">
+      <button type="button" class="chip active" data-origin="">Todos</button>
+      <button type="button" class="chip" data-origin="nacional">Nacionais</button>
+      <button type="button" class="chip" data-origin="internacional">Internacionais</button>
     </div>
     <p class="count" id="channelCount"></p>
     <div id="channelList">${loadError ? errorBox(loadError) : ""}</div>
   </section>`;
   if(loadError) return;
   const search = document.getElementById("channelSearch");
+  const originSel = document.getElementById("channelOrigin");
   const PER_PAGE = 12;
   let page = 1;
   function render(){
     const q = search.value.trim().toLowerCase();
     const filtered = channels.filter(ch =>
+      (!originSel.value || (ch.origin || "nacional") === originSel.value) &&
       (!q || (ch.name + " " + (ch.theme || "")).toLowerCase().includes(q)));
     const totalPages = Math.max(1, Math.ceil(filtered.length / PER_PAGE));
     if(page > totalPages) page = totalPages;
@@ -1278,13 +1291,16 @@ async function pageChannels(){
           ${ch.cover_url ? `<img class="cover label-logo" src="${esc(ch.cover_url)}" alt="" loading="lazy">` : ""}
           <h3>${esc(ch.name)}</h3>
           ${ch.theme ? `<p class="genre">${esc(ch.theme)}</p>` : ""}
+          <p class="muted">${(ch.origin || "nacional") === "internacional" ? "Internacional" : "Nacional"}</p>
         </a>`).join("")}</div>${pager}`
       : `<p class="empty">${channels.length
           ? "Nenhum canal com essa busca. Limpe a busca para ver todos."
           : "Ainda não há canais cadastrados. Os primeiros canais do bunker estão a caminho."}</p>
-         ${q ? `<p><button class="btn small ghost" type="button" id="channelClear">Limpar busca</button></p>` : ""}`;
+         ${(q || originSel.value) ? `<p><button class="btn small ghost" type="button" id="channelClear">Limpar filtros</button></p>` : ""}`;
     const clear = document.getElementById("channelClear");
-    if(clear) clear.addEventListener("click", () => { search.value = ""; page = 1; render(); });
+    if(clear) clear.addEventListener("click", () => { search.value = ""; originSel.value = ""; page = 1; render(); });
+    document.querySelectorAll("#channelOriginChips .chip").forEach(ch =>
+      ch.classList.toggle("active", ch.dataset.origin === originSel.value));
     const prev = document.getElementById("channelPrev");
     if(prev) prev.addEventListener("click", () => { if(page > 1){ page--; render(); } });
     const next = document.getElementById("channelNext");
@@ -1293,6 +1309,9 @@ async function pageChannels(){
       btn.addEventListener("click", () => { page = Number(btn.dataset.channelPage); render(); }));
   }
   search.addEventListener("input", () => { page = 1; render(); });
+  originSel.addEventListener("change", () => { page = 1; render(); });
+  document.querySelectorAll("#channelOriginChips .chip").forEach(ch =>
+    ch.addEventListener("click", () => { originSel.value = ch.dataset.origin; page = 1; render(); }));
   render();
 }
 
@@ -2294,6 +2313,8 @@ function adminEntities(divisions, bands){
       fields:[
         { key:"name", label:"Nome do canal", type:"text", required:true },
         { key:"theme", label:"Tema / gêneros que cobre (opcional)", type:"text", placeholder:"Ex.: Entrevistas, shows ao vivo, Death Metal" },
+        { key:"origin", label:"Categoria", type:"select", required:true,
+          options:[["nacional","Nacional"],["internacional","Internacional"]] },
         { key:"description", label:"Sobre o canal", type:"textarea", placeholder:"Quem faz, o que publica, desde quando…" },
         { key:"youtube_url", label:"Link do canal no YouTube", type:"url", required:true, placeholder:"https://www.youtube.com/@canal" },
         { key:"cover_url", label:"Logotipo — link da imagem (opcional)", type:"url", placeholder:"https://…" },
@@ -2308,6 +2329,7 @@ function adminEntities(divisions, bands){
       columns:[
         ["Canal", c => `<a href="#/canal/${c.id}">${esc(c.name)}</a>`],
         ["Tema", c => esc(c.theme || "—")],
+        ["Categoria", c => (c.origin || "nacional") === "internacional" ? "Internacional" : "Nacional"],
         ["No site", c => c.published ? "Sim" : "Escondido"]
       ],
       nameOf: c => c.name },
