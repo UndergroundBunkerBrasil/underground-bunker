@@ -382,14 +382,14 @@ async function pageHome(){
   <section class="section" aria-label="Assessoria de bandas">
     <div class="callout-panel texture-paper">
       <p class="callout-kicker">Assessoria de bandas</p>
-      <h2>Bandas do bunker</h2>
+      <h2>Bandas</h2>
       <p class="callout-text">Página de divulgação de cada banda: fotos, biografia, press kit, contatos diretos e uma faixa para ouvir. Gostou do som? Apoie a cena e compre o álbum direto com a banda.${counts.bands ? ` ${counts.bands} ${counts.bands === 1 ? "banda já está" : "bandas já estão"} no catálogo.` : ""}</p>
       ${sampleGrid(samples.bands, b => "#/banda/" + b.id, b => b.cover_url, b => b.name, b => b.genre || "")}
       <a class="btn-hero-primary" href="#/bandas">Ver as bandas →</a>
     </div>
     <div class="callout-panel texture-paper">
       <p class="callout-kicker">Selos da cena</p>
-      <h2>Gravadoras do bunker</h2>
+      <h2>Gravadoras</h2>
       <p class="callout-text">Gravadoras e selos que lançam a música underground: gêneros que lançam, catálogo, cidade e estado, e contato direto pelo WhatsApp.${counts.labels ? ` ${counts.labels} ${counts.labels === 1 ? "gravadora já está" : "gravadoras já estão"} no catálogo.` : ""}</p>
       ${sampleGrid(samples.labels, l => "#/gravadora/" + l.id, l => l.cover_url, l => l.name, l => [l.genres, [l.city,l.state].filter(Boolean).join("/")].filter(Boolean).join(" · "))}
       <a class="btn-hero-primary" href="#/gravadoras">Ver as gravadoras →</a>
@@ -406,14 +406,14 @@ async function pageHome(){
   <section class="section" aria-label="Ilustradores e fotógrafos">
     <div class="callout-panel texture-paper">
       <p class="callout-kicker">Artes visuais</p>
-      <h2>Artistas do bunker</h2>
+      <h2>Artistas</h2>
       <p class="callout-text">Ilustradores, fotógrafos, designers, artistas plásticos, videomakers e outros artistas visuais da cena: galeria de fotos e ilustrações, biografia, redes sociais e contato direto pelo WhatsApp para encomendas, capas, cartazes e cobertura de shows.${counts.artists ? ` ${counts.artists} ${counts.artists === 1 ? "artista já está" : "artistas já estão"} no catálogo.` : ""}</p>
       ${sampleGrid(samples.artists, a => "#/artista/" + a.id, a => a.cover_url, a => a.name, a => [artistTypeLabel(a.artist_type), a.style, [a.city,a.state].filter(Boolean).join("/")].filter(Boolean).join(" · "))}
       <a class="btn-hero-primary" href="#/artistas">Ver os artistas →</a>
     </div>
     <div class="callout-panel texture-paper">
       <p class="callout-kicker">Gravação e ensaio</p>
-      <h2>Estúdios do bunker</h2>
+      <h2>Estúdios</h2>
       <p class="callout-text">Estúdios de gravação, ensaio, mixagem e produção da cena, com fotos, serviços, cidade e estado, e contato direto pelo WhatsApp para agendar horário.${counts.studios ? ` ${counts.studios} ${counts.studios === 1 ? "estúdio já está" : "estúdios já estão"} no catálogo.` : ""}</p>
       ${sampleGrid(samples.studios, s => "#/estudio/" + s.id, s => s.cover_url, s => s.name, s => [s.services, [s.city,s.state].filter(Boolean).join("/")].filter(Boolean).join(" · "))}
       <a class="btn-hero-primary" href="#/estudios">Ver os estúdios →</a>
@@ -437,7 +437,7 @@ async function pageHome(){
   <section class="section" aria-label="Loja do Bunker">
     <div class="callout-panel texture-paper">
       <p class="callout-kicker">Loja do Bunker</p>
-      <h2>Loja do bunker</h2>
+      <h2>Loja</h2>
       <p class="callout-text">Produtos e catálogos do bunker, com fotos, tamanhos e cores. Peça pelo WhatsApp ou pague pelo link de pagamento, conforme cada produto.${counts.products ? ` ${counts.products} ${counts.products === 1 ? "produto já está" : "produtos já estão"} na loja.` : ""}</p>
       ${sampleGrid(samples.products, pr => "#/produto/" + pr.id, pr => (pr.photo_urls||[])[0], pr => pr.name, pr => pr.price_cents != null ? money(pr.price_cents) : "")}
       <a class="btn-hero-primary" href="#/loja">Abrir a loja →</a>
