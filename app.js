@@ -184,8 +184,7 @@ const SOCIAL_ICONS = {
 };
 function communityLinks(settings){
   const c = (settings && settings.communities) || {};
-  const defs = [["whatsapp","WhatsApp"],["telegram","Telegram"],["discord","Discord"],
-    ["instagram","Instagram"],["youtube","YouTube"],["facebook","Facebook"]];
+  const defs = [["telegram","Telegram"],["instagram","Instagram"],["facebook","Facebook"]];
   const items = defs.map(([k,label]) => c[k]
     ? `<li><a class="social-item" href="${esc(c[k])}" target="_blank" rel="noopener">${SOCIAL_ICONS[k]}<span>${label}</span></a></li>`
     : `<li class="social-item" title="${label} em breve">${SOCIAL_ICONS[k]}<span>${label}</span></li>`).join("");
