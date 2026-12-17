@@ -275,8 +275,8 @@ async function pageHome(){
       db.list("studios","select=id,name,services,cover_url,city,state&published=eq.true&order=created_at.desc").catch(() => []),
       db.list("labels","select=id,name,genres,cover_url,city,state&published=eq.true&order=created_at.desc").catch(() => []),
       db.list("youtube_channels","select=id,name,theme,cover_url,origin&published=eq.true&order=created_at.desc").catch(() => []),
-      db.list("events","select=id,title,cover_url,city,state,event_date&published=eq.true&order=event_date.asc").catch(() => []),
-      db.list("meetups","select=id,title,cover_url,city,state,meetup_date&published=eq.true&order=meetup_date.asc").catch(() => []),
+      db.list("events","select=id,title,cover_url,city,state,event_date,created_at&published=eq.true&event_date=gte." + new Date().toLocaleDateString("en-CA") + "&order=created_at.desc").catch(() => []),
+      db.list("meetups","select=id,title,cover_url,city,state,meetup_date,created_at&published=eq.true&meetup_date=gte." + new Date().toLocaleDateString("en-CA") + "&order=created_at.desc").catch(() => []),
       db.list("store_products","select=id,name,photo_urls,price_cents&published=eq.true&order=created_at.desc").catch(() => []),
       db.list("directory_entries","select=id,name,category,cover_url,city,state&published=eq.true&order=created_at.desc").catch(() => [])
     ]);
@@ -634,8 +634,8 @@ async function pagePost(id){
       catch(e){ return null; }
     };
     const [sideEvent, sideMeetup, sideStudio, sideArtist] = await Promise.all([
-      sideLatest("events","select=id,title,cover_url,event_date,city,state","event_date.asc"),
-      sideLatest("meetups","select=id,title,cover_url,meetup_date,city,state","meetup_date.asc"),
+      sideLatest("events","select=id,title,cover_url,event_date,city,state&event_date=gte." + new Date().toLocaleDateString("en-CA"),"event_date.asc"),
+      sideLatest("meetups","select=id,title,cover_url,meetup_date,city,state&meetup_date=gte." + new Date().toLocaleDateString("en-CA"),"meetup_date.asc"),
       sideLatest("studios","select=id,name,cover_url,city,state,services","created_at.desc"),
       sideLatest("artists","select=id,name,cover_url,city,state,artist_type,style","created_at.desc")
     ]);
@@ -1375,7 +1375,7 @@ async function pageEvents(){
   let events = [], loadError = null;
   try{
     events = await db.list("events",
-      "select=id,title,cover_url,event_date,event_time,venue,city,state,lineup&published=eq.true&order=event_date.asc");
+      "select=id,title,cover_url,event_date,event_time,venue,city,state,lineup&published=eq.true&event_date=gte." + new Date().toLocaleDateString("en-CA") + "&order=event_date.asc");
   }catch(e){ if(isMissingTable(e,"events")) events = []; else loadError = e; }
   const today = new Date(); today.setHours(0,0,0,0);
   events = events.slice().sort((a,b) => {
@@ -1477,7 +1477,7 @@ async function pageMeetups(){
   let meetups = [], loadError = null;
   try{
     meetups = await db.list("meetups",
-      "select=id,title,cover_url,meetup_date,meetup_time,venue,city,state,organizer,frequency&published=eq.true&order=meetup_date.asc");
+      "select=id,title,cover_url,meetup_date,meetup_time,venue,city,state,organizer,frequency&published=eq.true&meetup_date=gte." + new Date().toLocaleDateString("en-CA") + "&order=meetup_date.asc");
   }catch(e){ if(isMissingTable(e,"meetups")) meetups = []; else loadError = e; }
   const today = new Date(); today.setHours(0,0,0,0);
   meetups = meetups.slice().sort((a,b) => {
