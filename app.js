@@ -436,15 +436,6 @@ async function pageHome(){
     </div>
   </section>
 
-  <section class="section" aria-label="Diretório da Cena">
-    <div class="callout-panel texture-paper">
-      <p class="callout-kicker">Indexador da cena</p>
-      <h2>Diretório da Cena</h2>
-      <p class="callout-text">Quem faz a cena acontecer, num lugar só: gravadoras e selos, estúdios, lojas e distros, locais de shows, bares, ilustradores, fotógrafos, artistas gráficos, canais do YouTube, zines, podcasts e produtores. Busque por nome, categoria ou cidade/estado e fale direto com cada cadastro.${counts.directory ? ` ${counts.directory} ${counts.directory === 1 ? "cadastro já está" : "cadastros já estão"} no diretório.` : ""}</p>
-      ${sampleGrid(samples.directory, d => "#/diretorio/" + d.id, d => d.cover_url, d => d.name, d => [d.category, [d.city,d.state].filter(Boolean).join("/")].filter(Boolean).join(" · "))}
-      <a class="btn-hero-primary" href="#/diretorio">Abrir o diretório →</a>
-    </div>
-  </section>
 
   <section id="comunidades" class="section" aria-label="Comunidades e redes sociais">
     ${sectionHead("05","Redes Sociais","A conversa continua fora das postagens: grupos e redes do bunker.")}
@@ -2478,35 +2469,6 @@ function adminEntities(divisions, bands){
         ["No site", c => c.published ? "Sim" : "Escondido"]
       ],
       nameOf: c => c.title },
-    { id:"directory_entries", tab:"Diretório", table:"directory_entries", singular:"cadastro do diretório", updatedAt:true,
-      intro:"Cadastros do Diretório da Cena nas 12 categorias. Galeria com um link de imagem por linha; contatos e redes só aparecem no site quando preenchidos.",
-      order:"name.asc", empty:"Nenhum cadastro no diretório ainda.",
-      fields:[
-        { key:"category", label:"Categoria", type:"select", required:true,
-          options:DIRECTORY_CATEGORIES.map(c => [c, c]) },
-        { key:"name", label:"Nome", type:"text", required:true },
-        { key:"description", label:"Descrição (opcional)", type:"textarea" },
-        { key:"genre", label:"Gênero / área (opcional)", type:"text", placeholder:"Ex.: Death Metal, shows, merch…" },
-        { key:"city", label:"Cidade (opcional)", type:"text" },
-        { key:"state", label:"UF (opcional)", type:"text", maxlength:2, placeholder:"Ex.: SP" },
-        { key:"cover_url", label:"Capa — link da imagem (opcional)", type:"url", placeholder:"https://…" },
-        { key:"gallery_urls", label:"Galeria — um link de imagem por linha", type:"lines",
-          placeholder:"https://…/foto1.jpg\nhttps://…/foto2.jpg" },
-        { key:"whatsapp", label:"WhatsApp (com DDD)", type:"tel", placeholder:"Ex.: 11 90000-0000" },
-        { key:"email", label:"E-mail (opcional)", type:"email" },
-        { key:"website_url", label:"Site (opcional)", type:"url", placeholder:"https://…" },
-        ...socialAdminFields(["instagram","facebook","youtube","tiktok"]),
-        { key:"address", label:"Endereço (opcional)", type:"text" },
-        { key:"opening_hours", label:"Horário de funcionamento (opcional)", type:"text", placeholder:"Ex.: seg a sáb, 10h às 19h" },
-        publishedField
-      ],
-      columns:[
-        ["Nome", e => `<a href="#/diretorio/${e.id}">${esc(e.name)}</a>`],
-        ["Categoria", e => esc(e.category)],
-        ["Cidade/UF", e => esc([e.city, e.state].filter(Boolean).join("/") || "—")],
-        ["No site", e => e.published ? "Sim" : "Escondido"]
-      ],
-      nameOf: e => e.name },
     { id:"collaborators", tab:"Colaboradores", table:"collaborator_applications",
       singular:"candidatura", updatedAt:true, order:"created_at.desc",
       intro:"Candidaturas de quem quer colaborar (design, textos, resenhas, entrevistas e outras funções), enviadas pelo formulário da página Colaboradores. Leia, entre em contato e marque a situação.",
@@ -2942,8 +2904,7 @@ function route(){
   else if(head === "projetos"){ setActiveNav("projetos"); pageProjects(); }
   else if(head === "loja"){ setActiveNav("loja"); pageStore(); }
   else if(head === "produto" && arg){ setActiveNav("loja"); pageProduct(arg); }
-  else if(head === "diretorio" && arg){ setActiveNav("diretorio"); pageDirectoryEntry(arg); }
-  else if(head === "diretorio"){ setActiveNav("diretorio"); pageDirectory(); }
+  else if(head === "diretorio"){ location.hash = "#/"; }
   else if(head === "comunidades" || head === "redes-sociais"){ pageCommunities(); }
   else if(head === "arquivos"){ setActiveNav(""); pageFiles(); }
   else if(head === "bem-vindo"){ setActiveNav(""); pageWelcome(); }
