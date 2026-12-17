@@ -248,7 +248,7 @@ function postCard(p, divisions){
       ${ratingHtml(p.rating)}
       <h3 class="post-title">${esc(p.title)}</h3>
       ${p.body ? `<p class="post-excerpt">${esc(String(p.body).slice(0,220))}</p>` : ""}
-      <p class="post-meta"><span>${fmtDate(p.created_at)}</span><span class="post-open">Ler →</span></p>
+      <p class="post-meta"><span>${fmtDate(p.created_at)}</span><span class="post-open">${(p.category === "videoclipes" || p.category === "ao-vivo") ? "Ver →" : "Ler →"}</span></p>
     </div></a>`;
 }
 
@@ -1250,9 +1250,9 @@ async function pageChannels(){
     <div class="filters" role="search">
       <div><label for="channelSearch">Buscar</label>
         <input id="channelSearch" type="search" placeholder="Nome ou tema…"></div>
-      <div><label for="channelOrigin">Categoria</label>
+      <div><label for="channelOrigin">Nacionais ou internacionais</label>
         <select id="channelOrigin">
-          <option value="">Nacionais e internacionais</option>
+          <option value="">Todos os canais</option>
           <option value="nacional">Nacionais</option>
           <option value="internacional">Internacionais</option>
         </select></div>
