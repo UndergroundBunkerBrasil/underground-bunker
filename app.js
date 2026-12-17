@@ -570,9 +570,10 @@ async function pageDivision(slug){
         return;
       }
       const filtered = cat === "tudo" ? posts : posts.filter(p => (p.category || "textos") === cat);
-      const pages = Math.max(1, Math.ceil(filtered.length / PER_PAGE));
+      const perPage = (cat === "videoclipes" || cat === "ao-vivo") ? 12 : PER_PAGE;
+      const pages = Math.max(1, Math.ceil(filtered.length / perPage));
       page = Math.min(Math.max(1, page || 1), pages);
-      const slice = filtered.slice((page - 1) * PER_PAGE, page * PER_PAGE);
+      const slice = filtered.slice((page - 1) * perPage, page * perPage);
       const pager = pages > 1 ? `<nav class="pagination" aria-label="Páginas de postagens">
           <button type="button" class="chip" data-page="${page - 1}"${page === 1 ? " disabled" : ""}>← Anteriores</button>
           ${Array.from({length: pages}, (_, i) =>
