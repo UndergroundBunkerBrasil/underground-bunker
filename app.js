@@ -257,20 +257,21 @@ async function pageHome(){
   loading();
   let divisions = [], posts = [], settings = {}, loadError = null;
   const counts = { bands:0, artists:0, studios:0, labels:0, channels:0, events:0, meetups:0, products:0, directory:0 };
+  const samples = { bands:[], artists:[], studios:[], labels:[], channels:[], events:[], meetups:[], products:[], directory:[] };
   try{
     const [divs, postRows, setts, bandRows, artistRows, studioRows, labelRows, channelRows, eventRows, meetupRows, productRows, dirRows] = await Promise.all([
       getDivisions(),
-      db.list("posts","select=id,division_id,title,body,image_url,category,rating,created_at&published=eq.true&order=created_at.desc&limit=6"),
+      db.list("posts","select=id,division_id,title,body,image_url,category,rating,created_at&published=eq.true&order=created_at.desc&limit=2"),
       getSettings(),
-      db.list("bands","select=id&published=eq.true").catch(() => []),
-      db.list("artists","select=id&published=eq.true").catch(() => []),
-      db.list("studios","select=id&published=eq.true").catch(() => []),
-      db.list("labels","select=id&published=eq.true").catch(() => []),
-      db.list("youtube_channels","select=id&published=eq.true").catch(() => []),
-      db.list("events","select=id&published=eq.true").catch(() => []),
-      db.list("meetups","select=id&published=eq.true").catch(() => []),
-      db.list("store_products","select=id&published=eq.true").catch(() => []),
-      db.list("directory_entries","select=id&published=eq.true").catch(() => [])
+      db.list("bands","select=id,name,genre,cover_url&published=eq.true&order=created_at.desc").catch(() => []),
+      db.list("artists","select=id,name,artist_type,style,cover_url,city,state&published=eq.true&order=created_at.desc").catch(() => []),
+      db.list("studios","select=id,name,services,cover_url,city,state&published=eq.true&order=created_at.desc").catch(() => []),
+      db.list("labels","select=id,name,genres,cover_url,city,state&published=eq.true&order=created_at.desc").catch(() => []),
+      db.list("youtube_channels","select=id,name,theme,cover_url,origin&published=eq.true&order=created_at.desc").catch(() => []),
+      db.list("events","select=id,title,cover_url,city,state,event_date&published=eq.true&order=event_date.asc").catch(() => []),
+      db.list("meetups","select=id,title,cover_url,city,state,meetup_date&published=eq.true&order=meetup_date.asc").catch(() => []),
+      db.list("store_products","select=id,name,photo_urls,price&published=eq.true&order=created_at.desc").catch(() => []),
+      db.list("directory_entries","select=id,name,category,cover_url,city,state&published=eq.true&order=created_at.desc").catch(() => [])
     ]);
     divisions = divs; posts = postRows; settings = setts;
     counts.bands = (bandRows || []).length;
@@ -282,7 +283,22 @@ async function pageHome(){
     counts.meetups = (meetupRows || []).length;
     counts.products = (productRows || []).length;
     counts.directory = (dirRows || []).length;
+    samples.bands = (bandRows || []).slice(0,2);
+    samples.artists = (artistRows || []).slice(0,2);
+    samples.studios = (studioRows || []).slice(0,2);
+    samples.labels = (labelRows || []).slice(0,2);
+    samples.channels = (channelRows || []).slice(0,2);
+    samples.events = (eventRows || []).slice(0,2);
+    samples.meetups = (meetupRows || []).slice(0,2);
+    samples.products = (productRows || []).slice(0,2);
+    samples.directory = (dirRows || []).slice(0,2);
   }catch(e){ loadError = e; }
+  const sampleGrid = (items, href, img, title, sub) => items.length
+    ? `<div class="grid wide home-samples">${items.slice(0,2).map(it => `<a class="card" href="${href(it)}">
+        ${img(it) ? `<img class="cover label-logo" src="${esc(img(it))}" alt="" loading="lazy">` : ""}
+        <h3>${esc(title(it))}</h3>
+        ${sub(it) ? `<p class="genre">${esc(sub(it))}</p>` : ""}
+      </a>`).join("")}</div>` : "";
   const chunk = `<span class="marquee-chunk">${GENRES.map((g,i) =>
     `<span class="marquee-genre"><span>${esc(g)}</span><span class="x">${i % 2 === 0 ? "✕" : "+"}</span></span>`).join("")}</span>`;
   const steps = [
@@ -360,18 +376,21 @@ async function pageHome(){
       <p class="callout-kicker">Assessoria de bandas</p>
       <h2>Bandas do bunker</h2>
       <p class="callout-text">Página de divulgação de cada banda: fotos, biografia, press kit, contatos diretos e uma faixa para ouvir. Gostou do som? Apoie a cena e compre o álbum direto com a banda.${counts.bands ? ` ${counts.bands} ${counts.bands === 1 ? "banda já está" : "bandas já estão"} no catálogo.` : ""}</p>
+      ${sampleGrid(samples.bands, b => "#/banda/" + b.id, b => b.cover_url, b => b.name, b => b.genre || "")}
       <a class="btn-hero-primary" href="#/bandas">Ver as bandas →</a>
     </div>
     <div class="callout-panel texture-paper">
       <p class="callout-kicker">Selos da cena</p>
       <h2>Gravadoras do bunker</h2>
       <p class="callout-text">Gravadoras e selos que lançam a música underground: gêneros que lançam, catálogo, cidade e estado, e contato direto pelo WhatsApp.${counts.labels ? ` ${counts.labels} ${counts.labels === 1 ? "gravadora já está" : "gravadoras já estão"} no catálogo.` : ""}</p>
+      ${sampleGrid(samples.labels, l => "#/gravadora/" + l.id, l => l.cover_url, l => l.name, l => [l.genres, [l.city,l.state].filter(Boolean).join("/")].filter(Boolean).join(" · "))}
       <a class="btn-hero-primary" href="#/gravadoras">Ver as gravadoras →</a>
     </div>
     <div class="callout-panel texture-paper">
       <p class="callout-kicker">Vídeo e cena</p>
       <h2>Canais do YouTube</h2>
       <p class="callout-text">Canais que cobrem o underground: entrevistas, resenhas, shows ao vivo, documentários e a história da cena em vídeo, com contato direto.${counts.channels ? ` ${counts.channels} ${counts.channels === 1 ? "canal já está" : "canais já estão"} no catálogo.` : ""}</p>
+      ${sampleGrid(samples.channels, c => "#/canal/" + c.id, c => c.cover_url, c => c.name, c => [c.theme, (c.origin||"nacional")==="internacional"?"Internacional":"Nacional"].filter(Boolean).join(" · "))}
       <a class="btn-hero-primary" href="#/canais">Ver os canais →</a>
     </div>
   </section>
@@ -381,24 +400,28 @@ async function pageHome(){
       <p class="callout-kicker">Artes visuais</p>
       <h2>Artistas do bunker</h2>
       <p class="callout-text">Ilustradores, fotógrafos, designers, artistas plásticos, videomakers e outros artistas visuais da cena: galeria de fotos e ilustrações, biografia, redes sociais e contato direto pelo WhatsApp para encomendas, capas, cartazes e cobertura de shows.${counts.artists ? ` ${counts.artists} ${counts.artists === 1 ? "artista já está" : "artistas já estão"} no catálogo.` : ""}</p>
+      ${sampleGrid(samples.artists, a => "#/artista/" + a.id, a => a.cover_url, a => a.name, a => [artistTypeLabel(a.artist_type), a.style, [a.city,a.state].filter(Boolean).join("/")].filter(Boolean).join(" · "))}
       <a class="btn-hero-primary" href="#/artistas">Ver os artistas →</a>
     </div>
     <div class="callout-panel texture-paper">
       <p class="callout-kicker">Gravação e ensaio</p>
       <h2>Estúdios do bunker</h2>
       <p class="callout-text">Estúdios de gravação, ensaio, mixagem e produção da cena, com fotos, serviços, cidade e estado, e contato direto pelo WhatsApp para agendar horário.${counts.studios ? ` ${counts.studios} ${counts.studios === 1 ? "estúdio já está" : "estúdios já estão"} no catálogo.` : ""}</p>
+      ${sampleGrid(samples.studios, s => "#/estudio/" + s.id, s => s.cover_url, s => s.name, s => [s.services, [s.city,s.state].filter(Boolean).join("/")].filter(Boolean).join(" · "))}
       <a class="btn-hero-primary" href="#/estudios">Ver os estúdios →</a>
     </div>
     <div class="callout-panel texture-paper">
       <p class="callout-kicker">Agenda da cena</p>
       <h2>Shows e eventos</h2>
       <p class="callout-text">Shows, festivais, feiras e encontros do underground, com data, local, cidade e estado, atrações e link de ingresso. Filtre pela sua cidade e não perca o próximo rolê.${counts.events ? ` ${counts.events} ${counts.events === 1 ? "evento já está" : "eventos já estão"} na agenda.` : ""}</p>
+      ${sampleGrid(samples.events, e => "#/evento/" + e.id, e => e.cover_url, e => e.title, e => [e.event_date ? fmtEventDate(e.event_date) : "", [e.city,e.state].filter(Boolean).join("/")].filter(Boolean).join(" · "))}
       <a class="btn-hero-primary" href="#/eventos">Ver shows e eventos →</a>
     </div>
     <div class="callout-panel texture-paper">
       <p class="callout-kicker">Presença física</p>
       <h2>Encontros do bunker</h2>
       <p class="callout-text">Encontros físicos da comunidade espalhados pelas cidades: ponto de encontro, data, horário e quem organiza. Veja a agenda organizada por cidade e encontre o bunker perto de você.${counts.meetups ? ` ${counts.meetups} ${counts.meetups === 1 ? "encontro já está" : "encontros já estão"} na agenda.` : ""}</p>
+      ${sampleGrid(samples.meetups, m => "#/encontro/" + m.id, m => m.cover_url, m => m.title, m => [m.meetup_date ? fmtEventDate(m.meetup_date) : "", [m.city,m.state].filter(Boolean).join("/")].filter(Boolean).join(" · "))}
       <a class="btn-hero-primary" href="#/encontros">Ver os encontros →</a>
     </div>
     <div class="callout-panel texture-paper">
@@ -420,6 +443,7 @@ async function pageHome(){
       <p class="callout-kicker">Loja do Bunker</p>
       <h2>Loja do bunker</h2>
       <p class="callout-text">Produtos e catálogos do bunker, com fotos, tamanhos e cores. Peça pelo WhatsApp ou pague pelo link de pagamento, conforme cada produto.${counts.products ? ` ${counts.products} ${counts.products === 1 ? "produto já está" : "produtos já estão"} na loja.` : ""}</p>
+      ${sampleGrid(samples.products, pr => "#/produto/" + pr.id, pr => (pr.photo_urls||[])[0], pr => pr.name, pr => pr.price ? "R$ " + Number(pr.price).toFixed(2).replace(".",",") : "")}
       <a class="btn-hero-primary" href="#/loja">Abrir a loja →</a>
     </div>
   </section>
@@ -429,6 +453,7 @@ async function pageHome(){
       <p class="callout-kicker">Indexador da cena</p>
       <h2>Diretório da Cena</h2>
       <p class="callout-text">Quem faz a cena acontecer, num lugar só: gravadoras e selos, estúdios, lojas e distros, locais de shows, bares, ilustradores, fotógrafos, artistas gráficos, canais do YouTube, zines, podcasts e produtores. Busque por nome, categoria ou cidade/estado e fale direto com cada cadastro.${counts.directory ? ` ${counts.directory} ${counts.directory === 1 ? "cadastro já está" : "cadastros já estão"} no diretório.` : ""}</p>
+      ${sampleGrid(samples.directory, d => "#/diretorio/" + d.id, d => d.cover_url, d => d.name, d => [d.category, [d.city,d.state].filter(Boolean).join("/")].filter(Boolean).join(" · "))}
       <a class="btn-hero-primary" href="#/diretorio">Abrir o diretório →</a>
     </div>
   </section>
