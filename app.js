@@ -2336,7 +2336,7 @@ function pageQuemSomos(){
     ${backLink("#/","Início")}
     <p class="kicker">Documentos oficiais</p>
     <div class="doc-title-row"><h1>Declaração de Princípios</h1><img class="doc-bomba" src="assets/bomba.png" alt="" aria-hidden="true"></div>
-    <p class="muted">Do Coletivo Underground Bunker</p>
+    <p style="color:var(--accent);font-family:'Barlow Condensed','Barlow',sans-serif;font-size:2em;line-height:1.1;font-weight:700;text-transform:uppercase;margin:.25rem 0 1rem">Do Coletivo Underground Bunker</p>
     <div class="panel"><div class="post-body">
         <p>Não existe dono do subterrâneo. Existe quem o constrói.</p>
         <p>O Underground Bunker não nasceu para ser propriedade de alguém, vitrine de uma personalidade ou instrumento de promoção de um grupo restrito. Não existe uma figura central por trás do projeto, nem uma pessoa a quem pertença sua razão de existir. O Bunker é um coletivo. É construído por todas as pessoas que, de maneira direta ou indireta, contribuem para sua existência, seu desenvolvimento e sua permanência.</p>
