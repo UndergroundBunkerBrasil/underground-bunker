@@ -2328,6 +2328,46 @@ function pageDoc(key){
     document.querySelectorAll(".doc-section").forEach(sec => { sec.open = false; }));
 }
 
+
+/* ---------- Quem somos ---------- */
+function pageQuemSomos(){
+  app.innerHTML = `<section class="section">
+    <p class="breadcrumb"><a href="#/">Início</a> › Quem somos</p>
+    ${backLink("#/","Início")}
+    <p class="kicker">Documentos oficiais</p>
+    <div class="doc-title-row"><h1>Declaração de Princípios</h1><img class="doc-bomba" src="assets/bomba.png" alt="" aria-hidden="true"></div>
+    <p class="muted">Do Coletivo Underground Bunker</p>
+    <div class="panel"><div class="post-body">
+        <p>Não existe dono do subterrâneo. Existe quem o constrói.</p>
+        <p>O Underground Bunker não nasceu para ser propriedade de alguém, vitrine de uma personalidade ou instrumento de promoção de um grupo restrito. Não existe uma figura central por trás do projeto, nem uma pessoa a quem pertença sua razão de existir. O Bunker é um coletivo. É construído por todas as pessoas que, de maneira direta ou indireta, contribuem para sua existência, seu desenvolvimento e sua permanência.</p>
+        <p>Não somos uma marca pessoal. Não somos palco para vaidades individuais. Não somos uma plataforma criada para colocar alguns acima dos demais. Somos um ambiente coletivo, formado por diferentes pessoas, ideias, iniciativas e expressões culturais que encontram no underground um território comum.</p>
+        <p>O Bunker não é de quem aparece. É de quem constrói.</p>
+        <p>Nossa finalidade não é lucrar com a divulgação da produção alheia. O compartilhamento de músicas, trabalhos, publicações, imagens, informações, lançamentos e iniciativas tem caráter exclusivamente cultural e de divulgação. O conteúdo publicado pertence aos seus respectivos autores, artistas, bandas, gravadoras, produtores, fotógrafos, ilustradores, escritores e demais titulares de direitos. A divulgação não representa apropriação, transferência de propriedade ou reivindicação de autoria. Todo crédito deve permanecer com quem efetivamente criou, produziu ou detém os direitos sobre cada trabalho.</p>
+        <p>Se em algum momento houver atividades com finalidade comercial ou geração de receita, elas deverão estar vinculadas à produção própria do coletivo: criações originais, publicações, materiais, projetos e iniciativas desenvolvidos pelo próprio Underground Bunker ou por seus participantes em colaboração. Não fazemos da produção independente dos outros uma mercadoria nossa. Não transformamos a confiança da cena em oportunidade de exploração.</p>
+        <p>Divulgar não é possuir. Compartilhar não é tomar para si.</p>
+        <p>O Underground Bunker existe para aproximar. Para encurtar distâncias que, muitas vezes, separam pessoas que deveriam estar trabalhando lado a lado. Queremos facilitar o contato entre bandas, músicos, gravadoras, selos, produtores, artistas visuais, fotógrafos, ilustradores, designers, escritores, lojistas, organizadores de eventos, publicações, estúdios e todos aqueles que movimentam as cenas representadas em nossas divisões.</p>
+        <p>Queremos que uma banda encontre um ilustrador. Que um selo encontre uma banda. Que um fotógrafo encontre um evento. Que um produtor encontre parceiros. Que uma loja conheça novos lançamentos. Que um artista encontre espaço para apresentar seu trabalho. Que pessoas com interesses, ideias e objetivos em comum possam se reconhecer, conversar, colaborar e construir alguma coisa juntas.</p>
+        <p>O que nos interessa é o movimento. É a circulação de informação, a troca de experiências, o encontro de iniciativas e o fortalecimento das estruturas que mantêm vivas as diferentes manifestações da cultura underground.</p>
+        <p>Não estamos aqui para estabelecer hierarquias, medir relevância, disputar audiência ou transformar a cena em uma competição permanente por atenção. Não existe espaço reservado para protagonistas. Não existe uma corrida para determinar quem é maior, mais importante, mais influente ou mais legítimo. Cada banda, cada publicação, cada selo, cada artista e cada iniciativa tem sua própria trajetória, seu próprio trabalho e seu próprio valor.</p>
+        <p>Não precisamos disputar o mesmo espaço quando podemos construir mais espaço para todos.</p>
+        <p>O underground não se fortalece quando seus integrantes competem entre si. Fortalece-se quando se encontram, compartilham recursos, trocam conhecimentos, divulgam o trabalho uns dos outros e reconhecem que a diversidade de iniciativas é justamente aquilo que mantém as cenas vivas.</p>
+        <p>Cada divisão do Bunker representa um território cultural, uma linguagem, uma comunidade e um conjunto de expressões próprias. Não pretendemos uniformizar essas diferenças, estabelecer fronteiras rígidas ou determinar quem pode ou não fazer parte delas. Queremos criar pontes entre esses territórios, respeitando suas particularidades e permitindo que diferentes cenas coexistam, dialoguem e se fortaleçam.</p>
+        <p>Não somos uma entidade acima das cenas. Somos parte delas.</p>
+        <p>O Underground Bunker não tem a pretensão de falar em nome de todos, representar todos ou determinar os caminhos de ninguém. Não reivindicamos autoridade sobre a cultura que ajudamos a divulgar. Nosso papel é contribuir, conectar, organizar, documentar e abrir caminhos para que as pessoas e suas produções encontrem umas às outras.</p>
+        <p>O projeto só faz sentido enquanto existir participação. Sua força não está em um nome, em um rosto ou em uma assinatura individual, mas na soma das pessoas que fazem o coletivo acontecer. Quem escreve, fotografa, desenha, toca, produz, organiza, divulga, compartilha, apoia ou simplesmente participa também ajuda a construir esse ambiente.</p>
+        <p>O Bunker não é um monumento a quem o iniciou. É uma construção permanente de quem o mantém vivo.</p>
+        <p>Não buscamos reconhecimento individual às custas do trabalho coletivo. Não buscamos transformar colaboração em concorrência. Não buscamos criar mais um espaço onde poucos aparecem e muitos permanecem invisíveis.</p>
+        <p>Buscamos criar condições para que mais pessoas sejam encontradas, mais trabalhos sejam conhecidos, mais iniciativas prosperem e mais conexões aconteçam.</p>
+        <p>Porque uma cena não é feita apenas de quem está no palco. É feita também de quem grava, imprime, desenha, fotografa, distribui, escreve, vende, organiza, divulga e mantém tudo funcionando longe dos holofotes.</p>
+        <p>É por essas pessoas, por essas iniciativas e por essas culturas que o Underground Bunker existe.</p>
+        <p>Sem proprietários do movimento. Sem disputa por protagonismo. Sem apropriação do trabalho alheio. Sem fronteiras desnecessárias.</p>
+        <p>Um coletivo não se constrói de cima para baixo. Constrói-se pela participação, pela colaboração e pela disposição de fazer parte.</p>
+        <p>O Underground Bunker é um espaço em construção. E sua construção pertence a todos que dela participam.</p>
+        <p>Abrigar. Proteger. Preservar</p>
+    </div></div>
+  </section>`;
+}
+
 /* ---------- Entrar / Cadastrar ---------- */
 function authForm(mode){
   const isLogin = mode === "entrar";
@@ -3280,6 +3320,7 @@ function route(){
   else if(head === "entrar"){ setActiveNav(""); authForm("entrar"); }
   else if(head === "cadastrar"){ setActiveNav(""); authForm("cadastrar"); }
   else if(head === "admin"){ setActiveNav(""); pageAdmin(); }
+  else if(head === "quem-somos"){ setActiveNav(""); pageQuemSomos(); }
   else if(typeof UB_DOCS !== "undefined" && UB_DOCS[head]){ setActiveNav(""); pageDoc(head); }
   else{
     setActiveNav("");
