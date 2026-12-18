@@ -1511,9 +1511,7 @@ async function pageMeetups(){
     </div>
     <p class="count" id="meetupCount"></p>
     <div id="meetupList">${loadError ? errorBox(loadError) : ""}</div>
-    ${suggestHtml("encontro","um encontro")}
   </section>`;
-  wireSuggest("encontro");
   if(loadError) return;
   const search = document.getElementById("meetupSearch");
   const citySel = document.getElementById("meetupCity");
@@ -1782,8 +1780,6 @@ function suggestHtml(kind, label){
         <div><label for="sugCity">Cidade</label><input id="sugCity" type="text"></div>
         <div><label for="sugState">UF</label><input id="sugState" type="text" maxlength="2" placeholder="Ex.: MG"></div>
       </div>
-      <div><label for="sugGenre">Gênero ou divisão (opcional)</label>
-        <input id="sugGenre" type="text" placeholder="Ex.: Death Metal"></div>
       <div><label for="sugLinks">Links ou contato *</label>
         <textarea id="sugLinks" rows="3" required placeholder="Instagram, site, Bandcamp, YouTube, e-mail ou WhatsApp… um por linha"></textarea></div>
       <div><label for="sugMessage">Por que você indica? (opcional)</label>
@@ -1806,7 +1802,7 @@ function wireSuggest(kind){
     const btn = document.getElementById("sugSubmit");
     const row = { kind, suggester_name: val("sugName"), target_name: val("sugTarget"),
       city: val("sugCity") || null, state: val("sugState").toUpperCase() || null,
-      genre: val("sugGenre") || null, links: val("sugLinks"),
+      links: val("sugLinks"),
       message: val("sugMessage") || null };
     if(!row.suggester_name || !row.target_name || !row.links){
       feedback.textContent = "Preencha seu nome, o nome indicado e os links ou contato.";
@@ -2601,16 +2597,15 @@ function adminEntities(divisions, bands){
 ,
     { id:"suggestions", tab:"Indicações", table:"suggestions",
       singular:"indicação", updatedAt:true, order:"created_at.desc",
-      intro:"Indicações enviadas pelos botões Indicar de cada área (bandas, gravadoras, artistas, estúdios, canais, eventos e encontros). Leia, confira os links e marque a situação. Nada entra no site sem você cadastrar.",
+      intro:"Indicações enviadas pelos botões Indicar de cada área (bandas, gravadoras, artistas, estúdios, canais e eventos). Leia, confira os links e marque a situação. Nada entra no site sem você cadastrar.",
       empty:"Nenhuma indicação recebida ainda.",
       fields:[
         { key:"kind", label:"Tipo", type:"select", required:true,
-          options:[["banda","Banda"],["gravadora","Gravadora"],["artista","Artista"],["estudio","Estúdio"],["canal","Canal do YouTube"],["evento","Show/evento"],["encontro","Encontro"]] },
+          options:[["banda","Banda"],["gravadora","Gravadora"],["artista","Artista"],["estudio","Estúdio"],["canal","Canal do YouTube"],["evento","Show/evento"]] },
         { key:"target_name", label:"Nome indicado", type:"text", required:true },
         { key:"suggester_name", label:"Quem indicou", type:"text", required:true },
         { key:"city", label:"Cidade", type:"text" },
         { key:"state", label:"UF", type:"text", maxlength:2 },
-        { key:"genre", label:"Gênero/divisão", type:"text" },
         { key:"links", label:"Links ou contato", type:"textarea", required:true },
         { key:"message", label:"Por que indicou", type:"textarea" },
         { key:"status", label:"Situação", type:"select", required:true,
