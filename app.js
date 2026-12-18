@@ -1266,6 +1266,113 @@ async function pageLabel(id){
 }
 
 
+
+/* ---------- Blogs/Revistas ---------- */
+const PUBLICATION_KINDS = { blog:"Blog", revista:"Revista", fanzine:"Fanzine", webzine:"Webzine" };
+async function pagePublications(){
+  loading();
+  let pubs = [], loadError = null;
+  try{
+    pubs = await db.list("publications",
+      "select=id,name,kind,themes,cover_url,city,state,description&published=eq.true&order=name.asc");
+  }catch(e){ if(isMissingTable(e,"publications")) pubs = []; else loadError = e; }
+  app.innerHTML = `<section class="section">
+    <p class="breadcrumb"><a href="#/">Início</a> › Blogs/Revistas</p>
+    ${backLink("#/","Início")}
+    <p class="kicker">Imprensa da cena</p><h1>Blogs/Revistas</h1>
+    <p class="muted">Blogs, revistas e fanzines que cobrem a música underground: resenhas, entrevistas, notícias e memória da cena. Filtre por tipo, cidade e estado.</p>
+    <div class="filters" role="search">
+      <div><label for="pubSearch">Buscar</label>
+        <input id="pubSearch" type="search" placeholder="Nome ou tema…"></div>
+      <div><label for="pubKind">Tipo</label>
+        <select id="pubKind">
+          <option value="">Todos os tipos</option>
+          <option value="blog">Blogs</option>
+          <option value="revista">Revistas</option>
+          <option value="fanzine">Fanzines</option>
+          <option value="webzine">Webzines</option>
+        </select></div>
+      ${cityStateFilterHtml("pub", pubs)}
+    </div>
+    <p class="count" id="pubCount"></p>
+    <div id="pubList">${loadError ? errorBox(loadError) : ""}</div>
+    ${suggestHtml("publicacao","um blog, revista ou fanzine")}
+  </section>`;
+  wireSuggest("publicacao");
+  if(loadError) return;
+  const search = document.getElementById("pubSearch");
+  const kindSel = document.getElementById("pubKind");
+  const citySel = document.getElementById("pubCity");
+  const stateSel = document.getElementById("pubState");
+  function render(){
+    const q = search.value.trim().toLowerCase();
+    const filtered = pubs.filter(pb =>
+      (!kindSel.value || pb.kind === kindSel.value) &&
+      (!citySel.value || pb.city === citySel.value) &&
+      (!stateSel.value || pb.state === stateSel.value) &&
+      (!q || (pb.name + " " + (pb.themes || "") + " " + (pb.city || "")).toLowerCase().includes(q)));
+    document.getElementById("pubCount").textContent =
+      filtered.length + (filtered.length === 1 ? " publicação encontrada" : " publicações encontradas");
+    document.getElementById("pubList").innerHTML = filtered.length
+      ? `<div class="grid wide">${filtered.map(pb => `<a class="card" href="#/publicacao/${pb.id}">
+          ${pb.cover_url ? `<img class="cover label-logo" src="${esc(pb.cover_url)}" alt="" loading="lazy">` : ""}
+          <h3>${esc(pb.name)}</h3>
+          <p class="genre">${esc(PUBLICATION_KINDS[pb.kind] || pb.kind || "")}${pb.themes ? " · " + esc(pb.themes) : ""}</p>
+          ${[pb.city, pb.state].filter(Boolean).length
+            ? `<p class="muted">${esc([pb.city, pb.state].filter(Boolean).join("/"))}</p>` : ""}
+        </a>`).join("")}</div>`
+      : `<p class="empty">${pubs.length
+          ? "Nenhuma publicação com esse filtro. Limpe a busca ou escolha outro tipo/cidade/estado."
+          : "Ainda não há blogs, revistas ou fanzines cadastrados. Os primeiros estão a caminho."}</p>
+         ${(q || kindSel.value || citySel.value || stateSel.value) ? `<p><button class="btn small ghost" type="button" id="pubClear">Limpar filtros</button></p>` : ""}`;
+    const clear = document.getElementById("pubClear");
+    if(clear) clear.addEventListener("click", () => { search.value = ""; kindSel.value = ""; citySel.value = ""; stateSel.value = ""; render(); });
+  }
+  search.addEventListener("input", render);
+  kindSel.addEventListener("change", render);
+  citySel.addEventListener("change", render);
+  stateSel.addEventListener("change", render);
+  render();
+}
+
+async function pagePublication(id){
+  loading();
+  try{
+    const rows = await db.list("publications", "select=*&id=eq." + encodeURIComponent(id));
+    const pb = rows && rows[0];
+    if(!pb){ app.innerHTML = `<section class="section">${backLink("#/blogs-revistas","Blogs/Revistas")}
+      <p class="empty">Publicação não encontrada.</p></section>`; return; }
+    const wa = waLink(pb.whatsapp,
+      "Olá, " + pb.name + "! Vim pelo Underground Bunker e quero informações sobre a publicação.");
+    const gallery = (pb.gallery_urls || []).filter(Boolean);
+    app.innerHTML = `<section class="section">
+      <p class="breadcrumb"><a href="#/">Início</a> › <a href="#/blogs-revistas">Blogs/Revistas</a> › ${esc(pb.name)}</p>
+      ${backLink("#/blogs-revistas","Blogs/Revistas")}
+      ${pb.cover_url ? `<img class="hero-img label-logo" src="${esc(pb.cover_url)}" alt="${esc(pb.name)}">` : ""}
+      <h1>${esc(pb.name)}</h1>
+      <p style="color:var(--red-bright);font-weight:700;text-transform:uppercase">${esc(PUBLICATION_KINDS[pb.kind] || pb.kind || "")}${pb.themes ? " · " + esc(pb.themes) : ""}</p>
+      ${[pb.city, pb.state].filter(Boolean).length
+        ? `<p class="muted">${esc([pb.city, pb.state].filter(Boolean).join("/"))}</p>` : ""}
+      ${pb.description ? `<div class="panel"><p class="kicker">Conheça a publicação</p>
+        <h2>Sobre</h2><div class="post-body">${esc(pb.description)}</div></div>` : ""}
+      <div class="actions">
+        ${wa ? `<a class="btn" href="${wa}" target="_blank" rel="noopener">Falar no WhatsApp</a>` : ""}
+        ${pb.email ? `<a class="btn ghost" href="mailto:${esc(pb.email)}">E-mail</a>` : ""}
+        ${pb.website_url ? `<a class="btn ghost" href="${esc(pb.website_url)}" target="_blank" rel="noopener">Site da publicação</a>` : ""}
+        ${socialButtons(pb.social_links)}
+      </div>
+      ${(!wa && !pb.email && !pb.website_url && !socialButtons(pb.social_links))
+        ? `<p class="muted">Os contatos desta publicação ainda não foram cadastrados.</p>` : ""}
+      ${galleryHtml(gallery, pb.name)}
+    </section>`;
+  }catch(e){
+    if(isMissingTable(e,"publications")){
+      app.innerHTML = `<section class="section">${backLink("#/blogs-revistas","Blogs/Revistas")}
+        <p class="empty">Publicação não encontrada.</p></section>`;
+    }else app.innerHTML = `<section class="section">${errorBox(e)}</section>`;
+  }
+}
+
 /* ---------- Lojas ---------- */
 async function pageShops(){
   loading();
@@ -2493,6 +2600,33 @@ function adminEntities(divisions, bands){
         ["No site", l => l.published ? "Sim" : "Escondida"]
       ],
       nameOf: l => l.name },
+    { id:"publications", tab:"Blogs/Revistas", table:"publications", singular:"publicação", updatedAt:true,
+      intro:"Cadastre blogs, revistas e fanzines da cena: tipo, temas que cobrem, sobre, cidade e estado para o filtro da página de Blogs/Revistas, e contatos. Fotos entram pelo link da imagem, um por linha, no campo da galeria.",
+      order:"name.asc", empty:"Nenhuma publicação cadastrada ainda.",
+      fields:[
+        { key:"name", label:"Nome da publicação", type:"text", required:true },
+        { key:"kind", label:"Tipo", type:"select", required:true,
+          options:[["blog","Blog"],["revista","Revista"],["fanzine","Fanzine"],["webzine","Webzine"]] },
+        { key:"themes", label:"Temas / gêneros que cobre (opcional)", type:"text", placeholder:"Ex.: Death Metal, Black Metal, entrevistas" },
+        { key:"description", label:"Sobre a publicação", type:"textarea", placeholder:"História, proposta, desde quando…" },
+        { key:"cover_url", label:"Logo / capa — link da imagem (opcional)", type:"url", placeholder:"https://…" },
+        { key:"gallery_urls", label:"Galeria de imagens — um link por linha", type:"lines",
+          placeholder:"https://…/imagem1.jpg\nhttps://…/imagem2.jpg" },
+        { key:"whatsapp", label:"WhatsApp (com DDD)", type:"tel", placeholder:"Ex.: 11 90000-0000" },
+        { key:"email", label:"E-mail (opcional)", type:"email" },
+        { key:"city", label:"Cidade (opcional)", type:"text" },
+        { key:"state", label:"UF (opcional)", type:"text", maxlength:2, placeholder:"Ex.: SP" },
+        { key:"website_url", label:"Site da publicação (opcional)", type:"url", placeholder:"https://…" },
+        ...socialAdminFields(["instagram","facebook","youtube","tiktok"]),
+        publishedField
+      ],
+      columns:[
+        ["Publicação", pb => `<a href="#/publicacao/${pb.id}">${esc(pb.name)}</a>`],
+        ["Tipo", pb => esc(PUBLICATION_KINDS[pb.kind] || pb.kind || "—")],
+        ["Cidade/UF", pb => esc([pb.city, pb.state].filter(Boolean).join("/") || "—")],
+        ["No site", pb => pb.published ? "Sim" : "Escondida"]
+      ],
+      nameOf: pb => pb.name },
     { id:"shops", tab:"Lojas", table:"shops", singular:"loja", updatedAt:true,
       intro:"Cadastre as lojas que vendem produtos ligados aos temas das divisões: o que vendem, sobre, cidade e estado para o filtro da página de Lojas, e contatos. Fotos entram pelo link da imagem, um por linha, no campo da galeria.",
       order:"name.asc", empty:"Nenhuma loja cadastrada ainda.",
@@ -2731,11 +2865,11 @@ function adminEntities(divisions, bands){
 ,
     { id:"suggestions", tab:"Indicações", table:"suggestions",
       singular:"indicação", updatedAt:true, order:"created_at.desc",
-      intro:"Indicações enviadas pelos botões Indicar de cada área (bandas, gravadoras, artistas, estúdios, canais, eventos e lojas). Leia, confira os links e marque a situação. Nada entra no site sem você cadastrar.",
+      intro:"Indicações enviadas pelos botões Indicar de cada área (bandas, gravadoras, artistas, estúdios, canais, eventos, lojas e blogs/revistas). Leia, confira os links e marque a situação. Nada entra no site sem você cadastrar.",
       empty:"Nenhuma indicação recebida ainda.",
       fields:[
         { key:"kind", label:"Tipo", type:"select", required:true,
-          options:[["banda","Banda"],["gravadora","Gravadora"],["artista","Artista"],["estudio","Estúdio"],["canal","Canal do YouTube"],["evento","Show/evento"],["loja","Loja"]] },
+          options:[["banda","Banda"],["gravadora","Gravadora"],["artista","Artista"],["estudio","Estúdio"],["canal","Canal do YouTube"],["evento","Show/evento"],["loja","Loja"],["publicacao","Blog/Revista/Fanzine"]] },
         { key:"target_name", label:"Nome indicado", type:"text", required:true },
         { key:"suggester_name", label:"Quem indicou", type:"text", required:true },
         { key:"city", label:"Cidade", type:"text" },
@@ -3120,6 +3254,8 @@ function route(){
   else if(head === "bandas"){ setActiveNav("bandas"); pageBands(); }
   else if(head === "banda" && arg){ setActiveNav("bandas"); pageBand(arg); }
   else if(head === "artistas"){ setActiveNav("artistas"); pageArtists(); }
+  else if(head === "blogs-revistas"){ setActiveNav("blogs-revistas"); pagePublications(); }
+  else if(head === "publicacao" && arg){ setActiveNav("blogs-revistas"); pagePublication(arg); }
   else if(head === "artista" && arg){ setActiveNav("artistas"); pageArtist(arg); }
   else if(head === "estudios"){ setActiveNav("estudios"); pageStudios(); }
   else if(head === "estudio" && arg){ setActiveNav("estudios"); pageStudio(arg); }
@@ -3164,7 +3300,7 @@ window.addEventListener("hashchange", route);
 /* Paginação de 12 por página nas listas (bandas, artistas, gravadoras,
    estúdios, eventos, encontros, loja e diretório), com Anteriores/Próximas. */
 const PAGINATED_LISTS = ["bandList","artistList","labelList","studioList",
-  "eventList","meetupList","storeList","dirList","shopList"];
+  "eventList","meetupList","storeList","dirList","shopList","pubList"];
 let paginating = false;
 function paginateLists(){
   if(paginating) return;
