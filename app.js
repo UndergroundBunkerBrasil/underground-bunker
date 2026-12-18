@@ -1265,6 +1265,101 @@ async function pageLabel(id){
   }
 }
 
+
+/* ---------- Lojas ---------- */
+async function pageShops(){
+  loading();
+  let shops = [], loadError = null;
+  try{
+    shops = await db.list("shops",
+      "select=id,name,products,cover_url,city,state,description&published=eq.true&order=name.asc");
+  }catch(e){ if(isMissingTable(e,"shops")) shops = []; else loadError = e; }
+  app.innerHTML = `<section class="section">
+    <p class="breadcrumb"><a href="#/">Início</a> › Lojas</p>
+    ${backLink("#/","Início")}
+    <p class="kicker">Merch e produtos da cena</p><h1>Lojas</h1>
+    <p class="muted">Lojas que vendem produtos ligados aos temas das divisões: camisetas, patches, discos, acessórios e itens da cena underground. Filtre por cidade e estado.</p>
+    <div class="filters" role="search">
+      <div><label for="shopSearch">Buscar</label>
+        <input id="shopSearch" type="search" placeholder="Nome ou produto…"></div>
+      ${cityStateFilterHtml("shop", shops)}
+    </div>
+    <p class="count" id="shopCount"></p>
+    <div id="shopList">${loadError ? errorBox(loadError) : ""}</div>
+    ${suggestHtml("loja","uma loja")}
+  </section>`;
+  wireSuggest("loja");
+  if(loadError) return;
+  const search = document.getElementById("shopSearch");
+  const citySel = document.getElementById("shopCity");
+  const stateSel = document.getElementById("shopState");
+  function render(){
+    const q = search.value.trim().toLowerCase();
+    const filtered = shops.filter(sh =>
+      (!citySel.value || sh.city === citySel.value) &&
+      (!stateSel.value || sh.state === stateSel.value) &&
+      (!q || (sh.name + " " + (sh.products || "") + " " + (sh.city || "")).toLowerCase().includes(q)));
+    document.getElementById("shopCount").textContent =
+      filtered.length + (filtered.length === 1 ? " loja encontrada" : " lojas encontradas");
+    document.getElementById("shopList").innerHTML = filtered.length
+      ? `<div class="grid wide">${filtered.map(sh => `<a class="card" href="#/loja-parceira/${sh.id}">
+          ${sh.cover_url ? `<img class="cover label-logo" src="${esc(sh.cover_url)}" alt="" loading="lazy">` : ""}
+          <h3>${esc(sh.name)}</h3>
+          ${sh.products ? `<p class="genre">${esc(sh.products)}</p>` : ""}
+          ${[sh.city, sh.state].filter(Boolean).length
+            ? `<p class="muted">${esc([sh.city, sh.state].filter(Boolean).join("/"))}</p>` : ""}
+        </a>`).join("")}</div>`
+      : `<p class="empty">${shops.length
+          ? "Nenhuma loja com esse filtro. Limpe a busca ou escolha outra cidade/estado."
+          : "Ainda não há lojas cadastradas. As primeiras lojas do bunker estão a caminho."}</p>
+         ${(q || citySel.value || stateSel.value) ? `<p><button class="btn small ghost" type="button" id="shopClear">Limpar filtros</button></p>` : ""}`;
+    const clear = document.getElementById("shopClear");
+    if(clear) clear.addEventListener("click", () => { search.value = ""; citySel.value = ""; stateSel.value = ""; render(); });
+  }
+  search.addEventListener("input", render);
+  citySel.addEventListener("change", render);
+  stateSel.addEventListener("change", render);
+  render();
+}
+
+async function pageShop(id){
+  loading();
+  try{
+    const rows = await db.list("shops", "select=*&id=eq." + encodeURIComponent(id));
+    const sh = rows && rows[0];
+    if(!sh){ app.innerHTML = `<section class="section">${backLink("#/lojas","Lojas")}
+      <p class="empty">Loja não encontrada.</p></section>`; return; }
+    const wa = waLink(sh.whatsapp,
+      "Olá, " + sh.name + "! Vim pelo Underground Bunker e quero informações sobre os produtos da loja.");
+    const gallery = (sh.gallery_urls || []).filter(Boolean);
+    app.innerHTML = `<section class="section">
+      <p class="breadcrumb"><a href="#/">Início</a> › <a href="#/lojas">Lojas</a> › ${esc(sh.name)}</p>
+      ${backLink("#/lojas","Lojas")}
+      ${sh.cover_url ? `<img class="hero-img label-logo" src="${esc(sh.cover_url)}" alt="${esc(sh.name)}">` : ""}
+      <h1>${esc(sh.name)}</h1>
+      ${sh.products ? `<p style="color:var(--red-bright);font-weight:700;text-transform:uppercase">${esc(sh.products)}</p>` : ""}
+      ${[sh.city, sh.state].filter(Boolean).length
+        ? `<p class="muted">${esc([sh.city, sh.state].filter(Boolean).join("/"))}</p>` : ""}
+      ${sh.description ? `<div class="panel"><p class="kicker">Conheça a loja</p>
+        <h2>Sobre</h2><div class="post-body">${esc(sh.description)}</div></div>` : ""}
+      <div class="actions">
+        ${wa ? `<a class="btn" href="${wa}" target="_blank" rel="noopener">Falar no WhatsApp</a>` : ""}
+        ${sh.email ? `<a class="btn ghost" href="mailto:${esc(sh.email)}">E-mail</a>` : ""}
+        ${sh.website_url ? `<a class="btn ghost" href="${esc(sh.website_url)}" target="_blank" rel="noopener">Site da loja</a>` : ""}
+        ${socialButtons(sh.social_links)}
+      </div>
+      ${(!wa && !sh.email && !sh.website_url && !socialButtons(sh.social_links))
+        ? `<p class="muted">Os contatos desta loja ainda não foram cadastrados.</p>` : ""}
+      ${galleryHtml(gallery, sh.name)}
+    </section>`;
+  }catch(e){
+    if(isMissingTable(e,"shops")){
+      app.innerHTML = `<section class="section">${backLink("#/lojas","Lojas")}
+        <p class="empty">Loja não encontrada.</p></section>`;
+    }else app.innerHTML = `<section class="section">${errorBox(e)}</section>`;
+  }
+}
+
 /* ---------- Canais do YouTube ---------- */
 async function pageChannels(){
   loading();
@@ -2398,6 +2493,31 @@ function adminEntities(divisions, bands){
         ["No site", l => l.published ? "Sim" : "Escondida"]
       ],
       nameOf: l => l.name },
+    { id:"shops", tab:"Lojas", table:"shops", singular:"loja", updatedAt:true,
+      intro:"Cadastre as lojas que vendem produtos ligados aos temas das divisões: o que vendem, sobre, cidade e estado para o filtro da página de Lojas, e contatos. Fotos entram pelo link da imagem, um por linha, no campo da galeria.",
+      order:"name.asc", empty:"Nenhuma loja cadastrada ainda.",
+      fields:[
+        { key:"name", label:"Nome da loja", type:"text", required:true },
+        { key:"products", label:"O que vende (opcional)", type:"text", placeholder:"Ex.: Camisetas, patches, discos, acessórios" },
+        { key:"description", label:"Sobre a loja", type:"textarea", placeholder:"História, proposta, produtos…" },
+        { key:"cover_url", label:"Logo / foto de capa — link da imagem (opcional)", type:"url", placeholder:"https://…" },
+        { key:"gallery_urls", label:"Galeria de fotos — um link de imagem por linha", type:"lines",
+          placeholder:"https://…/foto1.jpg\nhttps://…/foto2.jpg" },
+        { key:"whatsapp", label:"WhatsApp (com DDD)", type:"tel", placeholder:"Ex.: 11 90000-0000" },
+        { key:"email", label:"E-mail (opcional)", type:"email" },
+        { key:"city", label:"Cidade (opcional)", type:"text" },
+        { key:"state", label:"UF (opcional)", type:"text", maxlength:2, placeholder:"Ex.: SP" },
+        { key:"website_url", label:"Site da loja (opcional)", type:"url", placeholder:"https://…" },
+        ...socialAdminFields(["instagram","facebook","youtube","tiktok"]),
+        publishedField
+      ],
+      columns:[
+        ["Loja", sh => `<a href="#/loja-parceira/${sh.id}">${esc(sh.name)}</a>`],
+        ["O que vende", sh => esc(sh.products || "—")],
+        ["Cidade/UF", sh => esc([sh.city, sh.state].filter(Boolean).join("/") || "—")],
+        ["No site", sh => sh.published ? "Sim" : "Escondida"]
+      ],
+      nameOf: sh => sh.name },
     { id:"youtube_channels", tab:"Canais do YouTube", table:"youtube_channels", singular:"canal", updatedAt:true,
       intro:"Cadastre os canais do YouTube que cobrem a cena: tema, sobre, link do canal e contatos. O logotipo entra pelo link da imagem.",
       order:"name.asc", empty:"Nenhum canal cadastrado ainda.",
@@ -2611,11 +2731,11 @@ function adminEntities(divisions, bands){
 ,
     { id:"suggestions", tab:"Indicações", table:"suggestions",
       singular:"indicação", updatedAt:true, order:"created_at.desc",
-      intro:"Indicações enviadas pelos botões Indicar de cada área (bandas, gravadoras, artistas, estúdios, canais e eventos). Leia, confira os links e marque a situação. Nada entra no site sem você cadastrar.",
+      intro:"Indicações enviadas pelos botões Indicar de cada área (bandas, gravadoras, artistas, estúdios, canais, eventos e lojas). Leia, confira os links e marque a situação. Nada entra no site sem você cadastrar.",
       empty:"Nenhuma indicação recebida ainda.",
       fields:[
         { key:"kind", label:"Tipo", type:"select", required:true,
-          options:[["banda","Banda"],["gravadora","Gravadora"],["artista","Artista"],["estudio","Estúdio"],["canal","Canal do YouTube"],["evento","Show/evento"]] },
+          options:[["banda","Banda"],["gravadora","Gravadora"],["artista","Artista"],["estudio","Estúdio"],["canal","Canal do YouTube"],["evento","Show/evento"],["loja","Loja"]] },
         { key:"target_name", label:"Nome indicado", type:"text", required:true },
         { key:"suggester_name", label:"Quem indicou", type:"text", required:true },
         { key:"city", label:"Cidade", type:"text" },
@@ -3008,6 +3128,8 @@ function route(){
   else if(head === "canais"){ setActiveNav("canais"); pageChannels(); }
   else if(head === "canal" && arg){ setActiveNav("canais"); pageChannel(arg); }
   else if(head === "eventos"){ setActiveNav("eventos"); pageEvents(); }
+  else if(head === "lojas"){ setActiveNav("lojas"); pageShops(); }
+  else if(head === "loja-parceira" && arg){ setActiveNav("lojas"); pageShop(arg); }
   else if(head === "evento" && arg){ setActiveNav("eventos"); pageEvent(arg); }
   else if(head === "encontros"){ setActiveNav("encontros"); pageMeetups(); }
   else if(head === "encontro" && arg){ setActiveNav("encontros"); pageMeetup(arg); }
@@ -3042,7 +3164,7 @@ window.addEventListener("hashchange", route);
 /* Paginação de 12 por página nas listas (bandas, artistas, gravadoras,
    estúdios, eventos, encontros, loja e diretório), com Anteriores/Próximas. */
 const PAGINATED_LISTS = ["bandList","artistList","labelList","studioList",
-  "eventList","meetupList","storeList","dirList"];
+  "eventList","meetupList","storeList","dirList","shopList"];
 let paginating = false;
 function paginateLists(){
   if(paginating) return;
