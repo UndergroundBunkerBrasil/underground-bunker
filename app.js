@@ -354,7 +354,7 @@ async function pageHome(){
   <div class="social-wrap">${communityLinks(settings)}</div>
 
   <section id="manifesto" class="section">
-    ${sectionHead("01","O que é")}
+    ${sectionHead("01","O que somos?")}
     <div class="about-grid">
       <div class="about-text">
         <p>O Underground Bunker é um abrigo, um coletivo, uma revista, um quartel-general, um arquivo, um ponto de encontro. É o lugar onde a cultura underground não é exposição — é resistência cotidiana. Onde uma banda de garagem com vinte ouvintes importa mais que o lançamento do mês na rádio que ninguém ouve. Onde o punk, o doom, o black metal, o psycobilly, o pós-punk, o dungeon synth, o surf, o industrial — e mais um punhado de cenas que o mundo lá fora esqueceu ou nunca quis lembrar — encontram sala, comida e munição.</p>
