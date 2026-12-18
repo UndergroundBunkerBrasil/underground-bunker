@@ -357,8 +357,8 @@ async function pageHome(){
     ${sectionHead("01","O que é")}
     <div class="about-grid">
       <div class="about-text">
-        <p>${about}</p>
-        <p>Esta página é a porta de entrada: abaixo, no Mapa do Bunker, estão as divisões por gênero. Escolha as frentes de que você quer fazer parte e siga os sons que são os seus.</p>
+        <p>O Underground Bunker é um abrigo, um coletivo, uma revista, um quartel-general, um arquivo, um ponto de encontro. É o lugar onde a cultura underground não é exposição — é resistência cotidiana. Onde uma banda de garagem com vinte ouvintes importa mais que o lançamento do mês na rádio que ninguém ouve. Onde o punk, o doom, o black metal, o psycobilly, o pós-punk, o dungeon synth, o surf, o industrial — e mais um punhado de cenas que o mundo lá fora esqueceu ou nunca quis lembrar — encontram sala, comida e munição.</p>
+        <p>Não somos um bloco só. Somos esquadrões. Cada divisão do bunker é um gênero, uma cena, uma família — com seu próprio brasão, seu próprio quartel, seus próprios códigos. Quem desce ao bunker se alista no esquadrão que faz sentido. Quem quer transitar entre vários, transita. Aqui não se pede passaporte.</p>
       </div>
       <blockquote class="manifesto">
         <span class="big-x" aria-hidden="true">✕</span>
