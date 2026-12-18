@@ -806,7 +806,9 @@ async function pageBands(){
     </div>
     <p class="count" id="bandCount"></p>
     <div id="bandList">${loadError ? errorBox(loadError) : ""}</div>
+    ${suggestHtml("banda","uma banda")}
   </section>`;
+  wireSuggest("banda");
   if(loadError) return;
   const search = document.getElementById("bandSearch");
   const genreSel = document.getElementById("bandGenre");
@@ -931,7 +933,9 @@ async function pageArtists(){
     </div>
     <p class="count" id="artistCount"></p>
     <div id="artistList">${loadError ? errorBox(loadError) : ""}</div>
+    ${suggestHtml("artista","um artista")}
   </section>`;
+  wireSuggest("artista");
   if(loadError) return;
   const search = document.getElementById("artistSearch");
   const typeSel = document.getElementById("artistType");
@@ -1078,7 +1082,9 @@ async function pageStudios(){
     </div>
     <p class="count" id="studioCount"></p>
     <div id="studioList">${loadError ? errorBox(loadError) : ""}</div>
+    ${suggestHtml("estudio","um estúdio")}
   </section>`;
+  wireSuggest("estudio");
   if(loadError) return;
   const search = document.getElementById("studioSearch");
   const citySel = document.getElementById("studioCity");
@@ -1171,7 +1177,9 @@ async function pageLabels(){
     </div>
     <p class="count" id="labelCount"></p>
     <div id="labelList">${loadError ? errorBox(loadError) : ""}</div>
+    ${suggestHtml("gravadora","uma gravadora")}
   </section>`;
+  wireSuggest("gravadora");
   if(loadError) return;
   const search = document.getElementById("labelSearch");
   const citySel = document.getElementById("labelCity");
@@ -1276,7 +1284,9 @@ async function pageChannels(){
     </div>
     <p class="count" id="channelCount"></p>
     <div id="channelList">${loadError ? errorBox(loadError) : ""}</div>
+    ${suggestHtml("canal","um canal do YouTube")}
   </section>`;
+  wireSuggest("canal");
   if(loadError) return;
   const search = document.getElementById("channelSearch");
   const originSel = document.getElementById("channelOrigin");
@@ -1397,7 +1407,9 @@ async function pageEvents(){
     </div>
     <p class="count" id="eventCount"></p>
     <div id="eventList">${loadError ? errorBox(loadError) : ""}</div>
+    ${suggestHtml("evento","um show ou evento")}
   </section>`;
+  wireSuggest("evento");
   if(loadError) return;
   const search = document.getElementById("eventSearch");
   const citySel = document.getElementById("eventCity");
@@ -1499,7 +1511,9 @@ async function pageMeetups(){
     </div>
     <p class="count" id="meetupCount"></p>
     <div id="meetupList">${loadError ? errorBox(loadError) : ""}</div>
+    ${suggestHtml("encontro","um encontro")}
   </section>`;
+  wireSuggest("encontro");
   if(loadError) return;
   const search = document.getElementById("meetupSearch");
   const citySel = document.getElementById("meetupCity");
@@ -1748,6 +1762,61 @@ async function pageProjects(){
         { method:"POST", body:row, prefer:"return=minimal" });
       document.getElementById("projectForm").reset();
       feedback.textContent = "Proposta enviada. Obrigado por apresentar seu projeto — a administração vai ler e entrar em contato pelo e-mail ou WhatsApp informado.";
+    }catch(e){
+      feedback.textContent = "Não foi possível enviar agora. Tente de novo em instantes.";
+    }finally{ btn.disabled = false; }
+  });
+}
+
+
+/* ---------- Indicações ---------- */
+function suggestHtml(kind, label){
+  return `<div style="margin-top:2.5rem">
+    <button class="btn" type="button" id="suggestToggle">Indicar ${label}</button>
+    <form id="suggestForm" class="form" novalidate hidden style="margin-top:1.2rem">
+      <div><label for="sugName">Seu nome *</label>
+        <input id="sugName" type="text" required autocomplete="name"></div>
+      <div><label for="sugTarget">Nome ${label === "um show ou evento" ? "do show ou evento" : "de " + label} *</label>
+        <input id="sugTarget" type="text" required></div>
+      <div class="filters">
+        <div><label for="sugCity">Cidade</label><input id="sugCity" type="text"></div>
+        <div><label for="sugState">UF</label><input id="sugState" type="text" maxlength="2" placeholder="Ex.: MG"></div>
+      </div>
+      <div><label for="sugGenre">Gênero ou divisão (opcional)</label>
+        <input id="sugGenre" type="text" placeholder="Ex.: Death Metal"></div>
+      <div><label for="sugLinks">Links ou contato *</label>
+        <textarea id="sugLinks" rows="3" required placeholder="Instagram, site, Bandcamp, YouTube, e-mail ou WhatsApp… um por linha"></textarea></div>
+      <div><label for="sugMessage">Por que você indica? (opcional)</label>
+        <textarea id="sugMessage" rows="4" placeholder="Conte um pouco sobre quem você está indicando…"></textarea></div>
+      <p class="muted">A indicação vai só para a administração do Underground Bunker, que decide o que entra no site. Veja a <a href="#/privacidade">Privacidade</a>.</p>
+      <p id="sugFeedback" role="status"></p>
+      <button class="btn" type="submit" id="sugSubmit">Enviar indicação</button>
+    </form>
+  </div>`;
+}
+function wireSuggest(kind){
+  const toggle = document.getElementById("suggestToggle");
+  const form = document.getElementById("suggestForm");
+  if(!toggle || !form) return;
+  toggle.addEventListener("click", () => { form.hidden = !form.hidden; });
+  form.addEventListener("submit", async ev => {
+    ev.preventDefault();
+    const val = id => document.getElementById(id).value.trim();
+    const feedback = document.getElementById("sugFeedback");
+    const btn = document.getElementById("sugSubmit");
+    const row = { kind, suggester_name: val("sugName"), target_name: val("sugTarget"),
+      city: val("sugCity") || null, state: val("sugState").toUpperCase() || null,
+      genre: val("sugGenre") || null, links: val("sugLinks"),
+      message: val("sugMessage") || null };
+    if(!row.suggester_name || !row.target_name || !row.links){
+      feedback.textContent = "Preencha seu nome, o nome indicado e os links ou contato.";
+      return;
+    }
+    btn.disabled = true; feedback.textContent = "Enviando…";
+    try{
+      await api("/rest/v1/suggestions", { method:"POST", body:row, prefer:"return=minimal" });
+      form.reset();
+      feedback.textContent = "Indicação enviada. Obrigado — a administração vai ler e decidir o cadastro.";
     }catch(e){
       feedback.textContent = "Não foi possível enviar agora. Tente de novo em instantes.";
     }finally{ btn.disabled = false; }
@@ -2529,7 +2598,33 @@ function adminEntities(divisions, bands){
         ["Data", p => fmtDate(p.created_at)]
       ],
       nameOf: p => p.title }
-
+,
+    { id:"suggestions", tab:"Indicações", table:"suggestions",
+      singular:"indicação", updatedAt:true, order:"created_at.desc",
+      intro:"Indicações enviadas pelos botões Indicar de cada área (bandas, gravadoras, artistas, estúdios, canais, eventos e encontros). Leia, confira os links e marque a situação. Nada entra no site sem você cadastrar.",
+      empty:"Nenhuma indicação recebida ainda.",
+      fields:[
+        { key:"kind", label:"Tipo", type:"select", required:true,
+          options:[["banda","Banda"],["gravadora","Gravadora"],["artista","Artista"],["estudio","Estúdio"],["canal","Canal do YouTube"],["evento","Show/evento"],["encontro","Encontro"]] },
+        { key:"target_name", label:"Nome indicado", type:"text", required:true },
+        { key:"suggester_name", label:"Quem indicou", type:"text", required:true },
+        { key:"city", label:"Cidade", type:"text" },
+        { key:"state", label:"UF", type:"text", maxlength:2 },
+        { key:"genre", label:"Gênero/divisão", type:"text" },
+        { key:"links", label:"Links ou contato", type:"textarea", required:true },
+        { key:"message", label:"Por que indicou", type:"textarea" },
+        { key:"status", label:"Situação", type:"select", required:true,
+          options:[["nova","Nova"],["aproveitada","Aproveitada"],["descartada","Descartada"]] }
+      ],
+      columns:[
+        ["Indicado", x => esc(x.target_name)],
+        ["Tipo", x => esc(x.kind)],
+        ["Quem indicou", x => esc(x.suggester_name)],
+        ["Cidade/UF", x => esc([x.city, x.state].filter(Boolean).join("/") || "—")],
+        ["Situação", x => esc(x.status || "nova")],
+        ["Data", x => fmtDate(x.created_at)]
+      ],
+      nameOf: x => x.target_name }
   ];
 }
 
