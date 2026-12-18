@@ -2356,37 +2356,7 @@ async function pageQuemSomos(){
   app.innerHTML = `<section class="section review-page">
     <p class="breadcrumb"><a href="#/">Início</a> › Quem somos</p>
     ${backLink("#/","Início")}
-    <div class="review-layout" style="grid-template-columns:320px minmax(0,1fr)">
-      <aside class="review-sidebar">
-        <div class="side-widget side-seal">
-          <img src="assets/selo-podridao-organizada.jpg" alt="Selo Underground Bunker — Podridão Organizada">
-          <p>Abrigar. Proteger. Preservar.</p>
-        </div>
-        <div class="side-widget"><p class="side-label">Comunidades e redes</p>
-          ${communityLinks(settings)}
-        </div>
-        ${storeProduct ? `<div class="side-widget"><p class="side-label">Loja do Bunker</p>
-          <a class="side-product" href="#/produto/${storeProduct.id}">
-            ${storeProduct.photo_urls && storeProduct.photo_urls[0] ? `<img src="${esc(storeProduct.photo_urls[0])}" alt="">` : ""}
-            <strong>${esc(storeProduct.name)}</strong>
-            ${storeProduct.price_cents ? `<span>${money(storeProduct.price_cents)}</span>` : ""}
-            <span class="side-product-cta">Ver na loja →</span></a>
-        </div>` : ""}
-        ${sideEvent ? sidePromo("Shows e eventos", sideEvent, "#/evento/" + sideEvent.id, sideEvent.title,
-          [fmtDate(sideEvent.event_date), sideEvent.city ? sideEvent.city + "/" + (sideEvent.state || "") : ""].filter(Boolean).join(" · "), sideEvent.cover_url) : ""}
-        ${sideMeetup ? sidePromo("Encontros", sideMeetup, "#/encontro/" + sideMeetup.id, sideMeetup.title,
-          [fmtDate(sideMeetup.meetup_date), sideMeetup.city ? sideMeetup.city + "/" + (sideMeetup.state || "") : ""].filter(Boolean).join(" · "), sideMeetup.cover_url) : ""}
-        ${sideStudio ? sidePromo("Estúdio em destaque", sideStudio, "#/estudio/" + sideStudio.id, sideStudio.name,
-          [sideStudio.services, sideStudio.city ? sideStudio.city + "/" + (sideStudio.state || "") : ""].filter(Boolean).join(" · "), sideStudio.cover_url)
-          : `<div class="side-widget side-ad"><p class="side-label">Estúdios</p><p class="side-ad-box">Anuncie aqui<br><small>Espaço para o seu estúdio</small></p></div>`}
-        ${sideArtist ? sidePromo("Artista em destaque", sideArtist, "#/artista/" + sideArtist.id, sideArtist.name,
-          [sideArtist.style || sideArtist.artist_type, sideArtist.city ? sideArtist.city + "/" + (sideArtist.state || "") : ""].filter(Boolean).join(" · "), sideArtist.cover_url)
-          : `<div class="side-widget side-ad"><p class="side-label">Artistas</p><p class="side-ad-box">Anuncie aqui<br><small>Espaço para o seu trabalho</small></p></div>`}
-        <div class="side-widget side-slogan">
-          <p>“A superfície desaba.<br>O bunker se organiza.”</p>
-          <small>Underground Bunker — Podridão Organizada</small>
-        </div>
-      </aside>
+    <div class="review-layout" >
       <article class="review-main">
         <p class="kicker">Documentos oficiais</p>
         <div class="doc-title-row"><h1 style="font-size:40px;line-height:1.05">Declaração de Princípios</h1><img class="doc-bomba" src="assets/bomba.png" alt="" aria-hidden="true"></div>
@@ -2420,6 +2390,36 @@ async function pageQuemSomos(){
           <p>Abrigar. Proteger. Preservar</p>
         </div>
       </article>
+      <aside class="review-sidebar">
+        <div class="side-widget side-seal">
+          <img src="assets/selo-podridao-organizada.jpg" alt="Selo Underground Bunker — Podridão Organizada">
+          <p>Abrigar. Proteger. Preservar.</p>
+        </div>
+        <div class="side-widget"><p class="side-label">Comunidades e redes</p>
+          ${communityLinks(settings)}
+        </div>
+        ${storeProduct ? `<div class="side-widget"><p class="side-label">Loja do Bunker</p>
+          <a class="side-product" href="#/produto/${storeProduct.id}">
+            ${storeProduct.photo_urls && storeProduct.photo_urls[0] ? `<img src="${esc(storeProduct.photo_urls[0])}" alt="">` : ""}
+            <strong>${esc(storeProduct.name)}</strong>
+            ${storeProduct.price_cents ? `<span>${money(storeProduct.price_cents)}</span>` : ""}
+            <span class="side-product-cta">Ver na loja →</span></a>
+        </div>` : ""}
+        ${sideEvent ? sidePromo("Shows e eventos", sideEvent, "#/evento/" + sideEvent.id, sideEvent.title,
+          [fmtDate(sideEvent.event_date), sideEvent.city ? sideEvent.city + "/" + (sideEvent.state || "") : ""].filter(Boolean).join(" · "), sideEvent.cover_url) : ""}
+        ${sideMeetup ? sidePromo("Encontros", sideMeetup, "#/encontro/" + sideMeetup.id, sideMeetup.title,
+          [fmtDate(sideMeetup.meetup_date), sideMeetup.city ? sideMeetup.city + "/" + (sideMeetup.state || "") : ""].filter(Boolean).join(" · "), sideMeetup.cover_url) : ""}
+        ${sideStudio ? sidePromo("Estúdio em destaque", sideStudio, "#/estudio/" + sideStudio.id, sideStudio.name,
+          [sideStudio.services, sideStudio.city ? sideStudio.city + "/" + (sideStudio.state || "") : ""].filter(Boolean).join(" · "), sideStudio.cover_url)
+          : `<div class="side-widget side-ad"><p class="side-label">Estúdios</p><p class="side-ad-box">Anuncie aqui<br><small>Espaço para o seu estúdio</small></p></div>`}
+        ${sideArtist ? sidePromo("Artista em destaque", sideArtist, "#/artista/" + sideArtist.id, sideArtist.name,
+          [sideArtist.style || sideArtist.artist_type, sideArtist.city ? sideArtist.city + "/" + (sideArtist.state || "") : ""].filter(Boolean).join(" · "), sideArtist.cover_url)
+          : `<div class="side-widget side-ad"><p class="side-label">Artistas</p><p class="side-ad-box">Anuncie aqui<br><small>Espaço para o seu trabalho</small></p></div>`}
+        <div class="side-widget side-slogan">
+          <p>“A superfície desaba.<br>O bunker se organiza.”</p>
+          <small>Underground Bunker — Podridão Organizada</small>
+        </div>
+      </aside>
     </div>
   </section>`;
 }
