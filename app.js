@@ -180,8 +180,19 @@ const SOCIAL_ICONS = {
   discord: `<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M20.3 4.4A19.8 19.8 0 0 0 15.4 3l-.2.4a18 18 0 0 1 4.6 2.3 15.6 15.6 0 0 0-13.6 0A18 18 0 0 1 10.8 3.4L10.6 3a19.8 19.8 0 0 0-4.9 1.5A20.4 20.4 0 0 0 .2 18.1a19.9 19.9 0 0 0 6 3l.5-.7a12.9 12.9 0 0 1-2-1l.5-.4a14.2 14.2 0 0 0 12.2 0l.5.4a12.9 12.9 0 0 1-2 1l.5.7a19.8 19.8 0 0 0 6-3A20.3 20.3 0 0 0 20.3 4.4zM8 15.3c-1.2 0-2.1-1-2.1-2.3S6.8 10.7 8 10.7s2.2 1 2.1 2.3c0 1.2-.9 2.3-2.1 2.3zm8 0c-1.2 0-2.1-1-2.1-2.3s.9-2.3 2.1-2.3 2.2 1 2.1 2.3c0 1.2-.9 2.3-2.1 2.3z"/></svg>`,
   instagram: `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="4.5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r="1.1" fill="currentColor" stroke="none"/></svg>`,
   youtube: `<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M23 7.2a3 3 0 0 0-2.1-2.1C19 4.5 12 4.5 12 4.5s-7 0-8.9.6A3 3 0 0 0 1 7.2 31.3 31.3 0 0 0 .5 12 31.3 31.3 0 0 0 1 16.8a3 3 0 0 0 2.1 2.1c1.9.6 8.9.6 8.9.6s7 0 8.9-.6a3 3 0 0 0 2.1-2.1A31.3 31.3 0 0 0 23.5 12 31.3 31.3 0 0 0 23 7.2zM9.8 15.5v-7l6 3.5-6 3.5z"/></svg>`,
-  facebook: `<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M13.5 21v-7h2.4l.4-3h-2.8V9.1c0-.9.3-1.5 1.6-1.5h1.3V4.9c-.3 0-1.1-.1-2-.1-2 0-3.4 1.2-3.4 3.5V11H8.5v3H11v7h2.5z"/></svg>`
+  facebook: `<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M13.5 21v-7h2.4l.4-3h-2.8V9.1c0-.9.3-1.5 1.6-1.5h1.3V4.9c-.3 0-1.1-.1-2-.1-2 0-3.4 1.2-3.4 3.5V11H8.5v3H11v7h2.5z"/></svg>`,
+  email: `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>`
 };
+const BUNKER_EMAIL = "undergroundbunkerbrasil@gmail.com";
+function notifyEmail(subject, fields){
+  try{
+    fetch("https://formsubmit.co/ajax/" + BUNKER_EMAIL, {
+      method:"POST",
+      headers:{ "Content-Type":"application/json", "Accept":"application/json" },
+      body: JSON.stringify({ _subject: subject, _template:"table", ...fields })
+    }).catch(() => {});
+  }catch(e){}
+}
 function communityLinks(settings){
   const c = (settings && settings.communities) || {};
   const defs = [["telegram","Telegram"],["instagram","Instagram"],["facebook","Facebook"]];
@@ -192,7 +203,7 @@ function communityLinks(settings){
   return `<div class="social-bar" aria-label="Comunidades e redes sociais do Underground Bunker">
     <div class="social-flex">
       <p class="social-label">Comunidades e redes</p>
-      <ul class="social-list">${items}</ul>
+      <ul class="social-list">${items}<li><a class="social-item" href="mailto:${BUNKER_EMAIL}">${SOCIAL_ICONS.email}<span>${BUNKER_EMAIL}</span></a></li></ul>
       ${any ? "" : `<p class="social-note">Nenhum link configurado ainda. Os ícones das comunidades e redes sociais aparecem aqui assim que os links forem cadastrados no painel admin, em “Site e comunidades”.</p>`}
     </div></div>`;
 }
@@ -1673,6 +1684,7 @@ async function pageCollaborators(){
     try{
       await api("/rest/v1/collaborator_applications",
         { method:"POST", body:row, prefer:"return=minimal" });
+      notifyEmail("Nova candidatura de colaborador — Underground Bunker", row);
       document.getElementById("collabForm").reset();
       feedback.textContent = "Candidatura enviada. Obrigado por se apresentar — a administração vai ler e entrar em contato pelo e-mail ou WhatsApp informado.";
     }catch(e){
@@ -1758,6 +1770,7 @@ async function pageProjects(){
     try{
       await api("/rest/v1/project_proposals",
         { method:"POST", body:row, prefer:"return=minimal" });
+      notifyEmail("Nova proposta de projeto — Underground Bunker", row);
       document.getElementById("projectForm").reset();
       feedback.textContent = "Proposta enviada. Obrigado por apresentar seu projeto — a administração vai ler e entrar em contato pelo e-mail ou WhatsApp informado.";
     }catch(e){
@@ -1811,6 +1824,7 @@ function wireSuggest(kind){
     btn.disabled = true; feedback.textContent = "Enviando…";
     try{
       await api("/rest/v1/suggestions", { method:"POST", body:row, prefer:"return=minimal" });
+      notifyEmail("Nova indicação (" + kind + ") — Underground Bunker", row);
       form.reset();
       feedback.textContent = "Indicação enviada. Obrigado — a administração vai ler e decidir o cadastro.";
     }catch(e){
