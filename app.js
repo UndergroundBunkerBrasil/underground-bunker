@@ -1669,7 +1669,7 @@ async function pageEvent(id){
     app.innerHTML = `<section class="section">
       <p class="breadcrumb"><a href="#/">Início</a> › <a href="#/eventos">Shows e eventos</a> › ${esc(ev.title)}</p>
       ${backLink("#/eventos","Shows e eventos")}
-      ${ev.cover_url ? `<img class="hero-img" src="${esc(ev.cover_url)}" alt="Cartaz de ${esc(ev.title)}">` : ""}
+      ${ev.cover_url ? `<img class="hero-img event-poster" src="${esc(ev.cover_url)}" alt="Cartaz de ${esc(ev.title)}">` : ""}
       <h1>${esc(ev.title)}</h1>
       ${ev.event_date ? `<p style="color:var(--red-bright);font-weight:700;text-transform:uppercase">${esc(fmtEventDate(ev.event_date))}${ev.event_time ? " · " + esc(ev.event_time) : ""}</p>` : ""}
       ${[ev.venue, [ev.city, ev.state].filter(Boolean).join("/")].filter(Boolean).length
