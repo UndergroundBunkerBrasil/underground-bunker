@@ -686,8 +686,8 @@ img.hero-img.artist-photo{width:auto;max-width:min(22rem,90vw);max-height:16rem;
 .social-item{opacity:1}
 .social-item svg{flex-shrink:0}
 
-.quem-somos-title{font-size:clamp(2.6rem,13.5vw,4.5rem);line-height:1.02}
-@media(min-width:1024px){.quem-somos-title{font-size:86px}}
+.page h1.quem-somos-title{font-size:clamp(2.6rem,13.5vw,4.5rem);line-height:1.02}
+@media(min-width:1024px){.page h1.quem-somos-title{font-size:86px}}
 .quem-somos-body p{margin:0 0 1em}
 .quem-somos-body p:last-child{margin-bottom:0}
 @media (max-width:900px){.review-layout[style]{grid-template-columns:1fr !important}}
