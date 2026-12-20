@@ -811,10 +811,6 @@ async function pageBands(){
         <select id="bandGenre"><option value="">Todos os gêneros</option>
         ${GENRES.map(g => `<option value="${esc(g)}">${esc(g)}</option>`).join("")}</select></div>
     </div>
-    <div class="chips" id="genreChips">
-      <button type="button" class="chip active" data-genre="">Todos os gêneros</button>
-      ${GENRES.map(g => `<button type="button" class="chip" data-genre="${esc(g)}">${esc(g)}</button>`).join("")}
-    </div>
     <p class="count" id="bandCount"></p>
     <div id="bandList">${loadError ? errorBox(loadError) : ""}</div>
     ${suggestHtml("banda","uma banda")}
@@ -839,13 +835,9 @@ async function pageBands(){
       : `<p class="empty">${bands.length
           ? "Nenhuma banda com esse filtro. Limpe a busca ou escolha outro gênero."
           : "Ainda não há bandas cadastradas. As primeiras assessorias estão a caminho."}</p>`;
-    document.querySelectorAll("#genreChips .chip").forEach(ch =>
-      ch.classList.toggle("active", ch.dataset.genre === g));
   }
   search.addEventListener("input", render);
   genreSel.addEventListener("change", render);
-  document.querySelectorAll("#genreChips .chip").forEach(ch =>
-    ch.addEventListener("click", () => { genreSel.value = ch.dataset.genre; render(); }));
   render();
 }
 
