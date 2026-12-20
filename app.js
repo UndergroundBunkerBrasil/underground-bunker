@@ -312,11 +312,12 @@ async function pageHome(){
     samples.directory = (dirRows || []).slice(0,2);
   }catch(e){ loadError = e; }
   const sampleGrid = (items, href, img, title, sub) => items.length
-    ? `<div class="grid wide home-samples">${items.slice(0,2).map(it => `<a class="card" href="${href(it)}">
-        ${img(it) ? `<img class="cover label-logo" src="${esc(img(it))}" alt="" loading="lazy">` : ""}
-        <h3>${esc(title(it))}</h3>
-        ${sub(it) ? `<p class="genre">${esc(sub(it))}</p>` : ""}
-      </a>`).join("")}</div>` : "";
+    ? `<div class="recent-grid home-samples">${items.slice(0,2).map(it => `<a class="post-card" href="${href(it)}">
+        ${img(it) ? `<div class="post-media sample-media"><img src="${esc(img(it))}" alt="" loading="lazy"></div>` : ""}
+        <div class="post-body-card">
+          <h3 class="post-title">${esc(title(it))}</h3>
+          ${sub(it) ? `<p class="post-excerpt">${esc(sub(it))}</p>` : ""}
+        </div></a>`).join("")}</div>` : "";
   const chunk = `<span class="marquee-chunk">${GENRES.map((g,i) =>
     `<span class="marquee-genre"><span>${esc(g)}</span><span class="x">${i % 2 === 0 ? "✕" : "+"}</span></span>`).join("")}</span>`;
   const steps = [
