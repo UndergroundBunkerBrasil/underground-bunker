@@ -279,7 +279,7 @@ async function pageHome(){
   try{
     const [divs, postRows, setts, bandRows, artistRows, studioRows, labelRows, channelRows, eventRows, meetupRows, productRows, dirRows] = await Promise.all([
       getDivisions(),
-      db.list("posts","select=id,division_id,title,body,image_url,category,rating,created_at&published=eq.true&order=created_at.desc&limit=2"),
+      db.list("posts","select=id,division_id,title,body,image_url,category,rating,created_at&published=eq.true&order=created_at.desc&limit=6"),
       getSettings(),
       db.list("bands","select=id,name,genre,cover_url&published=eq.true&order=created_at.desc").catch(() => []),
       db.list("artists","select=id,name,artist_type,style,cover_url,city,state&published=eq.true&order=created_at.desc").catch(() => []),
