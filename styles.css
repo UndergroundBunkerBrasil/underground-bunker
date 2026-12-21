@@ -305,17 +305,6 @@ a.social-item:hover{border-color:var(--accent)}
   font-weight:600;text-transform:uppercase;letter-spacing:.05em}
 .footer-nav a:hover{text-decoration:underline}
 .footer-nav .arr{color:var(--accent)}
-/* Redes Sociais da UB no rodapé: Telegram, Instagram, Facebook e o
-   e-mail oficial juntos, recuados sob o item Redes Sociais, com o
-   ícone ao lado do nome. */
-.footer-nav ul.footer-socials{margin:.15rem 0 .35rem 1.35rem;gap:.15rem}
-.footer-nav a.footer-social,.footer-nav span.footer-social{display:inline-flex;align-items:center;
-  gap:.45rem;min-height:32px;font-size:14px;line-height:20px;color:var(--cream)}
-.footer-nav span.footer-social{opacity:.55}
-.footer-social svg{flex-shrink:0;color:var(--accent)}
-.footer-nav a.footer-social-email{font-family:"Barlow",system-ui,sans-serif;font-size:13px;
-  font-weight:500;text-transform:none;letter-spacing:0;overflow-wrap:anywhere}
-
 /* Páginas internas */
 .sub-view,.list-view{padding-top:2rem}
 @media(min-width:640px){.list-view{padding-top:3rem}}
@@ -759,7 +748,6 @@ img.img-fallback{object-fit:contain !important;background:#000}
   .main-nav a{flex:0 0 auto;white-space:nowrap}
   .footer-nav ul{gap:.25rem}
   .footer-nav a{min-height:40px}
-  .footer-nav a.footer-social,.footer-nav span.footer-social{min-height:40px}
 }
 
 /* ===== Fase 3 (2026-12-21): esqueleto de carregamento nas listagens e
@@ -786,3 +774,6 @@ img.img-fallback{object-fit:contain !important;background:#000}
    fixa, então também não pulam; ficam como estão. */
 .card img.cover{aspect-ratio:4/3}
 .post-media{aspect-ratio:16/9}
+
+/* Contato direto pessoal na página Contato (separado das redes do Bunker) */
+.contact-direct{margin-top:1rem}

@@ -237,37 +237,39 @@ function communityLinks(settings){
     <div class="social-flex">
       <p class="social-label">Comunidades e redes</p>
       <ul class="social-list">${items}<li><a class="social-item" href="mailto:${BUNKER_EMAIL}">${SOCIAL_ICONS.email}<span>${BUNKER_EMAIL}</span></a></li></ul>
-      ${any ? "" : `<p class="social-note">Nenhum link configurado ainda. Os ícones das comunidades e redes sociais aparecem aqui assim que os links forem cadastrados no painel admin, em “Site e comunidades”.</p>`}
+      ${any ? "" : `<p class="social-note">Nenhum link configurado ainda. Os ícones das comunidades e redes sociais aparecem aqui assim que os links forem cadastrados no painel admin, em “Site e contato”.</p>`}
     </div></div>`;
 }
-/* Rodapé, coluna do Underground Bunker: Telegram, Instagram e Facebook
-   sob o item Redes Sociais (o e-mail oficial já está junto no HTML),
-   com os mesmos links cadastrados em “Site e comunidades”. Rede sem
-   link configurado fica só com o nome, como na página Redes Sociais. */
-async function renderFooterSocials(){
-  const els = document.querySelectorAll("[data-footer-social]");
-  if(!els.length) return;
-  const settings = await getSettings();
-  const c = (settings && settings.communities) || {};
-  els.forEach(el => {
-    const key = el.dataset.footerSocial;
-    const url = c[key];
-    if(url && el.tagName === "A"){
-      el.href = url; el.target = "_blank"; el.rel = "noopener";
-    }else if(url){
-      const a = document.createElement("a");
-      a.className = el.className; a.dataset.footerSocial = key;
-      a.href = url; a.target = "_blank"; a.rel = "noopener";
-      a.innerHTML = el.innerHTML;
-      el.replaceWith(a);
-    }else if(el.tagName === "A"){
-      const span = document.createElement("span");
-      span.className = el.className; span.dataset.footerSocial = key;
-      span.title = el.textContent.trim() + " em breve";
-      span.innerHTML = el.innerHTML;
-      el.replaceWith(span);
-    }
-  });
+function safeHttpsUrl(url){
+  const value = String(url || "").trim();
+  return /^https:\/\/[^\s]+$/i.test(value) ? value : "";
+}
+/* Contato direto pessoal, separado das Redes Sociais do Bunker.
+   WhatsApp fornecido por Igor em 2026-12-21. Ele pode trocar ou apagar
+   o link no admin (site_settings.personal_contact); Telegram pessoal
+   só aparece se Igor cadastrar um link, sem presumir nenhum. */
+const IGOR_WHATSAPP_URL = "https://wa.me/5531997529393";
+function personalContactLinks(settings){
+  const hasPersonalContact = !!(settings &&
+    Object.prototype.hasOwnProperty.call(settings, "personal_contact"));
+  const contact = (settings && settings.personal_contact) || {};
+  const links = {
+    whatsapp: hasPersonalContact ? contact.whatsapp : IGOR_WHATSAPP_URL,
+    telegram: contact.telegram
+  };
+  const defs = [["whatsapp","Falar no WhatsApp"],["telegram","Falar no Telegram"]];
+  const items = defs.map(([key,label]) => {
+    const url = safeHttpsUrl(links[key]);
+    return url
+      ? `<li><a class="social-item" href="${esc(url)}" target="_blank" rel="noopener">${SOCIAL_ICONS[key]}<span>${label}</span></a></li>`
+      : "";
+  }).join("");
+  if(!items) return "";
+  return `<div class="social-bar contact-direct" aria-label="Contato direto">
+    <div class="social-flex">
+      <p class="social-label">Falar diretamente</p>
+      <ul class="social-list">${items}</ul>
+    </div></div>`;
 }
 
 function sectionHead(index, title, note){
@@ -2501,16 +2503,18 @@ async function pageDirectoryEntry(id){
   }catch(err){ app.innerHTML = `<section class="section">${errorBox(err)}</section>`; }
 }
 
-/* ---------- Comunidades e documentos ---------- */
-async function pageCommunities(){
+/* ---------- Contato e documentos ---------- */
+async function pageContact(){
   loading();
   const settings = await getSettings();
+  const direct = personalContactLinks(settings);
   app.innerHTML = `<section class="section">
-    <p class="breadcrumb"><a href="#/">Início</a> › Redes Sociais</p>
-    <p class="kicker">Redes sociais e comunidades</p><h1>Redes Sociais</h1>
-    <p class="list-intro">A conversa continua fora das postagens: grupos e redes do bunker.</p>
+    <p class="breadcrumb"><a href="#/">Início</a> › Contato</p>
+    <p class="kicker">Underground Bunker</p><h1>Contato</h1>
+    <p class="list-intro">Redes sociais e e-mail oficial do Underground Bunker.</p>
     <div class="hazard-stripes list-hazard" aria-hidden="true"></div>
     <div class="social-wrap">${communityLinks(settings)}</div>
+    ${direct ? `<div class="social-wrap">${direct}</div>` : ""}
   </section>`;
 }
 
@@ -3402,8 +3406,12 @@ async function pageAdmin(activeTab){
         "select=id,display_name,role,blocked,created_at&order=created_at.asc&limit=500");
     }catch(e){ membersError = e; }
     const communities = (settings && settings.communities) || {};
+    const personalContact = settings &&
+      Object.prototype.hasOwnProperty.call(settings, "personal_contact")
+      ? (settings.personal_contact || {})
+      : { whatsapp: IGOR_WHATSAPP_URL };
     const tabs = entities.map(e => [e.id, e.tab])
-      .concat([["comunidades","Site e comunidades"],["membros","Membros"]]);
+      .concat([["comunidades","Site e contato"],["membros","Membros"]]);
     const current = tabs.some(([id]) => id === activeTab) ? activeTab : "posts";
     const entitySection = entity => `
       <div class="admin-section" data-admin-section="${entity.id}" ${entity.id === current ? "" : "hidden"}>
@@ -3436,25 +3444,35 @@ async function pageAdmin(activeTab){
       <p class="breadcrumb"><a href="#/">Início</a> › Admin</p>
       <p class="kicker">Administração</p><h1>Painel admin</h1>
       <p class="muted">Aqui você cadastra, edita e apaga tudo do site: postagens, bandas e
-        produtos das bandas, artistas, loja e catálogos, diretório, links das comunidades
-        e membros. Fotos e arquivos entram pelo link (URL) por enquanto.</p>
+        produtos das bandas, artistas, loja e catálogos, diretório, links de contato e membros. Fotos e arquivos entram pelo link (URL) por enquanto.</p>
       <div class="chips admin-tabs" role="tablist" aria-label="Áreas do painel admin">
         ${tabs.map(([id,label]) => `<button type="button" role="tab" class="chip ${id === current ? "active" : ""}"
           data-admin-tab="${id}" aria-selected="${id === current}">${esc(label)}</button>`).join("")}
       </div>
       ${entities.map(entitySection).join("")}
       <div class="admin-section" data-admin-section="comunidades" ${current === "comunidades" ? "" : "hidden"}>
-        <h2>Site e comunidades</h2>
-        <p class="muted">Links oficiais das comunidades e redes do bunker. Só os links
-          preenchidos aqui ficam clicáveis no site; deixe em branco o que ainda não existir.</p>
+        <h2>Site e contato</h2>
+        <p class="muted">Links oficiais das Redes Sociais do Underground Bunker e,
+          separadamente, links de contato direto pessoal para a página Contato.
+          Só os links preenchidos aqui ficam clicáveis no site; deixe em branco
+          o que ainda não existir ou não quiser mostrar.</p>
         <form class="form wide" id="communitiesForm">
-          ${[["whatsapp","WhatsApp — link do grupo/comunidade"],["telegram","Telegram — link do grupo/canal"],
-             ["discord","Discord — link do convite"],["instagram","Instagram — link do perfil"],
-             ["youtube","YouTube — link do canal"],["facebook","Facebook — link da página/grupo"]]
+          <h3>Redes Sociais do Underground Bunker</h3>
+          ${[["telegram","Telegram — link do grupo/canal"],
+             ["instagram","Instagram — link do perfil"],
+             ["facebook","Facebook — link da página/grupo"]]
             .map(([k,label]) => `<div><label for="comm-${k}">${label} (opcional)</label>
               <input id="comm-${k}" type="url" placeholder="https://…" value="${esc(communities[k] || "")}"></div>`).join("")}
+          <h3>Contato direto pessoal</h3>
+          <p class="muted">Estes links são pessoais e ficam separados das Redes Sociais
+            do Bunker. Cole o link completo começando com https:// — por exemplo,
+            um link wa.me do WhatsApp ou t.me do Telegram.</p>
+          ${[["whatsapp","WhatsApp pessoal — link direto"],
+             ["telegram","Telegram pessoal — link direto"]]
+            .map(([k,label]) => `<div><label for="personal-${k}">${label} (opcional)</label>
+              <input id="personal-${k}" type="url" placeholder="https://…" value="${esc(personalContact[k] || "")}"></div>`).join("")}
           <p class="muted" id="communitiesMsg" role="status"></p>
-          <button class="btn" type="submit">Salvar links das comunidades</button>
+          <button class="btn" type="submit">Salvar links de contato</button>
         </form>
       </div>
       <div class="admin-section" data-admin-section="membros" ${current === "membros" ? "" : "hidden"}>
@@ -3546,17 +3564,32 @@ async function pageAdmin(activeTab){
       ev.preventDefault();
       const msg = document.getElementById("communitiesMsg");
       const value = {};
-      ["whatsapp","telegram","discord","instagram","youtube","facebook"].forEach(k => {
+      ["telegram","instagram","facebook"].forEach(k => {
         const v = document.getElementById("comm-" + k).value.trim();
         if(v) value[k] = v;
       });
+      const personalValue = {};
+      ["whatsapp","telegram"].forEach(k => {
+        const v = document.getElementById("personal-" + k).value.trim();
+        if(v) personalValue[k] = v;
+      });
+      const invalid = [...Object.values(value), ...Object.values(personalValue)]
+        .some(v => !safeHttpsUrl(v));
+      if(invalid){
+        msg.textContent = "Confira os links: cada um precisa começar com https:// e não ter espaços.";
+        return;
+      }
       msg.textContent = "Salvando…";
       try{
-        await db.upsert("site_settings",
-          { key:"communities", value, updated_at:new Date().toISOString() }, "key");
+        const updatedAt = new Date().toISOString();
+        await Promise.all([
+          db.upsert("site_settings",
+            { key:"communities", value, updated_at:updatedAt }, "key"),
+          db.upsert("site_settings",
+            { key:"personal_contact", value:personalValue, updated_at:updatedAt }, "key")
+        ]);
         state.settings = null;
-        renderFooterSocials();
-        msg.textContent = "Links das comunidades salvos. Eles já aparecem no site.";
+        msg.textContent = "Links de contato salvos. Eles já aparecem na página Contato.";
       }catch(e){ msg.textContent = "Não foi possível salvar: " + e.message; }
     });
     document.querySelectorAll("[data-member-block]").forEach(btn =>
@@ -3654,7 +3687,7 @@ const ROUTE_TITLES = {
   encontros: "Encontros", encontro: "Encontros",
   colaboradores: "Colaboradores", projetos: "Projetos colaborativos",
   loja: "UB Merch", produto: "UB Merch",
-  comunidades: "Redes Sociais", "redes-sociais": "Redes Sociais",
+  contato: "Contato", comunidades: "Contato", "redes-sociais": "Contato",
   arquivos: "Arquivos", "bem-vindo": "Bem-vindo ao bunker",
   entrar: "Entrar", cadastrar: "Cadastrar", admin: "Painel admin",
   "quem-somos": "Quem somos"
@@ -3695,7 +3728,7 @@ function route(){
   else if(head === "loja"){ setActiveNav("loja"); pageStore(); }
   else if(head === "produto" && arg){ setActiveNav("loja"); pageProduct(arg); }
   else if(head === "diretorio"){ location.hash = "#/"; }
-  else if(head === "comunidades" || head === "redes-sociais"){ pageCommunities(); }
+  else if(head === "contato" || head === "comunidades" || head === "redes-sociais"){ setActiveNav(""); pageContact(); }
   else if(head === "arquivos"){ setActiveNav(""); pageFiles(); }
   else if(head === "bem-vindo"){ setActiveNav(""); pageWelcome(); }
   else if(head === "entrar"){ setActiveNav(""); authForm("entrar"); }
@@ -3777,6 +3810,5 @@ new MutationObserver(() => {
   await handleAuthCallback();
   await refreshProfile();
   renderNavAuth();
-  renderFooterSocials();
   route();
 })();
