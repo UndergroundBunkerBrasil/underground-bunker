@@ -245,17 +245,22 @@ function safeHttpsUrl(url){
   return /^https:\/\/[^\s]+$/i.test(value) ? value : "";
 }
 /* Contato direto pessoal, separado das Redes Sociais do Bunker.
-   WhatsApp fornecido por Igor em 2026-12-21. Ele pode trocar ou apagar
-   o link no admin (site_settings.personal_contact); Telegram pessoal
-   só aparece se Igor cadastrar um link, sem presumir nenhum. */
+   WhatsApp e Telegram fornecidos/confirmados por Igor em 2026-12-21.
+   Ele pode trocar ou apagar os links no admin
+   (site_settings.personal_contact). Um Telegram ausente em um cadastro
+   anterior usa o link confirmado; um valor vazio salvo no admin oculta
+   o botão. */
 const IGOR_WHATSAPP_URL = "https://wa.me/5531997529393";
+const IGOR_TELEGRAM_URL = "https://t.me/IgorBersan";
 function personalContactLinks(settings){
   const hasPersonalContact = !!(settings &&
     Object.prototype.hasOwnProperty.call(settings, "personal_contact"));
   const contact = (settings && settings.personal_contact) || {};
   const links = {
     whatsapp: hasPersonalContact ? contact.whatsapp : IGOR_WHATSAPP_URL,
-    telegram: contact.telegram
+    telegram: Object.prototype.hasOwnProperty.call(contact, "telegram")
+      ? contact.telegram
+      : IGOR_TELEGRAM_URL
   };
   const defs = [["whatsapp","Falar no WhatsApp"],["telegram","Falar no Telegram"]];
   const items = defs.map(([key,label]) => {
@@ -3406,10 +3411,18 @@ async function pageAdmin(activeTab){
         "select=id,display_name,role,blocked,created_at&order=created_at.asc&limit=500");
     }catch(e){ membersError = e; }
     const communities = (settings && settings.communities) || {};
-    const personalContact = settings &&
+    const savedPersonalContact = settings &&
       Object.prototype.hasOwnProperty.call(settings, "personal_contact")
       ? (settings.personal_contact || {})
-      : { whatsapp: IGOR_WHATSAPP_URL };
+      : null;
+    const personalContact = savedPersonalContact
+      ? {
+          ...savedPersonalContact,
+          telegram: Object.prototype.hasOwnProperty.call(savedPersonalContact, "telegram")
+            ? savedPersonalContact.telegram
+            : IGOR_TELEGRAM_URL
+        }
+      : { whatsapp: IGOR_WHATSAPP_URL, telegram: IGOR_TELEGRAM_URL };
     const tabs = entities.map(e => [e.id, e.tab])
       .concat([["comunidades","Site e contato"],["membros","Membros"]]);
     const current = tabs.some(([id]) => id === activeTab) ? activeTab : "posts";
@@ -3570,11 +3583,12 @@ async function pageAdmin(activeTab){
       });
       const personalValue = {};
       ["whatsapp","telegram"].forEach(k => {
-        const v = document.getElementById("personal-" + k).value.trim();
-        if(v) personalValue[k] = v;
+        // Guardar também o vazio: é assim que apagar um link padrão no
+        // admin continua ocultando o botão na página Contato.
+        personalValue[k] = document.getElementById("personal-" + k).value.trim();
       });
       const invalid = [...Object.values(value), ...Object.values(personalValue)]
-        .some(v => !safeHttpsUrl(v));
+        .some(v => v && !safeHttpsUrl(v));
       if(invalid){
         msg.textContent = "Confira os links: cada um precisa começar com https:// e não ter espaços.";
         return;
