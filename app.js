@@ -24,7 +24,7 @@ function ratingHtml(rating, big){
   if(rating === null || rating === undefined || rating === "") return "";
   const r = Math.max(0, Math.min(5, Number(rating) || 0));
   const icons = Array.from({length:5}, (_, i) =>
-    `<img class="rating-icon${i < r ? "" : " rating-icon-off"}" src="assets/nota-cogumelo.png" alt="" aria-hidden="true" width="20" height="20">`).join("");
+    `<img class="rating-icon${i < r ? "" : " rating-icon-off"}" src="assets/nota-cogumelo.png" alt="" aria-hidden="true" width="20" height="20" loading="lazy">`).join("");
   return `<p class="rating${big ? " rating-big" : ""}" aria-label="Nota ${r} de 5"><span class="rating-icons" aria-hidden="true">${icons}</span> <span class="rating-num">${r}/5</span></p>`;
 }
 function postCategoryLabel(c){
@@ -46,6 +46,39 @@ function isMissingTable(err, table){
   const m = String((err && err.message) || "").toLowerCase();
   return m.includes(table) && (m.includes("schema cache") || m.includes("does not exist") ||
     m.includes("could not find") || m.includes("not find"));
+}
+
+
+/* ---------- Título da aba, imagem quebrada e capa padrão ---------- */
+const DEFAULT_TITLE = "Underground Bunker — Abrigar. Proteger. Preservar.";
+function setTitle(title, head){
+  if(head){
+    const current = (location.hash.replace(/^#/, "") || "/").split("/").filter(Boolean)[0];
+    if(current !== head) return;
+  }
+  document.title = title ? title + " | Underground Bunker" : DEFAULT_TITLE;
+}
+/* Imagem externa que falhou (ex.: CDN expirado) vira o selo UB, sem buraco
+   no layout e sem repetir a tentativa se o próprio selo falhar. */
+document.addEventListener("error", ev => {
+  const img = ev.target;
+  if(!img || img.tagName !== "IMG") return;
+  if(img.id === "lightboxImg" || img.classList.contains("rating-icon")) return;
+  const src = img.getAttribute("src") || "";
+  if(!src || src.includes("assets/selo-ub.jpg")) return;
+  img.classList.add("img-fallback");
+  img.src = "assets/selo-ub.jpg";
+}, true);
+/* Cartão sem imagem: bloco padrão com o selo UB, na mesma proporção da capa. */
+function cardCover(url, cls){
+  return url
+    ? `<img class="cover${cls ? " " + cls : ""}" src="${esc(url)}" alt="" loading="lazy">`
+    : `<img class="cover${cls ? " " + cls : ""} cover-empty" src="assets/selo-ub.jpg" alt="" aria-hidden="true" loading="lazy">`;
+}
+function postMedia(url, cls){
+  return url
+    ? `<div class="post-media${cls ? " " + cls : ""}"><img src="${esc(url)}" alt="" loading="lazy"></div>`
+    : `<div class="post-media${cls ? " " + cls : ""} post-media-empty" aria-hidden="true"><img src="assets/selo-ub.jpg" alt="" loading="lazy"></div>`;
 }
 
 const app = document.getElementById("app");
@@ -260,7 +293,7 @@ function divisionCard(d){
 function postCard(p, divisions){
   const div = (divisions || []).find(d => d.id === p.division_id);
   return `<a class="post-card" href="#/post/${p.id}">
-    ${p.image_url ? `<div class="post-media"><img src="${esc(p.image_url)}" alt="" loading="lazy"></div>` : ""}
+    ${postMedia(p.image_url)}
     <div class="post-body-card">
       ${div ? `<p class="post-division">${esc(div.name)} · ${esc(postCategoryLabel(p.category))}</p>` : ""}
       ${ratingHtml(p.rating)}
@@ -313,7 +346,7 @@ async function pageHome(){
   }catch(e){ loadError = e; }
   const sampleGrid = (items, href, img, title, sub) => items.length
     ? `<div class="recent-grid home-samples">${items.slice(0,2).map(it => `<a class="post-card" href="${href(it)}">
-        ${img(it) ? `<div class="post-media sample-media"><img src="${esc(img(it))}" alt="" loading="lazy"></div>` : ""}
+        ${postMedia(img(it), "sample-media")}
         <div class="post-body-card">
           <h3 class="post-title">${esc(title(it))}</h3>
           ${sub(it) ? `<p class="post-excerpt">${esc(sub(it))}</p>` : ""}
@@ -542,6 +575,7 @@ async function pageDivision(slug){
     const div = divisions.find(d => d.slug === slug);
     if(!div){ app.innerHTML = `<section class="section">${backLink("#/divisoes","Divisões")}
       <p class="empty">Divisão não encontrada.</p></section>`; return; }
+    setTitle(div.name + " — " + div.genre, "divisao");
     const posts = await db.list("posts",
       "select=id,division_id,title,body,image_url,category,rating,created_at&division_id=eq." + div.id + "&order=created_at.desc") || [];
     let downloads = [];
@@ -629,6 +663,7 @@ async function pagePost(id){
     const p = rows && rows[0];
     if(!p){ app.innerHTML = `<section class="section">${backLink("#/","Início")}
       <p class="empty">Postagem não encontrada.</p></section>`; return; }
+    setTitle(p.title, "post");
     const div = divisions.find(d => d.id === p.division_id);
     let recent = [];
     try{ recent = await db.list("posts",
@@ -652,7 +687,7 @@ async function pagePost(id){
       sideLatest("artists","select=id,name,cover_url,city,state,artist_type,style","created_at.desc")
     ]);
     const sidePromo = (label, item, href, title, sub, img) => `<div class="side-widget"><p class="side-label">${label}</p>
-      <a class="side-product" href="${href}">${img ? `<img src="${esc(img)}" alt="">` : ""}
+      <a class="side-product" href="${href}">${img ? `<img src="${esc(img)}" alt="" loading="lazy">` : ""}
       <strong>${esc(title)}</strong>${sub ? `<span>${esc(sub)}</span>` : ""}
       <span class="side-product-cta">Ver →</span></a></div>`;
     let comments = [];
@@ -668,7 +703,7 @@ async function pagePost(id){
     const shareTitle = encodeURIComponent(p.title + " — Underground Bunker");
     const extraSrc = p.extra_photo_url || (p.id === 2 ? "assets/benediction-banda-1990.jpg" : "");
     const extraPhoto = extraSrc
-      ? `<figure class="review-band-photo"><img src="${esc(extraSrc)}" alt="">${p.extra_photo_credit ? `<figcaption>Foto: ${esc(p.extra_photo_credit)}</figcaption>` : ""}</figure>`
+      ? `<figure class="review-band-photo"><img src="${esc(extraSrc)}" alt="" loading="lazy">${p.extra_photo_credit ? `<figcaption>Foto: ${esc(p.extra_photo_credit)}</figcaption>` : ""}</figure>`
       : "";
     if(true){
       app.innerHTML = `<section class="section review-page">
@@ -693,23 +728,23 @@ async function pagePost(id){
           ${extraPhoto}
           <div class="post-body post-body-rich review-body">${parts.html}</div>
           ${p.rating !== null && p.rating !== undefined ? `<aside class="review-score" aria-label="Nota da resenha">
-            <div class="score-square"><img src="assets/nota-editor.jpg" alt=""></div>
+            <div class="score-square"><img src="assets/nota-editor.jpg" alt="" loading="lazy"></div>
             <div class="score-text"><p class="score-label">▶ Nota do Bunker</p>
             ${ratingHtml(p.rating, true)}
             <p class="muted">Na escala do Underground Bunker, a nota é dada em cogumelos nucleares.</p></div>
-            <img class="score-seal" src="assets/selo-podridao-organizada.jpg" alt="Selo Underground Bunker — Podridão Organizada">
+            <img class="score-seal" src="assets/selo-podridao-organizada.jpg" alt="Selo Underground Bunker — Podridão Organizada" loading="lazy">
           </aside>` : ""}
           ${youtubeId(p.youtube_url) ? `<h2 class="post-heading"><span class="heading-no">▶</span><span>Assista</span></h2>
           ${youtubeEmbed(p.youtube_url, p.title)}` : ""}
         </article>
         <aside class="review-sidebar">
           <div class="side-widget side-seal">
-            <img src="assets/selo-podridao-organizada.jpg" alt="Selo Underground Bunker — Podridão Organizada">
+            <img src="assets/selo-podridao-organizada.jpg" alt="Selo Underground Bunker — Podridão Organizada" loading="lazy">
             <p>Abrigar. Proteger. Preservar.</p>
           </div>
           ${recent.length ? `<div class="side-widget"><p class="side-label">Últimas da ${div ? esc(div.name) : "divisão"}</p>
             ${recent.map(r => `<a class="side-post" href="#/post/${r.id}">
-              ${r.image_url ? `<img src="${esc(r.image_url)}" alt="">` : `<img src="assets/selo-ub.jpg" alt="">`}
+              ${r.image_url ? `<img src="${esc(r.image_url)}" alt="" loading="lazy">` : `<img src="assets/selo-ub.jpg" alt="" loading="lazy">`}
               <span><strong>${esc(r.title)}</strong><small>${esc(postCategoryLabel(r.category))} · ${fmtDate(r.created_at)}</small></span></a>`).join("")}
           </div>` : ""}
           <div class="side-widget"><p class="side-label">Comunidades e redes</p>
@@ -717,7 +752,7 @@ async function pagePost(id){
           </div>
           ${storeProduct ? `<div class="side-widget"><p class="side-label">Loja do Bunker</p>
             <a class="side-product" href="#/produto/${storeProduct.id}">
-              ${storeProduct.photo_urls && storeProduct.photo_urls[0] ? `<img src="${esc(storeProduct.photo_urls[0])}" alt="">` : ""}
+              ${storeProduct.photo_urls && storeProduct.photo_urls[0] ? `<img src="${esc(storeProduct.photo_urls[0])}" alt="" loading="lazy">` : ""}
               <strong>${esc(storeProduct.name)}</strong>
               ${storeProduct.price_cents ? `<span>${money(storeProduct.price_cents)}</span>` : ""}
               <span class="side-product-cta">Ver na loja →</span></a>
@@ -831,7 +866,7 @@ async function pageBands(){
       filtered.length + (filtered.length === 1 ? " banda encontrada" : " bandas encontradas");
     document.getElementById("bandList").innerHTML = filtered.length
       ? `<div class="grid wide">${filtered.map(b => `<a class="card" href="#/banda/${b.id}">
-          ${b.cover_url ? `<img class="cover" src="${esc(b.cover_url)}" alt="" loading="lazy">` : ""}
+          ${cardCover(b.cover_url)}
           <h3>${esc(b.name)}</h3><p class="genre">${esc(b.genre)}</p></a>`).join("")}</div>`
       : `<p class="empty">${bands.length
           ? "Nenhuma banda com esse filtro. Limpe a busca ou escolha outro gênero."
@@ -849,6 +884,7 @@ async function pageBand(id){
     const b = rows && rows[0];
     if(!b){ app.innerHTML = `<section class="section">${backLink("#/bandas","Bandas")}
       <p class="empty">Banda não encontrada.</p></section>`; return; }
+    setTitle(b.name, "banda");
     let products = [];
     try{
       products = await db.list("band_products",
@@ -890,7 +926,7 @@ async function pageBand(id){
             ". Vim pelo Underground Bunker.";
           const link = waLink(b.whatsapp, msg);
           return `<div class="card">
-            ${pr.photo_url ? `<img class="cover" src="${esc(pr.photo_url)}" alt="" loading="lazy">` : ""}
+            ${cardCover(pr.photo_url)}
             <h3>${esc(pr.name)}</h3>
             ${pr.description ? `<p class="muted">${esc(pr.description)}</p>` : ""}
             ${pr.price_cents != null ? `<p class="price">${money(pr.price_cents)}</p>` : ""}
@@ -953,7 +989,7 @@ async function pageArtists(){
       filtered.length + (filtered.length === 1 ? " artista encontrado" : " artistas encontrados");
     document.getElementById("artistList").innerHTML = filtered.length
       ? `<div class="grid wide">${filtered.map(a => `<a class="card" href="#/artista/${a.id}">
-          ${a.cover_url ? `<img class="cover artist-photo" src="${esc(a.cover_url)}" alt="" loading="lazy">` : ""}
+          ${cardCover(a.cover_url, "artist-photo")}
           <h3>${esc(a.name)}</h3>
           <p class="genre">${esc(artistTypeLabel(a.artist_type))}${a.style ? " · " + esc(a.style) : ""}</p>
           ${[a.city, a.state].filter(Boolean).length
@@ -982,6 +1018,7 @@ async function pageArtist(id){
     const a = rows && rows[0];
     if(!a){ app.innerHTML = `<section class="section">${backLink("#/artistas","Artistas")}
       <p class="empty">Artista não encontrado.</p></section>`; return; }
+    setTitle(a.name, "artista");
     const wa = waLink(a.whatsapp,
       "Olá, " + a.name + "! Vim pelo Underground Bunker e quero falar sobre o seu trabalho.");
     const gallery = (a.gallery_urls || []).filter(Boolean);
@@ -1103,7 +1140,7 @@ async function pageStudios(){
       filtered.length + (filtered.length === 1 ? " estúdio encontrado" : " estúdios encontrados");
     document.getElementById("studioList").innerHTML = filtered.length
       ? `<div class="grid wide">${filtered.map(st => `<a class="card" href="#/estudio/${st.id}">
-          ${st.cover_url ? `<img class="cover" src="${esc(st.cover_url)}" alt="" loading="lazy">` : ""}
+          ${cardCover(st.cover_url)}
           <h3>${esc(st.name)}</h3>
           ${st.services ? `<p class="genre">${esc(st.services)}</p>` : ""}
           ${[st.city, st.state].filter(Boolean).length
@@ -1129,6 +1166,7 @@ async function pageStudio(id){
     const st = rows && rows[0];
     if(!st){ app.innerHTML = `<section class="section">${backLink("#/estudios","Estúdios")}
       <p class="empty">Estúdio não encontrado.</p></section>`; return; }
+    setTitle(st.name, "estudio");
     const wa = waLink(st.whatsapp,
       "Olá, " + st.name + "! Vim pelo Underground Bunker e quero informações sobre horários e serviços.");
     const gallery = (st.gallery_urls || []).filter(Boolean);
@@ -1198,7 +1236,7 @@ async function pageLabels(){
       filtered.length + (filtered.length === 1 ? " gravadora encontrada" : " gravadoras encontradas");
     document.getElementById("labelList").innerHTML = filtered.length
       ? `<div class="grid wide">${filtered.map(lb => `<a class="card" href="#/gravadora/${lb.id}">
-          ${lb.cover_url ? `<img class="cover label-logo" src="${esc(lb.cover_url)}" alt="" loading="lazy">` : ""}
+          ${cardCover(lb.cover_url, "label-logo")}
           <h3>${esc(lb.name)}</h3>
           ${lb.genres ? `<p class="genre">${esc(lb.genres)}</p>` : ""}
           ${[lb.city, lb.state].filter(Boolean).length
@@ -1224,6 +1262,7 @@ async function pageLabel(id){
     const lb = rows && rows[0];
     if(!lb){ app.innerHTML = `<section class="section">${backLink("#/gravadoras","Gravadoras")}
       <p class="empty">Gravadora não encontrada.</p></section>`; return; }
+    setTitle(lb.name, "gravadora");
     const wa = waLink(lb.whatsapp,
       "Olá, " + lb.name + "! Vim pelo Underground Bunker e quero informações sobre os lançamentos da gravadora.");
     const gallery = (lb.gallery_urls || []).filter(Boolean);
@@ -1308,7 +1347,7 @@ async function pagePublications(){
       filtered.length + (filtered.length === 1 ? " publicação encontrada" : " publicações encontradas");
     document.getElementById("pubList").innerHTML = filtered.length
       ? `<div class="grid wide">${filtered.map(pb => `<a class="card" href="#/publicacao/${pb.id}">
-          ${pb.cover_url ? `<img class="cover label-logo" src="${esc(pb.cover_url)}" alt="" loading="lazy">` : ""}
+          ${cardCover(pb.cover_url, "label-logo")}
           <h3>${esc(pb.name)}</h3>
           <p class="genre">${esc(PUBLICATION_KINDS[pb.kind] || pb.kind || "")}${pb.themes ? " · " + esc(pb.themes) : ""}</p>
           ${[pb.city, pb.state].filter(Boolean).length
@@ -1335,6 +1374,7 @@ async function pagePublication(id){
     const pb = rows && rows[0];
     if(!pb){ app.innerHTML = `<section class="section">${backLink("#/blogs-revistas","Blogs/Revistas")}
       <p class="empty">Publicação não encontrada.</p></section>`; return; }
+    setTitle(pb.name, "publicacao");
     const wa = waLink(pb.whatsapp,
       "Olá, " + pb.name + "! Vim pelo Underground Bunker e quero informações sobre a publicação.");
     const gallery = (pb.gallery_urls || []).filter(Boolean);
@@ -1403,7 +1443,7 @@ async function pageShops(){
       filtered.length + (filtered.length === 1 ? " loja encontrada" : " lojas encontradas");
     document.getElementById("shopList").innerHTML = filtered.length
       ? `<div class="grid wide">${filtered.map(sh => `<a class="card" href="#/loja-parceira/${sh.id}">
-          ${sh.cover_url ? `<img class="cover label-logo" src="${esc(sh.cover_url)}" alt="" loading="lazy">` : ""}
+          ${cardCover(sh.cover_url, "label-logo")}
           <h3>${esc(sh.name)}</h3>
           ${sh.products ? `<p class="genre">${esc(sh.products)}</p>` : ""}
           ${[sh.city, sh.state].filter(Boolean).length
@@ -1429,6 +1469,7 @@ async function pageShop(id){
     const sh = rows && rows[0];
     if(!sh){ app.innerHTML = `<section class="section">${backLink("#/lojas","Lojas")}
       <p class="empty">Loja não encontrada.</p></section>`; return; }
+    setTitle(sh.name, "loja-parceira");
     const wa = waLink(sh.whatsapp,
       "Olá, " + sh.name + "! Vim pelo Underground Bunker e quero informações sobre os produtos da loja.");
     const gallery = (sh.gallery_urls || []).filter(Boolean);
@@ -1516,7 +1557,7 @@ async function pageChannels(){
       </nav>` : "";
     document.getElementById("channelList").innerHTML = filtered.length
       ? `<div class="grid wide">${pageItems.map(ch => `<a class="card" href="#/canal/${ch.id}">
-          ${ch.cover_url ? `<img class="cover label-logo" src="${esc(ch.cover_url)}" alt="" loading="lazy">` : ""}
+          ${cardCover(ch.cover_url, "label-logo")}
           <h3>${esc(ch.name)}</h3>
           ${ch.theme ? `<p class="genre">${esc(ch.theme)}</p>` : ""}
           <p class="muted">${(ch.origin || "nacional") === "internacional" ? "Internacional" : "Nacional"}</p>
@@ -1550,6 +1591,7 @@ async function pageChannel(id){
     const ch = rows && rows[0];
     if(!ch){ app.innerHTML = `<section class="section">${backLink("#/canais","Canais do YouTube")}
       <p class="empty">Canal não encontrado.</p></section>`; return; }
+    setTitle(ch.name, "canal");
     const wa = waLink(ch.whatsapp,
       "Olá, " + ch.name + "! Vim pelo Underground Bunker e quero falar sobre o canal.");
     const gallery = (ch.gallery_urls || []).filter(Boolean);
@@ -1630,7 +1672,7 @@ async function pageEvents(){
       filtered.length + (filtered.length === 1 ? " evento encontrado" : " eventos encontrados");
     document.getElementById("eventList").innerHTML = filtered.length
       ? `<div class="grid wide">${filtered.map(ev => `<a class="card" href="#/evento/${ev.id}">
-          ${ev.cover_url ? `<img class="cover" src="${esc(ev.cover_url)}" alt="" loading="lazy">` : ""}
+          ${cardCover(ev.cover_url)}
           <h3>${esc(ev.title)}</h3>
           ${ev.event_date ? `<p class="genre">${esc(fmtEventDate(ev.event_date))}${ev.event_time ? " · " + esc(ev.event_time) : ""}</p>` : ""}
           ${[ev.venue, [ev.city, ev.state].filter(Boolean).join("/")].filter(Boolean).length
@@ -1656,6 +1698,7 @@ async function pageEvent(id){
     const ev = rows && rows[0];
     if(!ev){ app.innerHTML = `<section class="section">${backLink("#/eventos","Shows e eventos")}
       <p class="empty">Evento não encontrado.</p></section>`; return; }
+    setTitle(ev.title, "evento");
     const wa = waLink(ev.whatsapp,
       "Olá! Vim pelo Underground Bunker e quero informações sobre o evento " + ev.title + ".");
     const gallery = (ev.gallery_urls || []).filter(Boolean);
@@ -1724,7 +1767,7 @@ async function pageMeetups(){
   const stateSel = document.getElementById("meetupState");
   function meetupCard(m){
     return `<a class="card" href="#/encontro/${m.id}">
-      ${m.cover_url ? `<img class="cover" src="${esc(m.cover_url)}" alt="" loading="lazy">` : ""}
+      ${cardCover(m.cover_url)}
       <h3>${esc(m.title)}</h3>
       ${m.meetup_date ? `<p class="genre">${esc(fmtEventDate(m.meetup_date))}${m.meetup_time ? " · " + esc(m.meetup_time) : ""}</p>` : ""}
       ${m.frequency ? `<p class="muted">${esc(m.frequency)}</p>` : ""}
@@ -1773,6 +1816,7 @@ async function pageMeetup(id){
     const m = rows && rows[0];
     if(!m){ app.innerHTML = `<section class="section">${backLink("#/encontros","Encontros")}
       <p class="empty">Encontro não encontrado.</p></section>`; return; }
+    setTitle(m.title, "encontro");
     const wa = waLink(m.whatsapp,
       "Olá! Vim pelo Underground Bunker e quero participar do encontro " + m.title + ".");
     const gallery = (m.gallery_urls || []).filter(Boolean);
@@ -2053,7 +2097,7 @@ async function pageStore(){
     <div id="storeList">${loadError ? errorBox(loadError) : ""}</div>
     ${catalogs.length ? `<h2 style="margin-top:2.4rem">Catálogos</h2>
       <div class="grid wide">${catalogs.map(c => `<div class="card">
-        ${c.cover_url ? `<img class="cover" src="${esc(c.cover_url)}" alt="" loading="lazy">` : ""}
+        ${cardCover(c.cover_url)}
         <h3>${esc(c.title)}</h3>
         ${c.description ? `<p class="muted">${esc(c.description)}</p>` : ""}
         <a class="btn small" href="${esc(c.file_url)}" target="_blank" rel="noopener">Abrir catálogo</a>
@@ -2070,7 +2114,7 @@ async function pageStore(){
       filtered.length + (filtered.length === 1 ? " produto" : " produtos");
     document.getElementById("storeList").innerHTML = filtered.length
       ? `<div class="grid wide">${filtered.map(p => `<a class="card" href="#/produto/${p.id}">
-          ${(p.photo_urls && p.photo_urls[0]) ? `<img class="cover" src="${esc(p.photo_urls[0])}" alt="" loading="lazy">` : ""}
+          ${cardCover(p.photo_urls[0])}
           <h3>${esc(p.name)}</h3><p class="genre">${esc(p.product_type)}</p>
           ${p.price_cents != null ? `<p class="price">${money(p.price_cents)}</p>` : ""}</a>`).join("")}</div>`
       : `<p class="empty">${products.length
@@ -2089,6 +2133,7 @@ async function pageProduct(id){
     const p = rows && rows[0];
     if(!p){ app.innerHTML = `<section class="section">${backLink("#/loja","Loja")}
       <p class="empty">Produto não encontrado.</p></section>`; return; }
+    setTitle(p.name, "produto");
     const photos = (p.photo_urls || []).slice(0,5);
     app.innerHTML = `<section class="section">
       <p class="breadcrumb"><a href="#/">Início</a> › <a href="#/loja">Loja</a> › ${esc(p.name)}</p>
@@ -2181,7 +2226,7 @@ async function pageDirectory(){
       filtered.length + (filtered.length === 1 ? " cadastro" : " cadastros");
     document.getElementById("dirList").innerHTML = filtered.length
       ? `<div class="grid wide">${filtered.map(e => `<a class="card" href="#/diretorio/${e.id}">
-          ${e.cover_url ? `<img class="cover" src="${esc(e.cover_url)}" alt="" loading="lazy">` : ""}
+          ${cardCover(e.cover_url)}
           <h3>${esc(e.name)}</h3><p class="genre">${esc(e.category)}</p>
           <p class="muted">${esc([e.city, e.state].filter(Boolean).join("/"))}</p></a>`).join("")}</div>`
       : `<p class="empty">${entries.length
@@ -2289,6 +2334,7 @@ function docSectionHtml(section, index){
 }
 function pageDoc(key){
   const doc = UB_DOCS[key];
+  setTitle(doc.title, key);
   app.innerHTML = `<section class="section">
     <p class="breadcrumb"><a href="#/">Início</a> › ${esc(doc.title)}</p>
     ${backLink("#/","Início")}
@@ -2343,7 +2389,7 @@ async function pageQuemSomos(){
     sideLatest("artists","select=id,name,cover_url,city,state,artist_type,style","created_at.desc")
   ]);
   const sidePromo = (label, item, href, title, sub, img) => `<div class="side-widget"><p class="side-label">${label}</p>
-    <a class="side-product" href="${href}">${img ? `<img src="${esc(img)}" alt="">` : ""}
+    <a class="side-product" href="${href}">${img ? `<img src="${esc(img)}" alt="" loading="lazy">` : ""}
     <strong>${esc(title)}</strong>${sub ? `<span>${esc(sub)}</span>` : ""}
     <span class="side-product-cta">Ver →</span></a></div>`;
   app.innerHTML = `<section class="section review-page">
@@ -2384,7 +2430,7 @@ async function pageQuemSomos(){
       </article>
       <aside class="review-sidebar">
         <div class="side-widget side-seal">
-          <img src="assets/selo-podridao-organizada.jpg" alt="Selo Underground Bunker — Podridão Organizada">
+          <img src="assets/selo-podridao-organizada.jpg" alt="Selo Underground Bunker — Podridão Organizada" loading="lazy">
           <p>Abrigar. Proteger. Preservar.</p>
         </div>
         <div class="side-widget"><p class="side-label">Comunidades e redes</p>
@@ -2392,7 +2438,7 @@ async function pageQuemSomos(){
         </div>
         ${storeProduct ? `<div class="side-widget"><p class="side-label">Loja do Bunker</p>
           <a class="side-product" href="#/produto/${storeProduct.id}">
-            ${storeProduct.photo_urls && storeProduct.photo_urls[0] ? `<img src="${esc(storeProduct.photo_urls[0])}" alt="">` : ""}
+            ${storeProduct.photo_urls && storeProduct.photo_urls[0] ? `<img src="${esc(storeProduct.photo_urls[0])}" alt="" loading="lazy">` : ""}
             <strong>${esc(storeProduct.name)}</strong>
             ${storeProduct.price_cents ? `<span>${money(storeProduct.price_cents)}</span>` : ""}
             <span class="side-product-cta">Ver na loja →</span></a>
@@ -3329,12 +3375,40 @@ async function handleAuthCallback(){
 function setActiveNav(key){
   document.querySelectorAll("[data-nav]").forEach(a =>
     a.classList.toggle("active", a.dataset.nav === key));
+  /* Menu em uma linha no celular: traz o item ativo para a vista. */
+  const nav = document.getElementById("mainNav");
+  const active = nav && nav.querySelector("a.active");
+  if(nav && active && nav.scrollWidth > nav.clientWidth){
+    requestAnimationFrame(() => {
+      nav.scrollLeft = Math.max(0, active.offsetLeft - (nav.clientWidth - active.offsetWidth) / 2);
+    });
+  }
 }
+const ROUTE_TITLES = {
+  divisoes: "Divisões", divisao: "Divisões", post: "Divisões",
+  bandas: "Bandas", banda: "Bandas",
+  artistas: "Artistas", artista: "Artistas",
+  "blogs-revistas": "Blogs/Revistas", publicacao: "Blogs/Revistas",
+  estudios: "Estúdios", estudio: "Estúdios",
+  gravadoras: "Gravadoras", gravadora: "Gravadoras",
+  canais: "Canais do YouTube", canal: "Canais do YouTube",
+  eventos: "Shows e eventos", evento: "Shows e eventos",
+  lojas: "Lojas", "loja-parceira": "Lojas",
+  encontros: "Encontros", encontro: "Encontros",
+  colaboradores: "Colaboradores", projetos: "Projetos colaborativos",
+  loja: "Loja", produto: "Loja",
+  comunidades: "Redes Sociais", "redes-sociais": "Redes Sociais",
+  arquivos: "Arquivos", "bem-vindo": "Bem-vindo ao bunker",
+  entrar: "Entrar", cadastrar: "Cadastrar", admin: "Painel admin",
+  "quem-somos": "Quem somos"
+};
 function route(){
   const hash = location.hash.replace(/^#/, "") || "/";
   const parts = hash.split("/").filter(Boolean);
   window.scrollTo(0,0);
   const [head, arg] = parts;
+  setTitle(head ? (ROUTE_TITLES[head] ||
+    (typeof UB_DOCS !== "undefined" && UB_DOCS[head] ? UB_DOCS[head].title : "Página não encontrada")) : "");
   if(!head){ setActiveNav("inicio"); pageHome(); }
   else if(head === "divisoes"){ setActiveNav("divisoes"); pageDivisions(); }
   else if(head === "divisao" && arg){ setActiveNav("divisoes"); pageDivision(decodeURIComponent(arg)); }

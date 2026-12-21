@@ -695,3 +695,48 @@ img.hero-img.artist-photo{width:auto;max-width:min(22rem,90vw);max-height:16rem;
 .hero-img.event-poster{width:auto;max-width:min(480px,100%);max-height:none;height:auto;object-fit:contain;display:block;margin:1rem auto;background:#000}
 
 .post-media.sample-media img{object-fit:contain;background:#000}
+
+/* ===== Fases 1 e 2 (2026-12-21): imagem com selo, hover, seleção,
+   cabeçalho compacto no celular, rodapé tocável e metadados legíveis ===== */
+::selection{background:var(--accent-strong);color:#fff}
+html{scrollbar-color:#3a3a3a #000}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-track{background:#000}
+::-webkit-scrollbar-thumb{background:#3a3a3a;border:2px solid #000}
+::-webkit-scrollbar-thumb:hover{background:var(--accent-strong)}
+
+/* Imagem quebrada ou cartão sem imagem: selo UB inteiro, sem buraco */
+img.img-fallback{object-fit:contain !important;background:#000}
+.post-media-empty img,.card img.cover.cover-empty{object-fit:contain;background:#000}
+.post-media-empty img{padding:1rem}
+.card img.cover.cover-empty{padding:1.25rem}
+.hero-img.img-fallback{width:min(320px,100%);height:auto;aspect-ratio:1/1;
+  object-fit:contain;margin-left:auto;margin-right:auto}
+
+/* Hover claro nos cartões clicáveis */
+.post-card,a.card,.division-card{transition:background .2s ease,border-color .2s ease,transform .2s ease}
+.post-card:hover,a.card:hover,.division-card:hover{
+  border-color:var(--accent);transform:translateY(-2px)}
+.side-post:hover strong,.side-product:hover strong{text-decoration:underline}
+@media (prefers-reduced-motion:reduce){
+  .post-card,a.card,.division-card{transition:none}
+  .post-card:hover,a.card:hover,.division-card:hover{transform:none}
+}
+
+/* Metadados: 13px e cinza um ponto mais claro */
+.post-meta,.division-counts,.side-post small{font-size:13px;line-height:18px;color:#bab5aa}
+.post-division{font-size:13px;line-height:18px}
+
+/* Celular: cabeçalho compacto, menu em uma linha com rolagem horizontal,
+   rodapé com alvo de toque de ~40px (computador fica como está) */
+@media(max-width:639px){
+  .header-inner{padding:.5rem .75rem}
+  .header-logo img{height:3.5rem;width:3.5rem}
+  .main-nav{flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;
+    -webkit-overflow-scrolling:touch;scrollbar-width:none;
+    gap:1.25rem;padding-bottom:.375rem}
+  .main-nav::-webkit-scrollbar{display:none}
+  .main-nav a{flex:0 0 auto;white-space:nowrap}
+  .footer-nav ul{gap:.25rem}
+  .footer-nav a{min-height:40px}
+}
