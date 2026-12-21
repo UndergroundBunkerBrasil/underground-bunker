@@ -664,18 +664,11 @@ async function pageDivision(slug){
     setTitle(div.name + " — " + div.genre, "divisao");
     const posts = await db.list("posts",
       "select=id,division_id,title,body,image_url,category,rating,created_at&division_id=eq." + div.id + "&order=created_at.desc") || [];
-    let downloads = [];
-    try{
-      downloads = await db.list("division_downloads",
-        "select=id,title,description,file_url,created_at&division_id=eq." + div.id +
-        "&published=eq.true&order=created_at.desc") || [];
-    }catch(e){ downloads = []; }
-    const logoFile = DIVISION_LOGOS[div.slug];
-    const downloadItems = (logoFile ? [{
-      title: "Logotipo " + div.name,
-      description: "Logotipo oficial da divisão " + div.name + " (" + div.genre + "), para baixar e usar na divulgação da cena.",
-      file_url: logoFile
-    }] : []).concat(downloads);
+    // Downloads das divisões vazios por decisão do Igor (2026-12-21): ele vai
+    // acertar os arquivos e ver como disponibilizar ainda. Sem logotipo
+    // automático e sem listar arquivos do banco (os dados ficam intactos;
+    // para religar, voltar a consultar division_downloads aqui).
+    const downloadItems = [];
     const cats = [["tudo","Tudo"]].concat(POST_CATEGORIES, [["downloads","Downloads"]]);
     app.innerHTML = `<section class="section">
       <p class="breadcrumb"><a href="#/">Início</a> › <a href="#/divisoes">Divisões</a> › ${esc(div.name)}</p>
@@ -2706,7 +2699,7 @@ function adminEntities(divisions, bands){
       ],
       nameOf: p => p.title },
     { id:"division_downloads", tab:"Downloads", table:"division_downloads", singular:"download",
-      intro:"Arquivos gratuitos de cada divisão, que aparecem no menu Downloads dentro da página da divisão: logotipo, wallpapers, zines, press kits e outros arquivos. Por enquanto o arquivo entra pelo link direto dele. O logotipo de cada divisão já aparece para baixar automaticamente, sem precisar cadastrar.",
+      intro:"Arquivos gratuitos de cada divisão, para o menu Downloads dentro da página da divisão: logotipo, wallpapers, zines, press kits e outros arquivos. Por enquanto nada é exibido no menu Downloads das divisões, nem o logotipo automático, até os arquivos serem acertados. Os cadastros daqui ficam guardados e o arquivo entra pelo link direto dele.",
       order:"created_at.desc", empty:"Nenhum download cadastrado ainda.",
       fields:[
         { key:"division_id", label:"Divisão", type:"select", numeric:true, required:true, options:divisionOptions },
