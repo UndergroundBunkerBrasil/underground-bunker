@@ -240,6 +240,35 @@ function communityLinks(settings){
       ${any ? "" : `<p class="social-note">Nenhum link configurado ainda. Os ícones das comunidades e redes sociais aparecem aqui assim que os links forem cadastrados no painel admin, em “Site e comunidades”.</p>`}
     </div></div>`;
 }
+/* Rodapé, coluna do Underground Bunker: Telegram, Instagram e Facebook
+   sob o item Redes Sociais (o e-mail oficial já está junto no HTML),
+   com os mesmos links cadastrados em “Site e comunidades”. Rede sem
+   link configurado fica só com o nome, como na página Redes Sociais. */
+async function renderFooterSocials(){
+  const els = document.querySelectorAll("[data-footer-social]");
+  if(!els.length) return;
+  const settings = await getSettings();
+  const c = (settings && settings.communities) || {};
+  els.forEach(el => {
+    const key = el.dataset.footerSocial;
+    const url = c[key];
+    if(url && el.tagName === "A"){
+      el.href = url; el.target = "_blank"; el.rel = "noopener";
+    }else if(url){
+      const a = document.createElement("a");
+      a.className = el.className; a.dataset.footerSocial = key;
+      a.href = url; a.target = "_blank"; a.rel = "noopener";
+      a.innerHTML = el.innerHTML;
+      el.replaceWith(a);
+    }else if(el.tagName === "A"){
+      const span = document.createElement("span");
+      span.className = el.className; span.dataset.footerSocial = key;
+      span.title = el.textContent.trim() + " em breve";
+      span.innerHTML = el.innerHTML;
+      el.replaceWith(span);
+    }
+  });
+}
 
 function sectionHead(index, title, note){
   return `<div><div class="section-head-top">
@@ -319,7 +348,7 @@ document.addEventListener("click", ev => {
   const isChip = btn.classList.contains("chip") &&
     btn.closest("#artistChips, #channelOriginChips");
   if(!isClear && !isChip) return;
-  const box = ["bandList","artistList","labelList","studioList","eventList",
+  const box = ["bandList","artistList","labelList","studioList","producerList","eventList",
     "meetupList","storeList","shopList","pubList","channelList"]
     .map(id => document.getElementById(id)).find(Boolean);
   if(!box) return;
@@ -339,6 +368,7 @@ document.addEventListener("click", ev => {
   const key = { "#/bandas":"bandList", "#/artistas":"artistList",
     "#/blogs-revistas":"pubList", "#/estudios":"studioList",
     "#/gravadoras":"labelList", "#/canais":"channelList",
+    "#/produtoras":"producerList",
     "#/eventos":"eventList", "#/lojas":"shopList",
     "#/encontros":"meetupList", "#/loja":"storeList" }[link.getAttribute("href")];
   if(key){ delete LIST_STATES[key]; saveListStates(); }
@@ -395,16 +425,17 @@ function postCard(p, divisions){
 async function pageHome(){
   loading("posts");
   let divisions = [], posts = [], settings = {}, loadError = null;
-  const counts = { bands:0, artists:0, studios:0, labels:0, channels:0, events:0, meetups:0, shops:0, directory:0 };
-  const samples = { bands:[], artists:[], studios:[], labels:[], channels:[], events:[], meetups:[], shops:[], directory:[] };
+  const counts = { bands:0, artists:0, studios:0, producers:0, labels:0, channels:0, events:0, meetups:0, shops:0, directory:0 };
+  const samples = { bands:[], artists:[], studios:[], producers:[], labels:[], channels:[], events:[], meetups:[], shops:[], directory:[] };
   try{
-    const [divs, postRows, setts, bandRows, artistRows, studioRows, labelRows, channelRows, eventRows, meetupRows, shopRows, dirRows] = await Promise.all([
+    const [divs, postRows, setts, bandRows, artistRows, studioRows, producerRows, labelRows, channelRows, eventRows, meetupRows, shopRows, dirRows] = await Promise.all([
       getDivisions(),
       db.list("posts","select=id,division_id,title,body,image_url,category,rating,created_at&published=eq.true&order=created_at.desc&limit=6"),
       getSettings(),
       db.list("bands","select=id,name,genre,cover_url&published=eq.true&order=created_at.desc").catch(() => []),
       db.list("artists","select=id,name,artist_type,style,cover_url,city,state&published=eq.true&order=created_at.desc").catch(() => []),
       db.list("studios","select=id,name,services,cover_url,city,state&published=eq.true&order=created_at.desc").catch(() => []),
+      db.list("producers","select=id,name,cover_url,city,state&published=eq.true&order=created_at.desc").catch(() => []),
       db.list("labels","select=id,name,genres,cover_url,city,state&published=eq.true&order=created_at.desc").catch(() => []),
       db.list("youtube_channels","select=id,name,theme,cover_url,origin&published=eq.true&order=created_at.desc").catch(() => []),
       db.list("events","select=id,title,cover_url,city,state,event_date,created_at&published=eq.true&event_date=gte." + new Date().toLocaleDateString("en-CA") + "&order=created_at.desc").catch(() => []),
@@ -416,6 +447,7 @@ async function pageHome(){
     counts.bands = (bandRows || []).length;
     counts.artists = (artistRows || []).length;
     counts.studios = (studioRows || []).length;
+    counts.producers = (producerRows || []).length;
     counts.labels = (labelRows || []).length;
     counts.channels = (channelRows || []).length;
     counts.events = (eventRows || []).length;
@@ -425,6 +457,7 @@ async function pageHome(){
     samples.bands = (bandRows || []).slice(0,2);
     samples.artists = (artistRows || []).slice(0,2);
     samples.studios = (studioRows || []).slice(0,2);
+    samples.producers = (producerRows || []).slice(0,2);
     samples.labels = (labelRows || []).slice(0,2);
     samples.channels = (channelRows || []).slice(0,2);
     samples.events = (eventRows || []).slice(0,2);
@@ -549,6 +582,13 @@ async function pageHome(){
       <p class="callout-text">Estúdios de gravação, ensaio, mixagem e produção da cena, com fotos, serviços, cidade e estado, e contato direto pelo WhatsApp para agendar horário.${counts.studios ? ` ${counts.studios} ${counts.studios === 1 ? "estúdio já está" : "estúdios já estão"} no catálogo.` : ""}</p>
       ${sampleGrid(samples.studios, s => "#/estudio/" + s.id, s => s.cover_url, s => s.name, s => [s.services, [s.city,s.state].filter(Boolean).join("/")].filter(Boolean).join(" · "))}
       <a class="btn-hero-primary" href="#/estudios">Ver os estúdios →</a>
+    </div>
+    <div class="callout-panel texture-paper">
+      <p class="callout-kicker">Produção de shows</p>
+      <h2>Produtoras</h2>
+      <p class="callout-text">Produtoras que organizam shows, festivais e eventos da cena underground: quem são, cidade e estado, e contato direto pelo WhatsApp. Filtre por cidade e estado.${counts.producers ? ` ${counts.producers} ${counts.producers === 1 ? "produtora já está" : "produtoras já estão"} no catálogo.` : ""}</p>
+      ${sampleGrid(samples.producers, pr => "#/produtora/" + pr.id, pr => pr.cover_url, pr => pr.name, pr => [pr.city,pr.state].filter(Boolean).join("/"))}
+      <a class="btn-hero-primary" href="#/produtoras">Ver as produtoras →</a>
     </div>
     <div class="callout-panel texture-paper">
       <p class="callout-kicker">Agenda da cena</p>
@@ -1284,6 +1324,100 @@ async function pageStudio(id){
     if(isMissingTable(e,"studios")){
       app.innerHTML = `<section class="section">${backLink("#/estudios","Estúdios")}
         <p class="empty">Estúdio não encontrado.</p></section>`;
+    }else app.innerHTML = `<section class="section">${errorBox(e)}</section>`;
+  }
+}
+
+/* ---------- Produtoras ---------- */
+async function pageProducers(){
+  loading("cards");
+  let producers = [], loadError = null;
+  try{
+    producers = await db.list("producers",
+      "select=id,name,cover_url,city,state,description&published=eq.true&order=name.asc");
+  }catch(e){ if(isMissingTable(e,"producers")) producers = []; else loadError = e; }
+  app.innerHTML = `<section class="section">
+    <p class="breadcrumb"><a href="#/">Início</a> › Produtoras</p>
+    ${backLink("#/","Início")}
+    <p class="kicker">Produção de shows</p><h1>Produtoras</h1>
+    <p class="muted">Produtoras que organizam shows, festivais e eventos da cena underground: quem são, cidade e estado, e contato direto pelo WhatsApp. Filtre por cidade e estado.</p>
+    <div class="filters" role="search">
+      <div><label for="producerSearch">Buscar</label>
+        <input id="producerSearch" type="search" placeholder="Nome ou cidade…"></div>
+      ${cityStateFilterHtml("producer", producers)}
+    </div>
+    <p class="count" id="producerCount"></p>
+    <div id="producerList">${loadError ? errorBox(loadError) : ""}</div>
+    ${suggestHtml("produtora","uma produtora")}
+  </section>`;
+  wireSuggest("produtora");
+  if(loadError) return;
+  const search = document.getElementById("producerSearch");
+  const citySel = document.getElementById("producerCity");
+  const stateSel = document.getElementById("producerState");
+  function render(){
+    const q = search.value.trim().toLowerCase();
+    const filtered = producers.filter(pr =>
+      (!citySel.value || pr.city === citySel.value) &&
+      (!stateSel.value || pr.state === stateSel.value) &&
+      (!q || (pr.name + " " + (pr.description || "") + " " + (pr.city || "")).toLowerCase().includes(q)));
+    document.getElementById("producerCount").textContent =
+      filtered.length + (filtered.length === 1 ? " produtora encontrada" : " produtoras encontradas");
+    document.getElementById("producerList").innerHTML = filtered.length
+      ? `<div class="grid wide">${filtered.map(pr => `<a class="card" href="#/produtora/${pr.id}">
+          ${cardCover(pr.cover_url, "label-logo")}
+          <h3>${esc(pr.name)}</h3>
+          ${[pr.city, pr.state].filter(Boolean).length
+            ? `<p class="muted">${esc([pr.city, pr.state].filter(Boolean).join("/"))}</p>` : ""}
+        </a>`).join("")}</div>`
+      : `<p class="empty">${producers.length
+          ? "Nenhuma produtora com esse filtro. Limpe a busca ou escolha outra cidade/estado."
+          : "Ainda não há produtoras cadastradas. As primeiras produtoras do bunker estão a caminho."}</p>
+         ${(q || citySel.value || stateSel.value) ? `<p><button class="btn small ghost" type="button" id="producerClear">Limpar filtros</button></p>` : ""}`;
+    const clear = document.getElementById("producerClear");
+    if(clear) clear.addEventListener("click", () => { search.value = ""; citySel.value = ""; stateSel.value = ""; render(); });
+  }
+  bindListState("producerList", ["producerSearch","producerCity","producerState"]);
+  search.addEventListener("input", render);
+  citySel.addEventListener("change", render);
+  stateSel.addEventListener("change", render);
+  render();
+}
+
+async function pageProducer(id){
+  loading();
+  try{
+    const rows = await db.list("producers", "select=*&id=eq." + encodeURIComponent(id));
+    const pr = rows && rows[0];
+    if(!pr){ app.innerHTML = `<section class="section">${backLink("#/produtoras","Produtoras")}
+      <p class="empty">Produtora não encontrada.</p></section>`; return; }
+    setTitle(pr.name, "produtora");
+    const wa = waLink(pr.whatsapp,
+      "Olá, " + pr.name + "! Vim pelo Underground Bunker e quero informações sobre os eventos da produtora.");
+    const gallery = (pr.gallery_urls || []).filter(Boolean);
+    app.innerHTML = `<section class="section">
+      <p class="breadcrumb"><a href="#/">Início</a> › <a href="#/produtoras">Produtoras</a> › ${esc(pr.name)}</p>
+      ${backLink("#/produtoras","Produtoras")}
+      ${pr.cover_url ? `<img class="hero-img label-logo" src="${esc(pr.cover_url)}" alt="${esc(pr.name)}">` : ""}
+      <h1>${esc(pr.name)}</h1>
+      ${[pr.city, pr.state].filter(Boolean).length
+        ? `<p class="muted">${esc([pr.city, pr.state].filter(Boolean).join("/"))}</p>` : ""}
+      ${pr.description ? `<div class="panel"><p class="kicker">Conheça a produtora</p>
+        <h2>Sobre</h2><div class="post-body">${esc(pr.description)}</div></div>` : ""}
+      <div class="actions">
+        ${wa ? `<a class="btn" href="${wa}" target="_blank" rel="noopener">Falar no WhatsApp</a>` : ""}
+        ${pr.email ? `<a class="btn ghost" href="mailto:${esc(pr.email)}">E-mail</a>` : ""}
+        ${pr.website_url ? `<a class="btn ghost" href="${esc(pr.website_url)}" target="_blank" rel="noopener">Site da produtora</a>` : ""}
+        ${socialButtons(pr.social_links)}
+      </div>
+      ${(!wa && !pr.email && !pr.website_url && !socialButtons(pr.social_links))
+        ? `<p class="muted">Os contatos desta produtora ainda não foram cadastrados.</p>` : ""}
+      ${galleryHtml(gallery, pr.name)}
+    </section>`;
+  }catch(e){
+    if(isMissingTable(e,"producers")){
+      app.innerHTML = `<section class="section">${backLink("#/produtoras","Produtoras")}
+        <p class="empty">Produtora não encontrada.</p></section>`;
     }else app.innerHTML = `<section class="section">${errorBox(e)}</section>`;
   }
 }
@@ -2715,7 +2849,7 @@ function adminEntities(divisions, bands){
       ],
       nameOf: d => d.title },
     { id:"public_files", tab:"Arquivos", table:"public_files", singular:"arquivo",
-      intro:"Arquivos gratuitos do bunker, que aparecem em Documentos > Arquivos no rodapé: documentos, zines, wallpapers, press kits e outros arquivos para baixar. Por enquanto o arquivo entra pelo link direto dele.",
+      intro:"Arquivos gratuitos do bunker, que aparecem na coluna Underground Bunker do rodapé, em Arquivos: documentos, zines, wallpapers, press kits e outros arquivos para baixar. Por enquanto o arquivo entra pelo link direto dele.",
       order:"created_at.desc", empty:"Nenhum arquivo cadastrado ainda.",
       fields:[
         { key:"title", label:"Nome do arquivo", type:"text", required:true, placeholder:"Ex.: Manifesto Underground Bunker (PDF)" },
@@ -2936,6 +3070,29 @@ function adminEntities(divisions, bands){
         ["No site", st => st.published ? "Sim" : "Escondido"]
       ],
       nameOf: st => st.name },
+    { id:"producers", tab:"Produtoras", table:"producers", singular:"produtora", updatedAt:true,
+      intro:"Cadastre as produtoras que organizam shows, festivais e eventos da cena: sobre, cidade e estado para o filtro da página de Produtoras, e contatos. Fotos entram pelo link da imagem, um por linha, no campo da galeria.",
+      order:"name.asc", empty:"Nenhuma produtora cadastrada ainda.",
+      fields:[
+        { key:"name", label:"Nome da produtora", type:"text", required:true },
+        { key:"description", label:"Sobre a produtora", type:"textarea", placeholder:"História, proposta, eventos que organiza…" },
+        { key:"cover_url", label:"Logo / foto de capa — link da imagem (opcional)", type:"url", placeholder:"https://…" },
+        { key:"gallery_urls", label:"Galeria de fotos — um link de imagem por linha", type:"lines",
+          placeholder:"https://…/foto1.jpg\nhttps://…/foto2.jpg" },
+        { key:"whatsapp", label:"WhatsApp (com DDD)", type:"tel", placeholder:"Ex.: 11 90000-0000" },
+        { key:"email", label:"E-mail (opcional)", type:"email" },
+        { key:"city", label:"Cidade (opcional)", type:"text" },
+        { key:"state", label:"UF (opcional)", type:"text", maxlength:2, placeholder:"Ex.: SP" },
+        { key:"website_url", label:"Site da produtora (opcional)", type:"url", placeholder:"https://…" },
+        ...socialAdminFields(["instagram","facebook","youtube","tiktok"]),
+        publishedField
+      ],
+      columns:[
+        ["Produtora", pr => `<a href="#/produtora/${pr.id}">${esc(pr.name)}</a>`],
+        ["Cidade/UF", pr => esc([pr.city, pr.state].filter(Boolean).join("/") || "—")],
+        ["No site", pr => pr.published ? "Sim" : "Escondida"]
+      ],
+      nameOf: pr => pr.name },
     { id:"events", tab:"Eventos", table:"events", singular:"evento", updatedAt:true,
       intro:"Cadastre shows, festivais, feiras e encontros, com data, local, cidade e estado para o filtro da página de Shows e eventos. O cartaz entra pelo link da imagem.",
       order:"event_date.asc", empty:"Nenhum evento cadastrado ainda.",
@@ -3097,11 +3254,11 @@ function adminEntities(divisions, bands){
 ,
     { id:"suggestions", tab:"Indicações", table:"suggestions",
       singular:"indicação", updatedAt:true, order:"created_at.desc",
-      intro:"Indicações enviadas pelos botões Indicar de cada área (bandas, gravadoras, artistas, estúdios, canais, eventos, lojas e blogs/revistas). Leia, confira os links e marque a situação. Nada entra no site sem você cadastrar.",
+      intro:"Indicações enviadas pelos botões Indicar de cada área (bandas, gravadoras, artistas, estúdios, produtoras, canais, eventos, lojas e blogs/revistas). Leia, confira os links e marque a situação. Nada entra no site sem você cadastrar.",
       empty:"Nenhuma indicação recebida ainda.",
       fields:[
         { key:"kind", label:"Tipo", type:"select", required:true,
-          options:[["banda","Banda"],["gravadora","Gravadora"],["artista","Artista"],["estudio","Estúdio"],["canal","Canal do YouTube"],["evento","Show/evento"],["loja","Loja"],["publicacao","Blog/Revista/Fanzine"]] },
+          options:[["banda","Banda"],["gravadora","Gravadora"],["artista","Artista"],["estudio","Estúdio"],["produtora","Produtora"],["canal","Canal do YouTube"],["evento","Show/evento"],["loja","Loja"],["publicacao","Blog/Revista/Fanzine"]] },
         { key:"target_name", label:"Nome indicado", type:"text", required:true },
         { key:"suggester_name", label:"Quem indicou", type:"text", required:true },
         { key:"city", label:"Cidade", type:"text" },
@@ -3398,6 +3555,7 @@ async function pageAdmin(activeTab){
         await db.upsert("site_settings",
           { key:"communities", value, updated_at:new Date().toISOString() }, "key");
         state.settings = null;
+        renderFooterSocials();
         msg.textContent = "Links das comunidades salvos. Eles já aparecem no site.";
       }catch(e){ msg.textContent = "Não foi possível salvar: " + e.message; }
     });
@@ -3488,6 +3646,7 @@ const ROUTE_TITLES = {
   artistas: "Artistas", artista: "Artistas",
   "blogs-revistas": "Blogs/Revistas", publicacao: "Blogs/Revistas",
   estudios: "Estúdios", estudio: "Estúdios",
+  produtoras: "Produtoras", produtora: "Produtoras",
   gravadoras: "Gravadoras", gravadora: "Gravadoras",
   canais: "YouTube", canal: "YouTube",
   eventos: "Shows e eventos", evento: "Shows e eventos",
@@ -3519,6 +3678,8 @@ function route(){
   else if(head === "artista" && arg){ setActiveNav("artistas"); pageArtist(arg); }
   else if(head === "estudios"){ setActiveNav("estudios"); pageStudios(); }
   else if(head === "estudio" && arg){ setActiveNav("estudios"); pageStudio(arg); }
+  else if(head === "produtoras"){ setActiveNav("produtoras"); pageProducers(); }
+  else if(head === "produtora" && arg){ setActiveNav("produtoras"); pageProducer(arg); }
   else if(head === "gravadoras"){ setActiveNav("gravadoras"); pageLabels(); }
   else if(head === "gravadora" && arg){ setActiveNav("gravadoras"); pageLabel(arg); }
   else if(head === "canais"){ setActiveNav("canais"); pageChannels(); }
@@ -3530,7 +3691,7 @@ function route(){
   else if(head === "encontros"){ setActiveNav("encontros"); pageMeetups(); }
   else if(head === "encontro" && arg){ setActiveNav("encontros"); pageMeetup(arg); }
   else if(head === "colaboradores"){ setActiveNav("colaboradores"); pageCollaborators(); }
-  else if(head === "projetos"){ setActiveNav("projetos"); pageProjects(); }
+  else if(head === "projetos"){ setActiveNav(""); pageProjects(); }
   else if(head === "loja"){ setActiveNav("loja"); pageStore(); }
   else if(head === "produto" && arg){ setActiveNav("loja"); pageProduct(arg); }
   else if(head === "diretorio"){ location.hash = "#/"; }
@@ -3560,7 +3721,7 @@ window.addEventListener("hashchange", route);
 
 /* Paginação de 12 por página nas listas (bandas, artistas, gravadoras,
    estúdios, eventos, encontros, loja e diretório), com Anteriores/Próximas. */
-const PAGINATED_LISTS = ["bandList","artistList","labelList","studioList",
+const PAGINATED_LISTS = ["bandList","artistList","labelList","studioList","producerList",
   "eventList","meetupList","storeList","dirList","shopList","pubList"];
 let paginating = false;
 function paginateLists(){
@@ -3616,5 +3777,6 @@ new MutationObserver(() => {
   await handleAuthCallback();
   await refreshProfile();
   renderNavAuth();
+  renderFooterSocials();
   route();
 })();
