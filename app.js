@@ -254,7 +254,95 @@ function errorBox(err){
     <p>${esc(err && err.message ? err.message : "Erro inesperado.")}</p>
     <p><button class="btn small" type="button" onclick="location.reload()">Tentar de novo</button></p></div>`;
 }
-function loading(){ app.innerHTML = `<section class="section"><p class="loading">Carregando…</p></section>`; }
+/* Fase 3: esqueleto de cartões nas listagens (sem salto de layout) e
+   estado de busca/filtro/página guardado na sessão, para voltar de um
+   detalhe sem perder onde estava. */
+function skeletonCards(kind){
+  const media = kind === "posts" ? "skeleton-media-wide" : "skeleton-media";
+  const card = `<div class="skeleton-card" aria-hidden="true">
+      <div class="skeleton-block ${media}"></div>
+      <div class="skeleton-lines">
+        <div class="skeleton-block skeleton-line skeleton-line-short"></div>
+        <div class="skeleton-block skeleton-line"></div>
+        <div class="skeleton-block skeleton-line skeleton-line-mid"></div>
+      </div></div>`;
+  const grid = kind === "posts" ? "recent-grid" : "grid wide";
+  return `<div class="${grid} skeleton-grid">${card.repeat(6)}</div>`;
+}
+function loading(kind){
+  app.innerHTML = kind
+    ? `<section class="section" aria-busy="true">
+        <p class="sr-only" role="status">Carregando…</p>${skeletonCards(kind)}</section>`
+    : `<section class="section"><p class="loading">Carregando…</p></section>`;
+}
+const LIST_STATES = (() => {
+  try{ return JSON.parse(sessionStorage.getItem("ub-list-states") || "{}") || {}; }
+  catch(e){ return {}; }
+})();
+function listState(key){
+  if(!LIST_STATES[key] || typeof LIST_STATES[key] !== "object") LIST_STATES[key] = {};
+  return LIST_STATES[key];
+}
+function saveListStates(){
+  try{ sessionStorage.setItem("ub-list-states", JSON.stringify(LIST_STATES)); }
+  catch(e){ /* sem sessão: o estado vale só nesta página */ }
+}
+/* Restaura busca/filtros salvos nos campos e guarda cada mudança
+   (mudança de filtro volta para a página 1). Devolve o estado. */
+function bindListState(key, fieldIds){
+  const st = listState(key);
+  const box = document.getElementById(key);
+  if(box && st.page) box.dataset.page = st.page;
+  for(const id of fieldIds){
+    const el = document.getElementById(id);
+    if(!el) continue;
+    if(st[id] != null && st[id] !== ""){
+      if(el.tagName === "SELECT"){
+        if([...el.options].some(o => o.value === st[id])) el.value = st[id];
+      }else el.value = st[id];
+    }
+    el.addEventListener(el.tagName === "SELECT" ? "change" : "input", () => {
+      st[id] = el.value;
+      st.page = 1;
+      if(box) box.dataset.page = 1;
+      saveListStates();
+    });
+  }
+  return st;
+}
+/* Limpar filtros e chips mexem nos campos sem disparar input/change:
+   depois do clique, guarda os valores que ficaram na tela. */
+document.addEventListener("click", ev => {
+  const btn = ev.target.closest ? ev.target.closest("button") : null;
+  if(!btn) return;
+  const isClear = /Clear$/.test(btn.id || "");
+  const isChip = btn.classList.contains("chip") &&
+    btn.closest("#artistChips, #channelOriginChips");
+  if(!isClear && !isChip) return;
+  const box = ["bandList","artistList","labelList","studioList","eventList",
+    "meetupList","storeList","shopList","pubList","channelList"]
+    .map(id => document.getElementById(id)).find(Boolean);
+  if(!box) return;
+  const st = listState(box.id);
+  document.querySelectorAll(".filters input[id], .filters select[id]")
+    .forEach(el => { st[el.id] = el.value; });
+  st.page = 1;
+  box.dataset.page = 1;
+  saveListStates();
+});
+/* Entrar na área pelo menu/rodapé começa limpo; o estado guardado é
+   para voltar de um detalhe (botão Voltar, breadcrumb, voltar do navegador). */
+document.addEventListener("click", ev => {
+  const link = ev.target.closest
+    ? ev.target.closest(".main-nav a, .footer-nav a") : null;
+  if(!link) return;
+  const key = { "#/bandas":"bandList", "#/artistas":"artistList",
+    "#/blogs-revistas":"pubList", "#/estudios":"studioList",
+    "#/gravadoras":"labelList", "#/canais":"channelList",
+    "#/eventos":"eventList", "#/lojas":"shopList",
+    "#/encontros":"meetupList", "#/loja":"storeList" }[link.getAttribute("href")];
+  if(key){ delete LIST_STATES[key]; saveListStates(); }
+});
 function backLink(href,label){
   return `<p class="back-btn"><a class="back-link" href="${href}">← Voltar para ${esc(label)}</a></p>`;
 }
@@ -305,12 +393,12 @@ function postCard(p, divisions){
 
 /* ---------- Home ---------- */
 async function pageHome(){
-  loading();
+  loading("posts");
   let divisions = [], posts = [], settings = {}, loadError = null;
-  const counts = { bands:0, artists:0, studios:0, labels:0, channels:0, events:0, meetups:0, products:0, directory:0 };
-  const samples = { bands:[], artists:[], studios:[], labels:[], channels:[], events:[], meetups:[], products:[], directory:[] };
+  const counts = { bands:0, artists:0, studios:0, labels:0, channels:0, events:0, meetups:0, shops:0, directory:0 };
+  const samples = { bands:[], artists:[], studios:[], labels:[], channels:[], events:[], meetups:[], shops:[], directory:[] };
   try{
-    const [divs, postRows, setts, bandRows, artistRows, studioRows, labelRows, channelRows, eventRows, meetupRows, productRows, dirRows] = await Promise.all([
+    const [divs, postRows, setts, bandRows, artistRows, studioRows, labelRows, channelRows, eventRows, meetupRows, shopRows, dirRows] = await Promise.all([
       getDivisions(),
       db.list("posts","select=id,division_id,title,body,image_url,category,rating,created_at&published=eq.true&order=created_at.desc&limit=6"),
       getSettings(),
@@ -321,7 +409,7 @@ async function pageHome(){
       db.list("youtube_channels","select=id,name,theme,cover_url,origin&published=eq.true&order=created_at.desc").catch(() => []),
       db.list("events","select=id,title,cover_url,city,state,event_date,created_at&published=eq.true&event_date=gte." + new Date().toLocaleDateString("en-CA") + "&order=created_at.desc").catch(() => []),
       db.list("meetups","select=id,title,cover_url,city,state,meetup_date,created_at&published=eq.true&meetup_date=gte." + new Date().toLocaleDateString("en-CA") + "&order=created_at.desc").catch(() => []),
-      db.list("store_products","select=id,name,photo_urls,price_cents&published=eq.true&order=created_at.desc").catch(() => []),
+      db.list("shops","select=id,name,products,cover_url,city,state&published=eq.true&order=created_at.desc").catch(() => []),
       db.list("directory_entries","select=id,name,category,cover_url,city,state&published=eq.true&order=created_at.desc").catch(() => [])
     ]);
     divisions = divs; posts = postRows; settings = setts;
@@ -332,7 +420,7 @@ async function pageHome(){
     counts.channels = (channelRows || []).length;
     counts.events = (eventRows || []).length;
     counts.meetups = (meetupRows || []).length;
-    counts.products = (productRows || []).length;
+    counts.shops = (shopRows || []).length;
     counts.directory = (dirRows || []).length;
     samples.bands = (bandRows || []).slice(0,2);
     samples.artists = (artistRows || []).slice(0,2);
@@ -341,7 +429,7 @@ async function pageHome(){
     samples.channels = (channelRows || []).slice(0,2);
     samples.events = (eventRows || []).slice(0,2);
     samples.meetups = (meetupRows || []).slice(0,2);
-    samples.products = (productRows || []).slice(0,2);
+    samples.shops = (shopRows || []).slice(0,2);
     samples.directory = (dirRows || []).slice(0,2);
   }catch(e){ loadError = e; }
   const sampleGrid = (items, href, img, title, sub) => items.length
@@ -440,10 +528,10 @@ async function pageHome(){
     </div>
     <div class="callout-panel texture-paper">
       <p class="callout-kicker">Vídeo e cena</p>
-      <h2>Canais do YouTube</h2>
+      <h2>YouTube</h2>
       <p class="callout-text">Canais que cobrem o underground: entrevistas, resenhas, shows ao vivo, documentários e a história da cena em vídeo, com contato direto.${counts.channels ? ` ${counts.channels} ${counts.channels === 1 ? "canal já está" : "canais já estão"} no catálogo.` : ""}</p>
       ${sampleGrid(samples.channels, c => "#/canal/" + c.id, c => c.cover_url, c => c.name, c => [c.theme, (c.origin||"nacional")==="internacional"?"Internacional":"Nacional"].filter(Boolean).join(" · "))}
-      <a class="btn-hero-primary" href="#/canais">Ver os canais →</a>
+      <a class="btn-hero-primary" href="#/canais">Ver no YouTube →</a>
     </div>
   </section>
 
@@ -470,6 +558,13 @@ async function pageHome(){
       <a class="btn-hero-primary" href="#/eventos">Ver shows e eventos →</a>
     </div>
     <div class="callout-panel texture-paper">
+      <p class="callout-kicker">Merch e produtos da cena</p>
+      <h2>Lojas</h2>
+      <p class="callout-text">Lojas que vendem produtos ligados aos temas das divisões: camisetas, patches, discos, acessórios e itens da cena underground. Filtre por cidade e estado.${counts.shops ? ` ${counts.shops} ${counts.shops === 1 ? "loja já está" : "lojas já estão"} no mapa.` : ""}</p>
+      ${sampleGrid(samples.shops, sh => "#/loja-parceira/" + sh.id, sh => sh.cover_url, sh => sh.name, sh => [sh.products, [sh.city,sh.state].filter(Boolean).join("/")].filter(Boolean).join(" · "))}
+      <a class="btn-hero-primary" href="#/lojas">Ver as lojas →</a>
+    </div>
+    <div class="callout-panel texture-paper">
       <p class="callout-kicker">Presença física</p>
       <h2>Encontros do bunker</h2>
       <p class="callout-text">Encontros físicos da comunidade espalhados pelas cidades: ponto de encontro, data, horário e quem organiza. Veja a agenda organizada por cidade e encontre o bunker perto de você.${counts.meetups ? ` ${counts.meetups} ${counts.meetups === 1 ? "encontro já está" : "encontros já estão"} na agenda.` : ""}</p>
@@ -478,15 +573,6 @@ async function pageHome(){
     </div>
   </section>
 
-  <section class="section" aria-label="Loja do Bunker">
-    <div class="callout-panel texture-paper">
-      <p class="callout-kicker">Loja do Bunker</p>
-      <h2>Loja</h2>
-      <p class="callout-text">Produtos e catálogos do bunker, com fotos, tamanhos e cores. Peça pelo WhatsApp ou pague pelo link de pagamento, conforme cada produto.${counts.products ? ` ${counts.products} ${counts.products === 1 ? "produto já está" : "produtos já estão"} na loja.` : ""}</p>
-      ${sampleGrid(samples.products, pr => "#/produto/" + pr.id, pr => (pr.photo_urls||[])[0], pr => pr.name, pr => pr.price_cents != null ? money(pr.price_cents) : "")}
-      <a class="btn-hero-primary" href="#/loja">Abrir a loja →</a>
-    </div>
-  </section>
 
 
   <section id="comunidades" class="section" aria-label="Comunidades e redes sociais">
@@ -557,7 +643,7 @@ function renderPostBody(body){
 }
 
 async function pageDivisions(){
-  loading();
+  loading("posts");
   try{
     const divisions = await getDivisions();
     app.innerHTML = `<section class="section">
@@ -569,7 +655,7 @@ async function pageDivisions(){
 }
 
 async function pageDivision(slug){
-  loading();
+  loading("posts");
   try{
     const divisions = await getDivisions();
     const div = divisions.find(d => d.slug === slug);
@@ -611,8 +697,12 @@ async function pageDivision(slug){
       <div id="divisionPosts"></div>
     </section>`;
     const list = document.getElementById("divisionPosts");
+    const divisionState = listState("divisao:" + div.slug);
     const PER_PAGE = 9;
     function render(cat, page){
+      divisionState.cat = cat;
+      divisionState.page = page || 1;
+      saveListStates();
       if(cat === "downloads"){
         list.innerHTML = downloadItems.length
           ? `<div class="download-list">${downloadItems.map(d => `
@@ -630,6 +720,8 @@ async function pageDivision(slug){
       const perPage = (cat === "videoclipes" || cat === "ao-vivo") ? 12 : PER_PAGE;
       const pages = Math.max(1, Math.ceil(filtered.length / perPage));
       page = Math.min(Math.max(1, page || 1), pages);
+      divisionState.page = page;
+      saveListStates();
       const slice = filtered.slice((page - 1) * perPage, page * perPage);
       const pager = pages > 1 ? `<nav class="pagination" aria-label="Páginas de postagens">
           <button type="button" class="chip" data-page="${page - 1}"${page === 1 ? " disabled" : ""}>← Anteriores</button>
@@ -650,7 +742,8 @@ async function pageDivision(slug){
     }
     document.querySelectorAll("[data-cat]").forEach(ch =>
       ch.addEventListener("click", () => render(ch.dataset.cat, 1)));
-    render("tudo", 1);
+    render(cats.some(([v]) => v === divisionState.cat) ? divisionState.cat : "tudo",
+      Math.max(1, Number(divisionState.page) || 1));
   }catch(e){ app.innerHTML = `<section class="section">${errorBox(e)}</section>`; }
 }
 
@@ -750,12 +843,12 @@ async function pagePost(id){
           <div class="side-widget"><p class="side-label">Comunidades e redes</p>
             ${communityLinks(settings)}
           </div>
-          ${storeProduct ? `<div class="side-widget"><p class="side-label">Loja do Bunker</p>
+          ${storeProduct ? `<div class="side-widget"><p class="side-label">UB Merch</p>
             <a class="side-product" href="#/produto/${storeProduct.id}">
               ${storeProduct.photo_urls && storeProduct.photo_urls[0] ? `<img src="${esc(storeProduct.photo_urls[0])}" alt="" loading="lazy">` : ""}
               <strong>${esc(storeProduct.name)}</strong>
               ${storeProduct.price_cents ? `<span>${money(storeProduct.price_cents)}</span>` : ""}
-              <span class="side-product-cta">Ver na loja →</span></a>
+              <span class="side-product-cta">Ver na UB Merch →</span></a>
           </div>` : ""}
           ${sideEvent ? sidePromo("Shows e eventos", sideEvent, "#/evento/" + sideEvent.id, sideEvent.title,
             [fmtDate(sideEvent.event_date), sideEvent.city ? sideEvent.city + "/" + (sideEvent.state || "") : ""].filter(Boolean).join(" · "), sideEvent.cover_url) : ""}
@@ -830,7 +923,7 @@ async function pagePost(id){
 
 /* ---------- Bandas (filtro só por gênero) ---------- */
 async function pageBands(){
-  loading();
+  loading("cards");
   let bands = [], loadError = null;
   try{
     bands = await db.list("bands",
@@ -872,6 +965,7 @@ async function pageBands(){
           ? "Nenhuma banda com esse filtro. Limpe a busca ou escolha outro gênero."
           : "Ainda não há bandas cadastradas. As primeiras assessorias estão a caminho."}</p>`;
   }
+  bindListState("bandList", ["bandSearch","bandGenre"]);
   search.addEventListener("input", render);
   genreSel.addEventListener("change", render);
   render();
@@ -941,7 +1035,7 @@ async function pageBand(id){
 
 /* ---------- Artistas: ilustradores e fotógrafos ---------- */
 async function pageArtists(){
-  loading();
+  loading("cards");
   let artists = [], loadError = null;
   try{
     artists = await db.list("artists",
@@ -1006,6 +1100,7 @@ async function pageArtists(){
   }
   search.addEventListener("input", render);
   typeSel.addEventListener("change", render);
+  bindListState("artistList", ["artistSearch","artistType"]);
   document.querySelectorAll("#artistChips .chip").forEach(ch =>
     ch.addEventListener("click", () => { typeSel.value = ch.dataset.type; render(); }));
   render();
@@ -1105,7 +1200,7 @@ function galleryHtml(gallery, name){
 }
 
 async function pageStudios(){
-  loading();
+  loading("cards");
   let studios = [], loadError = null;
   try{
     studios = await db.list("studios",
@@ -1153,6 +1248,7 @@ async function pageStudios(){
     const clear = document.getElementById("studioClear");
     if(clear) clear.addEventListener("click", () => { search.value = ""; citySel.value = ""; stateSel.value = ""; render(); });
   }
+  bindListState("studioList", ["studioSearch","studioCity","studioState"]);
   search.addEventListener("input", render);
   citySel.addEventListener("change", render);
   stateSel.addEventListener("change", render);
@@ -1201,7 +1297,7 @@ async function pageStudio(id){
 
 /* ---------- Gravadoras ---------- */
 async function pageLabels(){
-  loading();
+  loading("cards");
   let labels = [], loadError = null;
   try{
     labels = await db.list("labels",
@@ -1249,6 +1345,7 @@ async function pageLabels(){
     const clear = document.getElementById("labelClear");
     if(clear) clear.addEventListener("click", () => { search.value = ""; citySel.value = ""; stateSel.value = ""; render(); });
   }
+  bindListState("labelList", ["labelSearch","labelCity","labelState"]);
   search.addEventListener("input", render);
   citySel.addEventListener("change", render);
   stateSel.addEventListener("change", render);
@@ -1302,7 +1399,7 @@ async function pageLabel(id){
 /* ---------- Blogs/Revistas ---------- */
 const PUBLICATION_KINDS = { blog:"Blog", revista:"Revista", fanzine:"Fanzine", webzine:"Webzine" };
 async function pagePublications(){
-  loading();
+  loading("cards");
   let pubs = [], loadError = null;
   try{
     pubs = await db.list("publications",
@@ -1360,6 +1457,7 @@ async function pagePublications(){
     const clear = document.getElementById("pubClear");
     if(clear) clear.addEventListener("click", () => { search.value = ""; kindSel.value = ""; citySel.value = ""; stateSel.value = ""; render(); });
   }
+  bindListState("pubList", ["pubSearch","pubKind","pubCity","pubState"]);
   search.addEventListener("input", render);
   kindSel.addEventListener("change", render);
   citySel.addEventListener("change", render);
@@ -1408,7 +1506,7 @@ async function pagePublication(id){
 
 /* ---------- Lojas ---------- */
 async function pageShops(){
-  loading();
+  loading("cards");
   let shops = [], loadError = null;
   try{
     shops = await db.list("shops",
@@ -1456,6 +1554,7 @@ async function pageShops(){
     const clear = document.getElementById("shopClear");
     if(clear) clear.addEventListener("click", () => { search.value = ""; citySel.value = ""; stateSel.value = ""; render(); });
   }
+  bindListState("shopList", ["shopSearch","shopCity","shopState"]);
   search.addEventListener("input", render);
   citySel.addEventListener("change", render);
   stateSel.addEventListener("change", render);
@@ -1501,18 +1600,18 @@ async function pageShop(id){
   }
 }
 
-/* ---------- Canais do YouTube ---------- */
+/* ---------- YouTube ---------- */
 async function pageChannels(){
-  loading();
+  loading("cards");
   let channels = [], loadError = null;
   try{
     channels = await db.list("youtube_channels",
       "select=id,name,theme,cover_url,description,origin&published=eq.true&order=name.asc");
   }catch(e){ if(isMissingTable(e,"youtube_channels")) channels = []; else loadError = e; }
   app.innerHTML = `<section class="section">
-    <p class="breadcrumb"><a href="#/">Início</a> › Canais do YouTube</p>
+    <p class="breadcrumb"><a href="#/">Início</a> › YouTube</p>
     ${backLink("#/","Início")}
-    <p class="kicker">Vídeo e cena</p><h1>Canais do YouTube</h1>
+    <p class="kicker">Vídeo e cena</p><h1>YouTube</h1>
     <p class="muted">Canais que cobrem a música underground: entrevistas, resenhas, shows ao vivo, documentários e a história da cena em vídeo.</p>
     <div class="filters" role="search">
       <div><label for="channelSearch">Buscar</label>
@@ -1538,7 +1637,8 @@ async function pageChannels(){
   const search = document.getElementById("channelSearch");
   const originSel = document.getElementById("channelOrigin");
   const PER_PAGE = 12;
-  let page = 1;
+  const channelState = bindListState("channelList", ["channelSearch","channelOrigin"]);
+  let page = Math.max(1, Number(channelState.page) || 1);
   function render(){
     const q = search.value.trim().toLowerCase();
     const filtered = channels.filter(ch =>
@@ -1546,6 +1646,8 @@ async function pageChannels(){
       (!q || (ch.name + " " + (ch.theme || "")).toLowerCase().includes(q)));
     const totalPages = Math.max(1, Math.ceil(filtered.length / PER_PAGE));
     if(page > totalPages) page = totalPages;
+    channelState.page = page;
+    saveListStates();
     const pageItems = filtered.slice((page - 1) * PER_PAGE, page * PER_PAGE);
     document.getElementById("channelCount").textContent =
       filtered.length + (filtered.length === 1 ? " canal encontrado" : " canais encontrados");
@@ -1589,15 +1691,15 @@ async function pageChannel(id){
   try{
     const rows = await db.list("youtube_channels", "select=*&id=eq." + encodeURIComponent(id));
     const ch = rows && rows[0];
-    if(!ch){ app.innerHTML = `<section class="section">${backLink("#/canais","Canais do YouTube")}
+    if(!ch){ app.innerHTML = `<section class="section">${backLink("#/canais","YouTube")}
       <p class="empty">Canal não encontrado.</p></section>`; return; }
     setTitle(ch.name, "canal");
     const wa = waLink(ch.whatsapp,
       "Olá, " + ch.name + "! Vim pelo Underground Bunker e quero falar sobre o canal.");
     const gallery = (ch.gallery_urls || []).filter(Boolean);
     app.innerHTML = `<section class="section">
-      <p class="breadcrumb"><a href="#/">Início</a> › <a href="#/canais">Canais do YouTube</a> › ${esc(ch.name)}</p>
-      ${backLink("#/canais","Canais do YouTube")}
+      <p class="breadcrumb"><a href="#/">Início</a> › <a href="#/canais">YouTube</a> › ${esc(ch.name)}</p>
+      ${backLink("#/canais","YouTube")}
       ${ch.cover_url ? `<img class="hero-img label-logo" src="${esc(ch.cover_url)}" alt="${esc(ch.name)}">` : ""}
       <h1>${esc(ch.name)}</h1>
       ${ch.theme ? `<p style="color:var(--red-bright);font-weight:700;text-transform:uppercase">${esc(ch.theme)}</p>` : ""}
@@ -1616,7 +1718,7 @@ async function pageChannel(id){
     </section>`;
   }catch(e){
     if(isMissingTable(e,"youtube_channels")){
-      app.innerHTML = `<section class="section">${backLink("#/canais","Canais do YouTube")}
+      app.innerHTML = `<section class="section">${backLink("#/canais","YouTube")}
         <p class="empty">Canal não encontrado.</p></section>`;
     }else app.innerHTML = `<section class="section">${errorBox(e)}</section>`;
   }
@@ -1629,7 +1731,7 @@ function fmtEventDate(iso){
     { weekday:"long", day:"2-digit", month:"long", year:"numeric" });
 }
 async function pageEvents(){
-  loading();
+  loading("cards");
   let events = [], loadError = null;
   try{
     events = await db.list("events",
@@ -1685,6 +1787,7 @@ async function pageEvents(){
     const clear = document.getElementById("eventClear");
     if(clear) clear.addEventListener("click", () => { search.value = ""; citySel.value = ""; stateSel.value = ""; render(); });
   }
+  bindListState("eventList", ["eventSearch","eventCity","eventState"]);
   search.addEventListener("input", render);
   citySel.addEventListener("change", render);
   stateSel.addEventListener("change", render);
@@ -1734,7 +1837,7 @@ async function pageEvent(id){
 
 /* ---------- Encontros físicos (agenda por cidade) ---------- */
 async function pageMeetups(){
-  loading();
+  loading("cards");
   let meetups = [], loadError = null;
   try{
     meetups = await db.list("meetups",
@@ -1803,6 +1906,7 @@ async function pageMeetups(){
       `<h2 style="margin-top:2rem">${esc(key)}</h2>
        <div class="grid wide">${byCity[key].map(meetupCard).join("")}</div>`).join("");
   }
+  bindListState("meetupList", ["meetupSearch","meetupCity","meetupState"]);
   search.addEventListener("input", render);
   citySel.addEventListener("change", render);
   stateSel.addEventListener("change", render);
@@ -1933,7 +2037,7 @@ async function pageCollaborators(){
 }
 
 /* ---------- Projetos colaborativos ---------- */
-const PROJECT_TYPES = ["Estampa / camiseta","Produto para a Loja","Arte / ilustração",
+const PROJECT_TYPES = ["Estampa / camiseta","Produto para a UB Merch","Arte / ilustração",
   "Música / lançamento","Evento / show","Zine / publicação","Vídeo / foto",
   "Parceria com banda, selo ou espaço","Outro projeto"];
 async function pageProjects(){
@@ -1944,7 +2048,7 @@ async function pageProjects(){
     <p class="kicker">Construir junto</p><h1>Projetos colaborativos</h1>
     <p class="muted">O Underground Bunker também se constrói com propostas de quem está na cena. Um ilustrador que quer criar uma estampa para virar camiseta do bunker, uma banda propondo um lançamento em parceria, um selo, um espaço, um coletivo com uma ideia na cabeça — este é o lugar de apresentar a proposta. A administração lê cada projeto enviado e entra em contato para conversar sobre como tirar a ideia do papel.</p>
     <div class="grid">
-      ${[["Estampas e produtos","Arte para camiseta, moletom, patch, adesivo e outros produtos da Loja do Bunker, em parceria com quem desenha."],
+      ${[["Estampas e produtos","Arte para camiseta, moletom, patch, adesivo e outros produtos da UB Merch, em parceria com quem desenha."],
          ["Música e lançamentos","Coletâneas, splits, edições especiais e projetos musicais ligados às divisões."],
          ["Eventos e encontros","Shows, feiras, exposições e encontros propostos por quem organiza na sua cidade."],
          ["Publicações e mídia","Zines, revistas, canais, podcasts e coberturas em parceria com o bunker."],
@@ -2072,9 +2176,9 @@ function wireSuggest(kind){
   });
 }
 
-/* ---------- Loja ---------- */
+/* ---------- UB Merch (rota #/loja) ---------- */
 async function pageStore(){
-  loading();
+  loading("cards");
   let products = [], catalogs = [], loadError = null;
   try{
     [products, catalogs] = await Promise.all([
@@ -2084,8 +2188,8 @@ async function pageStore(){
   }catch(e){ loadError = e; }
   const types = [...new Set(products.map(p => p.product_type).filter(Boolean))];
   app.innerHTML = `<section class="section">
-    <p class="breadcrumb"><a href="#/">Início</a> › Loja</p>
-    <p class="kicker">Loja do Bunker</p><h1>Loja</h1>
+    <p class="breadcrumb"><a href="#/">Início</a> › UB Merch</p>
+    <p class="kicker">Merch do bunker</p><h1>UB Merch</h1>
     <div class="filters" role="search">
       <div><label for="storeSearch">Buscar</label>
         <input id="storeSearch" type="search" placeholder="Nome do produto…"></div>
@@ -2119,8 +2223,9 @@ async function pageStore(){
           ${p.price_cents != null ? `<p class="price">${money(p.price_cents)}</p>` : ""}</a>`).join("")}</div>`
       : `<p class="empty">${products.length
           ? "Nenhum produto com esse filtro."
-          : "A loja ainda está sendo abastecida. Volte em breve."}</p>`;
+          : "A UB Merch ainda está sendo abastecida. Volte em breve."}</p>`;
   }
+  bindListState("storeList", ["storeSearch","storeType"]);
   search.addEventListener("input", render);
   typeSel.addEventListener("change", render);
   render();
@@ -2131,13 +2236,13 @@ async function pageProduct(id){
   try{
     const rows = await db.list("store_products","select=*&id=eq." + encodeURIComponent(id));
     const p = rows && rows[0];
-    if(!p){ app.innerHTML = `<section class="section">${backLink("#/loja","Loja")}
+    if(!p){ app.innerHTML = `<section class="section">${backLink("#/loja","UB Merch")}
       <p class="empty">Produto não encontrado.</p></section>`; return; }
     setTitle(p.name, "produto");
     const photos = (p.photo_urls || []).slice(0,5);
     app.innerHTML = `<section class="section">
-      <p class="breadcrumb"><a href="#/">Início</a> › <a href="#/loja">Loja</a> › ${esc(p.name)}</p>
-      ${backLink("#/loja","Loja")}
+      <p class="breadcrumb"><a href="#/">Início</a> › <a href="#/loja">UB Merch</a> › ${esc(p.name)}</p>
+      ${backLink("#/loja","UB Merch")}
       <h1>${esc(p.name)}</h1>
       <p style="color:var(--red-bright);font-weight:700;text-transform:uppercase">${esc(p.product_type)}</p>
       ${photos.length ? `<img class="hero-img" id="mainPhoto" src="${esc(photos[0])}" alt="${esc(p.name)}">
@@ -2180,7 +2285,7 @@ async function pageProduct(id){
       msg += ".";
       const link = waLink(p.whatsapp_number, msg);
       if(link) window.open(link, "_blank", "noopener");
-      else alert("O WhatsApp da loja ainda não foi configurado para este produto.");
+      else alert("O WhatsApp da UB Merch ainda não foi configurado para este produto.");
     });
   }catch(e){ app.innerHTML = `<section class="section">${errorBox(e)}</section>`; }
 }
@@ -2436,12 +2541,12 @@ async function pageQuemSomos(){
         <div class="side-widget"><p class="side-label">Comunidades e redes</p>
           ${communityLinks(settings)}
         </div>
-        ${storeProduct ? `<div class="side-widget"><p class="side-label">Loja do Bunker</p>
+        ${storeProduct ? `<div class="side-widget"><p class="side-label">UB Merch</p>
           <a class="side-product" href="#/produto/${storeProduct.id}">
             ${storeProduct.photo_urls && storeProduct.photo_urls[0] ? `<img src="${esc(storeProduct.photo_urls[0])}" alt="" loading="lazy">` : ""}
             <strong>${esc(storeProduct.name)}</strong>
             ${storeProduct.price_cents ? `<span>${money(storeProduct.price_cents)}</span>` : ""}
-            <span class="side-product-cta">Ver na loja →</span></a>
+            <span class="side-product-cta">Ver na UB Merch →</span></a>
         </div>` : ""}
         ${sideEvent ? sidePromo("Shows e eventos", sideEvent, "#/evento/" + sideEvent.id, sideEvent.title,
           [fmtDate(sideEvent.event_date), sideEvent.city ? sideEvent.city + "/" + (sideEvent.state || "") : ""].filter(Boolean).join(" · "), sideEvent.cover_url) : ""}
@@ -2786,7 +2891,7 @@ function adminEntities(divisions, bands){
         ["No site", sh => sh.published ? "Sim" : "Escondida"]
       ],
       nameOf: sh => sh.name },
-    { id:"youtube_channels", tab:"Canais do YouTube", table:"youtube_channels", singular:"canal", updatedAt:true,
+    { id:"youtube_channels", tab:"YouTube", table:"youtube_channels", singular:"canal", updatedAt:true,
       intro:"Cadastre os canais do YouTube que cobrem a cena: tema, sobre, link do canal e contatos. O logotipo entra pelo link da imagem.",
       order:"name.asc", empty:"Nenhum canal cadastrado ainda.",
       fields:[
@@ -2899,9 +3004,9 @@ function adminEntities(divisions, bands){
         ["No site", m => m.published ? "Sim" : "Escondido"]
       ],
       nameOf: m => m.title },
-    { id:"store_products", tab:"Loja", table:"store_products", singular:"produto da loja", updatedAt:true,
-      intro:"Produtos da Loja do Bunker: até 5 fotos (um link por linha), preço em reais (ex.: 59,90), tamanhos e cores separados por vírgula. Ligue o pedido pelo WhatsApp e/ou o botão Comprar/Pagar conforme o produto.",
-      order:"created_at.desc", empty:"Nenhum produto na loja ainda.",
+    { id:"store_products", tab:"UB Merch", table:"store_products", singular:"produto da UB Merch", updatedAt:true,
+      intro:"Produtos da UB Merch: até 5 fotos (um link por linha), preço em reais (ex.: 59,90), tamanhos e cores separados por vírgula. Ligue o pedido pelo WhatsApp e/ou o botão Comprar/Pagar conforme o produto.",
+      order:"created_at.desc", empty:"Nenhum produto na UB Merch ainda.",
       fields:[
         { key:"name", label:"Nome do produto", type:"text", required:true },
         { key:"product_type", label:"Tipo de produto", type:"text", required:true, placeholder:"Ex.: Camiseta, CD, Vinil, Patch…" },
@@ -2913,7 +3018,7 @@ function adminEntities(divisions, bands){
         { key:"colors", label:"Cores — separadas por vírgula (opcional)", type:"csv", placeholder:"Ex.: Preto, Branco" },
         { key:"whatsapp_enabled", label:"Pedido pelo WhatsApp", type:"bool",
           options:[["true","Ligado — mostra o botão de pedido"],["false","Desligado"]] },
-        { key:"whatsapp_number", label:"WhatsApp da loja (com DDD)", type:"tel", placeholder:"Ex.: 11 90000-0000" },
+        { key:"whatsapp_number", label:"WhatsApp da UB Merch (com DDD)", type:"tel", placeholder:"Ex.: 11 90000-0000" },
         { key:"payment_enabled", label:"Botão Comprar / Pagar", type:"bool",
           options:[["true","Ligado — mostra o botão de pagamento"],["false","Desligado"]] },
         { key:"payment_url", label:"Link de pagamento (Mercado Pago/Pix)", type:"url", placeholder:"https://…" },
@@ -2929,7 +3034,7 @@ function adminEntities(divisions, bands){
       ],
       nameOf: p => p.name },
     { id:"catalogs", tab:"Catálogos", table:"catalogs", singular:"catálogo",
-      intro:"Catálogos da loja para abrir/baixar: título, descrição, link do arquivo e capa.",
+      intro:"Catálogos da UB Merch para abrir/baixar: título, descrição, link do arquivo e capa.",
       order:"created_at.desc", empty:"Nenhum catálogo cadastrado ainda.",
       fields:[
         { key:"title", label:"Título do catálogo", type:"text", required:true },
@@ -3391,12 +3496,12 @@ const ROUTE_TITLES = {
   "blogs-revistas": "Blogs/Revistas", publicacao: "Blogs/Revistas",
   estudios: "Estúdios", estudio: "Estúdios",
   gravadoras: "Gravadoras", gravadora: "Gravadoras",
-  canais: "Canais do YouTube", canal: "Canais do YouTube",
+  canais: "YouTube", canal: "YouTube",
   eventos: "Shows e eventos", evento: "Shows e eventos",
   lojas: "Lojas", "loja-parceira": "Lojas",
   encontros: "Encontros", encontro: "Encontros",
   colaboradores: "Colaboradores", projetos: "Projetos colaborativos",
-  loja: "Loja", produto: "Loja",
+  loja: "UB Merch", produto: "UB Merch",
   comunidades: "Redes Sociais", "redes-sociais": "Redes Sociais",
   arquivos: "Arquivos", "bem-vindo": "Bem-vindo ao bunker",
   entrar: "Entrar", cadastrar: "Cadastrar", admin: "Painel admin",
@@ -3480,9 +3585,12 @@ function paginateLists(){
       box.dataset.pgSig = sig;
       if(cards.length <= 12){ cards.forEach(c => c.style.display = ""); continue; }
       const totalPages = Math.ceil(cards.length / 12);
-      let page = Number(box.dataset.page || 1);
+      let page = Number(box.dataset.page || listState(id).page || 1);
       if(page > totalPages) page = totalPages;
+      if(page < 1) page = 1;
       box.dataset.page = page;
+      listState(id).page = page;
+      saveListStates();
       cards.forEach((c, i) =>
         c.style.display = (i >= (page - 1) * 12 && i < page * 12) ? "" : "none");
       const nav = document.createElement("nav");
@@ -3505,11 +3613,8 @@ function paginateLists(){
   }finally{ paginating = false; }
 }
 new MutationObserver(() => {
-  /* lista refeita (busca/filtro/página nova): volta para a página 1 */
-  for(const id of PAGINATED_LISTS){
-    const box = document.getElementById(id);
-    if(box && !box.querySelector(".pagination")) delete box.dataset.page;
-  }
+  /* A página guardada é respeitada; quem muda busca/filtro volta
+     para a página 1 no bindListState. */
   paginateLists();
 }).observe(app, { childList:true, subtree:true });
 
