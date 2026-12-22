@@ -276,13 +276,14 @@ a.social-item:hover{border-color:var(--accent)}
 .footer-panel{border-left:1px solid var(--border);border-right:1px solid var(--border);
   border-bottom:1px solid var(--border);padding:2rem 1rem}
 @media(min-width:640px){.footer-panel{padding-left:2rem;padding-right:2rem}}
-/* Grade do rodapé: marca + três colunas (Mapa, Documentos e a coluna
-   só do Underground Bunker). No computador a marca fica à esquerda e as
-   três colunas ao lado; abaixo disso as colunas descem para baixo da
-   marca, e no celular ficam duas por linha, com a coluna da UB inteira
-   na linha de baixo (o e-mail oficial cabe sem apertar). */
+/* Grade do rodapé: marca + três colunas na ordem Underground Bunker,
+   Documentos e Mapa. No computador a marca fica à esquerda e as três
+   colunas ao lado, todas com a mesma largura (a do Mapa não é mais
+   larga, para não sobrar espaço grande à direita); abaixo disso as
+   colunas descem para baixo da marca, e no celular a coluna da UB
+   fica inteira na linha de cima, com Documentos e Mapa lado a lado. */
 .footer-flex{display:grid;grid-template-columns:minmax(0,1fr);gap:1.5rem;align-items:start}
-@media(min-width:1024px){.footer-flex{grid-template-columns:22rem minmax(0,1fr);gap:2.5rem}}
+@media(min-width:1024px){.footer-flex{grid-template-columns:20rem minmax(0,1fr);gap:2rem}}
 .footer-motto{font-family:"Barlow Condensed","Barlow",sans-serif;font-size:1.7rem;
   line-height:1.05;font-weight:700;text-transform:uppercase;overflow-wrap:anywhere}
 @media(min-width:640px){.footer-motto{font-size:30px;line-height:1}}
@@ -294,11 +295,11 @@ a.social-item:hover{border-color:var(--accent)}
 .footer-nav{min-width:0}
 .footer-nav-ub{grid-column:1/-1}
 @media(min-width:640px){
-  .footer-navs{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.5fr);gap:1.5rem 2rem}
+  .footer-navs{grid-template-columns:repeat(3,minmax(0,1fr));gap:1.5rem}
   .footer-nav-ub{grid-column:auto}
 }
-.footer-nav-title{font-family:"Barlow Condensed","Barlow",sans-serif;font-size:12px;line-height:16px;
-  font-weight:700;text-transform:uppercase;letter-spacing:.25em;color:var(--mustard)}
+.footer-nav-title{font-family:"Barlow Condensed","Barlow",sans-serif;font-size:11px;line-height:16px;
+  font-weight:700;text-transform:uppercase;letter-spacing:.15em;color:var(--mustard);white-space:nowrap}
 .footer-nav ul{list-style:none;margin:.5rem 0 0;padding:0;display:flex;flex-direction:column;gap:.5rem}
 .footer-nav a{display:inline-flex;align-items:center;gap:.5rem;min-height:44px;
   font-family:"Barlow Condensed","Barlow",sans-serif;font-size:18px;line-height:28px;
@@ -670,7 +671,7 @@ figure:has(>img.review-cover),figure:has(>img.post-cover){text-align:center}
 @media(min-width:640px){.header-logo img{height:7rem;width:7rem}}
 
 .footer-mascara{width:220px;max-width:70vw;height:auto;display:block;margin-top:1rem}
-.footer-mascara{width:340px}
+.footer-mascara{width:min(340px,100%)}
 
 .footer-rights{text-align:center;color:var(--dim);font-size:.85rem;padding:1rem;margin:0;background:#050505}
 .doc-body{color:#fff}
