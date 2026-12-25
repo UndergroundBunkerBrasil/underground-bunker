@@ -2337,3 +2337,7 @@ html{scrollbar-color:#777 #e4e4e4}
 .review-score .score-square{background:#000}
 .hero-figure img[src="assets/logo-oficial.jpg"]{background:#000}
 .division-logo-wrap img.division-logo{background:#000}
+
+/* Título Comunidades e redes alinhado à esquerda (Igor, 2026-12-25):
+   itens continuam distribuídos/centralizados, margens de 40px. */
+.home-arquivo .social-label{width:100%;text-align:left}
