@@ -2466,3 +2466,12 @@ body,.site-header,.site-header.header-collapsed{
   background-position:0 0,0 0;
   background-size:auto,850px 1063px;
 }
+
+/* Textura responsiva (Igor, 2026-12-25): ladrilho proporcional
+   à largura da tela, mantendo a proporção 850x1063 (altura
+   automática). Desktop: tamanho original 850px; celular:
+   reduz junto com a tela (100vw), sem ampliar. Repetição e
+   clareamento de 40% mantidos. */
+body,.site-header,.site-header.header-collapsed{
+  background-size:auto,min(850px,100vw) auto;
+}
