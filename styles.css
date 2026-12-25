@@ -2221,3 +2221,17 @@ html{scrollbar-color:#777 #dcdcdc}
 .home-arquivo .call-panel .btn-hero-ghost{
   background:transparent;color:#f2f2f2;border:2px solid #f2f2f2}
 .home-arquivo .call-panel .btn-hero-ghost:hover{background:rgba(255,255,255,.14)}
+
+/* Procurar só com lupa + e-mail cabendo no celular (Igor, 2026-12-25) */
+.header-search button{display:inline-flex;align-items:center;justify-content:center;
+  padding:.3rem .65rem;line-height:0}
+.header-search button svg{display:block;flex:0 0 auto}
+.social-bar,.social-flex,.social-list{min-width:0;max-width:100%}
+.social-list li{max-width:100%;min-width:0}
+.social-item{max-width:100%;box-sizing:border-box}
+.social-item span{min-width:0;white-space:nowrap}
+.social-item[href^="mailto:"]{font-size:clamp(10.5px,3.3vw,14px);letter-spacing:0}
+@media(max-width:640px){
+  .social-list{width:100%}
+  .social-item[href^="mailto:"]{width:100%;padding-left:.55rem;padding-right:.55rem}
+}
