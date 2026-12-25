@@ -2347,3 +2347,18 @@ html{scrollbar-color:#777 #e4e4e4}
    dele. A borda grossa do box do corpo continua. */
 .site-header{border-bottom:none;box-shadow:none}
 .header-hazard{display:none;height:0}
+
+/* Fundo do menu principal igual ao do corpo (Igor, 2026-12-25):
+   mesmo tom claro #e4e4e4 e mesma textura fotocópia do body,
+   inclusive com o topo recolhido. background-attachment:fixed
+   mantém a textura alinhada/estável na barra fixa ao rolar. */
+.site-header,.site-header.header-collapsed{
+  background-color:#e4e4e4;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)' opacity='0.16'/%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='700' height='700'%3E%3Cfilter id='v'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.22 0.006' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='700' height='700' filter='url(%23v)' opacity='0.12'/%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='700' height='700'%3E%3Cfilter id='h'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.006 0.20' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='700' height='700' filter='url(%23h)' opacity='0.09'/%3E%3C/svg%3E");
+  background-size:240px 240px,700px 700px,700px 700px;
+  background-attachment:fixed;
+  border-bottom:none;box-shadow:none;backdrop-filter:none;
+}
