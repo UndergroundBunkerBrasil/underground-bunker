@@ -2243,3 +2243,15 @@ html{scrollbar-color:#777 #dcdcdc}
 .home-arquivo .social-list{justify-content:center;margin-left:auto;margin-right:auto}
 .home-arquivo .social-item{justify-content:center;text-align:center}
 .home-arquivo .social-note{text-align:center}
+
+/* Comunidades e redes ocupando o box, margens de 40px (Igor, 2026-12-25) */
+.home-arquivo .social-bar{width:100%;box-sizing:border-box;padding-left:40px;padding-right:40px}
+.home-arquivo .social-flex{width:100%}
+.home-arquivo .social-list{display:grid;grid-template-columns:1fr 1fr 1fr 2fr;gap:.5rem;width:100%}
+.home-arquivo .social-list li{min-width:0}
+.home-arquivo .social-item{width:100%;box-sizing:border-box;justify-content:center}
+@media(max-width:640px){
+  .home-arquivo .social-bar{padding-left:16px;padding-right:16px}
+  .home-arquivo .social-list{grid-template-columns:1fr 1fr}
+  .home-arquivo .social-list li:last-child{grid-column:1/-1}
+}
