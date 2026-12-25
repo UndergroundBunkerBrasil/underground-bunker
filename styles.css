@@ -1944,3 +1944,16 @@ input[type="file"]{background:#e2e2e2;color:#111;border:2px dashed #111}
 .review-score .rating-num{color:#e30613!important;font-weight:700}
 .review-score .rating-icon:not(.rating-icon-off){filter:brightness(0) saturate(100%) invert(12%) sepia(96%) saturate(6500%) hue-rotate(352deg) brightness(92%) contrast(112%)}
 .review-score .rating-icon-off{filter:grayscale(1) brightness(1.6);opacity:.28}
+
+/* Imagens de conteúdo originais/coloridas (Igor, 2026-12-25):
+   capa, foto e demais imagens que não são do layout sem filtro.
+   Cinza só nos elementos do layout (selos, logo do topo, bomba). */
+img{filter:none}
+.header-logo img,img.seal,.score-seal img,.side-seal img,.doc-bomba,
+.footer-brand img,.footer img[src*="selo"],.footer img[src*="mascara"]{
+  filter:grayscale(1) contrast(1.08)}
+.division-logo-wrap img.division-logo{filter:none}
+.video-wrap iframe{filter:none}
+.review-score .rating-icon:not(.rating-icon-off){filter:brightness(0) saturate(100%) invert(12%) sepia(96%) saturate(6500%) hue-rotate(352deg) brightness(92%) contrast(112%)}
+.review-score .rating-icon-off{filter:grayscale(1) brightness(1.6);opacity:.28}
+.rating-icon-off{filter:grayscale(1)}
