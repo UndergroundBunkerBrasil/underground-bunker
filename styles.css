@@ -2235,3 +2235,11 @@ html{scrollbar-color:#777 #dcdcdc}
   .social-list{width:100%}
   .social-item[href^="mailto:"]{width:100%;padding-left:.55rem;padding-right:.55rem}
 }
+
+/* Comunidades e redes centralizado no box preto da home (Igor, 2026-12-25) */
+.home-arquivo .social-bar{text-align:center}
+.home-arquivo .social-flex{justify-content:center;text-align:center}
+.home-arquivo .social-label{width:100%;text-align:center}
+.home-arquivo .social-list{justify-content:center;margin-left:auto;margin-right:auto}
+.home-arquivo .social-item{justify-content:center;text-align:center}
+.home-arquivo .social-note{text-align:center}
