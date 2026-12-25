@@ -2427,3 +2427,28 @@ html{scrollbar-color:#888 #ffffff}
 .hero-figure img[src="assets/logo-oficial.jpg"]{background:#000}
 .division-logo-wrap img.division-logo{background:#000}
 .back-to-top{background:#111;color:#f2f2f2;opacity:1}
+
+/* Textura enviada por Igor (2026-12-25): branco com sujeira preta
+   de toner (assets/textura-fundo-branco-toner.jpg, ladrilho sem
+   emenda a partir da imagem enviada). Site inteiro, menu incluso.
+   PARA REVERTER: apagar este bloco final inteiro. */
+:root{--bg:#ffffff}
+html,body{background-color:#ffffff;color:#111}
+body,.site-header,.site-header.header-collapsed{
+  background-color:#ffffff;
+  background-image:url("assets/textura-fundo-branco-toner.jpg");
+  background-repeat:repeat;
+  background-position:0 0;
+  background-size:900px auto;
+}
+.site-header,.site-header.header-collapsed{background-attachment:fixed;border-bottom:none;box-shadow:none;backdrop-filter:none}
+.page,.home-arquivo{background:transparent;background-image:none;color:#111}
+/* Exceções pretas intactas */
+.home-arquivo .social-bar,.home-arquivo .manifesto,
+.home-arquivo .steps,.home-arquivo .steps li,.home-arquivo .call-panel{
+  background-color:#000 !important;background-image:none !important;color:#f2f2f2}
+.home-arquivo .social-item{background-color:#000;background-image:none;color:#f2f2f2}
+.review-score{background:#000 !important;color:#f8f8f8}
+.hero-figure img[src="assets/logo-oficial.jpg"]{background:#000}
+.division-logo-wrap img.division-logo{background:#000}
+.back-to-top{background:#111;color:#f2f2f2;opacity:1}
