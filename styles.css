@@ -1942,5 +1942,5 @@ input[type="file"]{background:#e2e2e2;color:#111;border:2px dashed #111}
 
 /* Nota do Bunker: nota e cogumelos vermelhos (Igor, 2026-12-25) */
 .review-score .rating-num{color:#e30613!important;font-weight:700}
-.review-score .rating-icon{filter:invert(9%) sepia(96%) saturate(6000%) hue-rotate(352deg) brightness(95%) contrast(110%)}
+.review-score .rating-icon:not(.rating-icon-off){filter:brightness(0) saturate(100%) invert(12%) sepia(96%) saturate(6500%) hue-rotate(352deg) brightness(92%) contrast(112%)}
 .review-score .rating-icon-off{filter:grayscale(1) brightness(1.6);opacity:.28}
