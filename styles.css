@@ -2429,18 +2429,18 @@ html{scrollbar-color:#888 #ffffff}
 .back-to-top{background:#111;color:#f2f2f2;opacity:1}
 
 /* Textura enviada por Igor (2026-12-25): branco com sujeira preta
-   de toner (assets/textura-fundo-branco-toner.jpg, imagem original
-   722x698, tamanho natural sem ampliar, replicada como padrão).
+   de toner (assets/textura-fundo-branco-toner-2.jpg, imagem original
+   850x1063, tamanho natural sem ampliar, replicada como padrão).
    Site inteiro, menu incluso.
    PARA REVERTER: apagar este bloco final inteiro. */
 :root{--bg:#ffffff}
 html,body{background-color:#ffffff;color:#111}
 body,.site-header,.site-header.header-collapsed{
   background-color:#ffffff;
-  background-image:url("assets/textura-fundo-branco-toner.jpg");
+  background-image:url("assets/textura-fundo-branco-toner-2.jpg");
   background-repeat:repeat;
   background-position:0 0;
-  background-size:722px 698px;
+  background-size:850px 1063px;
 }
 .site-header,.site-header.header-collapsed{background-attachment:fixed;border-bottom:none;box-shadow:none;backdrop-filter:none}
 .page,.home-arquivo{background:transparent;background-image:none;color:#111}
