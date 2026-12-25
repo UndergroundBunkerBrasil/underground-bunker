@@ -1973,3 +1973,35 @@ fieldset.invite-accept label{display:flex;gap:.7rem;align-items:flex-start;margi
   .main-nav{flex-wrap:nowrap;justify-content:space-between;gap:.25rem clamp(.45rem,1vw,1rem);overflow:visible}
   .main-nav a{flex:0 1 auto;white-space:nowrap;font-size:clamp(11px,1.12vw,14px);letter-spacing:0}
 }
+
+/* Topo redesenhado (Igor, 2026-12-25): logo maior à esquerda,
+   menu à direita do logo em uma linha, Entrar/Cadastrar e
+   Procurar na parte de baixo, Procurar ao lado. */
+.header-inner{align-items:stretch;flex-wrap:nowrap}
+.header-logo{display:flex;align-items:center}
+.header-logo img{height:4.5rem;width:4.5rem}
+.header-right{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:.35rem}
+.header-right .main-nav{max-width:none;margin:0;padding:0}
+.header-bottom{display:flex;align-items:center;gap:.75rem;flex-wrap:wrap}
+.header-bottom .header-actions{margin-left:0}
+.header-search{display:flex;flex:1 1 14rem;max-width:26rem;margin-left:auto}
+.header-search input{flex:1 1 auto;min-width:0;min-height:44px;padding:.45rem .7rem;
+  border:2px solid #111;background:#f0f0f0;color:#111;border-radius:0}
+.header-search button{min-height:44px;padding:.45rem .9rem;border:2px solid #111;
+  background:#b80008;color:#fff;cursor:pointer;text-transform:uppercase}
+.search-result{display:flex;flex-direction:column;gap:.3rem;padding:1rem;color:#111}
+.search-result span{font-size:14px}
+@media(min-width:641px){
+  .header-inner{gap:1.25rem;padding-top:.9rem;padding-bottom:.9rem}
+  .header-logo img{height:6.5rem;width:6.5rem}
+  .header-right .main-nav{flex-wrap:nowrap;justify-content:space-between;overflow:visible}
+  .header-right .main-nav a{white-space:nowrap;font-size:clamp(10.5px,1.05vw,14px)}
+  .header-bottom{flex-wrap:nowrap}
+}
+@media(max-width:640px){
+  .header-inner{gap:.7rem;padding:.6rem .75rem}
+  .header-logo img{height:3.6rem;width:3.6rem}
+  .header-right .main-nav{flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden}
+  .header-right .main-nav a{flex:0 0 auto;white-space:nowrap}
+  .header-search{flex-basis:100%;max-width:none;margin-left:0}
+}

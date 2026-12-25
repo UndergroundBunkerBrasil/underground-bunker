@@ -31,8 +31,7 @@
     <a class="header-logo" href="#/" aria-label="Underground Bunker — início">
       <img src="assets/selo-ub.jpg" alt="Selo circular UB do Underground Bunker">
     </a>
-    <div class="header-actions" id="navAuth"></div>
-  </div>
+    <div class="header-right">
   <nav class="main-nav" id="mainNav" aria-label="Navegação principal">
     <a href="#/" data-nav="inicio">Início</a>
     <a href="#/divisoes" data-nav="divisoes">Divisões</a>
@@ -48,6 +47,16 @@
     <a href="#/encontros" data-nav="encontros">Encontros</a>
     <a href="#/colaboradores" data-nav="colaboradores">Colaboradores</a>
   </nav>
+    <div class="header-bottom">
+      <div class="header-actions" id="navAuth"></div>
+      <form class="header-search" id="headerSearch" role="search">
+        <label class="sr-only" for="headerSearchInput">Procurar no Underground Bunker</label>
+        <input id="headerSearchInput" type="search" placeholder="Procurar…" autocomplete="off">
+        <button type="submit">Procurar</button>
+      </form>
+    </div>
+    </div>
+  </div>
   <div class="hazard-stripes header-hazard" aria-hidden="true"></div>
 </header>
 <main id="conteudo" class="page" tabindex="-1">

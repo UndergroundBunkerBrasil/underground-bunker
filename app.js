@@ -3904,6 +3904,61 @@ function setActiveNav(key){
     });
   }
 }
+
+/* ---------- Procurar (busca global do topo) ---------- */
+async function pageSearch(rawTerm){
+  const term = String(rawTerm || "").trim();
+  setTitle(term ? "Procurar: " + term : "Procurar");
+  if(!term){
+    app.innerHTML = `<section class="section"><h1>Procurar</h1>
+      <p class="empty">Digite no campo Procurar, no topo, o nome de uma banda, gravadora, artista, loja, evento ou postagem.</p></section>`;
+    return;
+  }
+  app.innerHTML = `<section class="section"><h1>Procurar</h1><p class="loading">Procurando “${esc(term)}” no bunker…</p></section>`;
+  const clean = term.replace(/[%_*,()]/g, " ").trim();
+  const pat = encodeURIComponent("*" + clean + "*");
+  const areas = [
+    ["Bandas","bands","name","id,name,genre",r=>"#/banda/"+r.id,r=>r.genre||""],
+    ["Gravadoras","labels","name","id,name,genres,city,state",r=>"#/gravadora/"+r.id,r=>[r.genres,[r.city,r.state].filter(Boolean).join("/")].filter(Boolean).join(" · ")],
+    ["Artistas","artists","name","id,name,style,city,state",r=>"#/artista/"+r.id,r=>[r.style,[r.city,r.state].filter(Boolean).join("/")].filter(Boolean).join(" · ")],
+    ["Estúdios","studios","name","id,name,services,city,state",r=>"#/estudio/"+r.id,r=>[r.services,[r.city,r.state].filter(Boolean).join("/")].filter(Boolean).join(" · ")],
+    ["Produtoras","producers","name","id,name,city,state",r=>"#/produtora/"+r.id,r=>[r.city,r.state].filter(Boolean).join("/")],
+    ["Lojas","shops","name","id,name,products,city,state",r=>"#/loja-parceira/"+r.id,r=>[r.products,[r.city,r.state].filter(Boolean).join("/")].filter(Boolean).join(" · ")],
+    ["Blogs/Revistas","publications","name","id,name,kind,city,state",r=>"#/publicacao/"+r.id,r=>[r.kind,[r.city,r.state].filter(Boolean).join("/")].filter(Boolean).join(" · ")],
+    ["YouTube","youtube_channels","name","id,name,theme",r=>"#/canal/"+r.id,r=>r.theme||""],
+    ["Eventos","events","title","id,title,city,state,event_date",r=>"#/evento/"+r.id,r=>[r.event_date?fmtDate(r.event_date):"",[r.city,r.state].filter(Boolean).join("/")].filter(Boolean).join(" · ")],
+    ["Postagens","posts","title","id,title,category,created_at",r=>"#/post/"+r.id,r=>postCategoryLabel(r.category)]
+  ];
+  const results = await Promise.all(areas.map(async ([label,table,col,sel,href,sub]) => {
+    const rows = await db.list(table,
+      "select=" + sel + "&published=eq.true&" + col + "=ilike." + pat + "&limit=12").catch(() => []);
+    return { label, rows: rows || [], href, sub };
+  }));
+  let divisions = [];
+  try{
+    const all = await getDivisions();
+    const q = term.toLowerCase();
+    divisions = (all || []).filter(d =>
+      (d.name||"").toLowerCase().includes(q) || (d.genre||"").toLowerCase().includes(q));
+  }catch(e){}
+  const total = results.reduce((n,r)=>n+r.rows.length,0) + divisions.length;
+  const group = (label, items) => items.length ? `
+    <h2 class="section-title">${esc(label)}</h2>
+    <div class="grid wide">${items.map(it=>`
+      <a class="card search-result" href="${esc(it.href)}">
+        <strong>${esc(it.title)}</strong>
+        ${it.sub ? `<span>${esc(it.sub)}</span>` : ""}
+      </a>`).join("")}</div>` : "";
+  app.innerHTML = `<section class="section search-page">
+    <h1>Procurar</h1>
+    <p class="count">${total} resultado(s) para “${esc(term)}”</p>
+    ${total ? "" : `<p class="empty">Nada encontrado com esse nome. Confira a escrita ou procure por outro termo.</p>`}
+    ${group("Divisões", divisions.map(d=>({href:"#/divisao/"+encodeURIComponent(d.slug),title:d.name,sub:d.genre||""})))}
+    ${results.map(r=>group(r.label, r.rows.map(row=>({
+      href:r.href(row), title:row.name||row.title||"", sub:r.sub(row)})))).join("")}
+  </section>`;
+}
+
 const ROUTE_TITLES = {
   divisoes: "Divisões", divisao: "Divisões", post: "Divisões",
   bandas: "Bandas", banda: "Bandas",
@@ -3920,7 +3975,7 @@ const ROUTE_TITLES = {
   loja: "UB Merch", produto: "UB Merch",
   contato: "Contato", comunidades: "Contato", "redes-sociais": "Contato",
   arquivos: "Arquivos", "bem-vindo": "Bem-vindo ao bunker",
-  entrar: "Entrar", cadastrar: "Cadastrar", admin: "Painel admin",
+  entrar: "Entrar", cadastrar: "Cadastrar", admin: "Painel admin", procurar: "Procurar", busca: "Procurar",
   "quem-somos": "Quem somos"
 };
 function route(){
@@ -3960,6 +4015,7 @@ function route(){
   else if(head === "produto" && arg){ setActiveNav("loja"); pageProduct(arg); }
   else if(head === "diretorio"){ location.hash = "#/"; }
   else if(head === "convite" || head === "proposta"){ setActiveNav(""); pageInvite(); }
+  else if(head === "procurar" || head === "busca"){ setActiveNav(""); pageSearch(arg ? decodeURIComponent(arg) : ""); }
   else if(head === "contato" || head === "comunidades" || head === "redes-sociais"){ setActiveNav(""); pageContact(); }
   else if(head === "arquivos"){ setActiveNav(""); pageFiles(); }
   else if(head === "bem-vindo"){ setActiveNav(""); pageWelcome(); }
@@ -3982,6 +4038,12 @@ window.addEventListener("scroll", () => {
   backTop.classList.toggle("show", window.scrollY > 320);
 }, { passive:true });
 backTop.addEventListener("click", () => window.scrollTo({ top:0, behavior:"smooth" }));
+const headerSearch = document.getElementById("headerSearch");
+if(headerSearch) headerSearch.addEventListener("submit", ev => {
+  ev.preventDefault();
+  const q = document.getElementById("headerSearchInput").value.trim();
+  if(q) location.hash = "#/procurar/" + encodeURIComponent(q);
+});
 window.addEventListener("hashchange", route);
 
 /* Paginação de 12 por página nas listas (bandas, artistas, gravadoras,
