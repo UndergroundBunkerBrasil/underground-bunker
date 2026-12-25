@@ -2475,3 +2475,123 @@ body,.site-header,.site-header.header-collapsed{
 body,.site-header,.site-header.header-collapsed{
   background-size:auto,min(850px,100vw) auto;
 }
+
+/* Menu do topo responsivo (Igor, 2026-12-25): ajusta ao desktop
+   e ao celular sem estourar a largura. Uma linha sempre: onde os
+   13 itens não cabem, o menu rola na horizontal dentro do topo
+   (sem quebrar e sem empurrar a página). Logo, Entrar/Cadastrar
+   e busca proporcionais à tela. Recolher rápido ao rolar e
+   textura do fundo mantidos (fundo não é tocado aqui). */
+.site-header{max-width:100%}
+.header-inner{width:100%;max-width:none;box-sizing:border-box;min-width:0}
+.header-logo{flex:0 0 auto;min-width:0}
+.header-right{min-width:0;max-width:100%}
+.header-right .main-nav{
+  flex-wrap:nowrap;min-width:0;max-width:100%;
+  overflow-x:auto;overflow-y:hidden;
+  -webkit-overflow-scrolling:touch;scrollbar-width:none;
+  scroll-padding-inline:.5rem}
+.header-right .main-nav::-webkit-scrollbar{display:none}
+.header-right .main-nav a{flex:0 0 auto;white-space:nowrap}
+.header-bottom{min-width:0;max-width:100%}
+.header-bottom .header-actions{flex-wrap:nowrap;min-width:0}
+.header-bottom .nav-user{
+  max-width:8rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.header-bottom .btn-login,.header-bottom .btn-register{white-space:nowrap}
+.header-search{min-width:0}
+.header-search input{flex:1 1 auto;min-width:0;width:100%}
+.header-search button{flex:0 0 auto}
+.site-header,.header-inner,.header-logo img,.header-bottom,.header-right{
+  transition:none !important}
+.site-header.header-collapsed .header-bottom{display:none}
+
+/* Desktop largo: como aprovado (logo grande, 50px das bordas,
+   menu em uma linha distribuído). Rolagem interna só como
+   segurança se a janela estreitar. */
+@media(min-width:1200px){
+  .header-inner{gap:1.25rem;padding-left:50px;padding-right:50px}
+  .header-logo img{height:8.5rem;width:8.5rem}
+  .header-right .main-nav{justify-content:space-between;gap:.25rem clamp(.5rem,.8vw,1rem)}
+  .header-right .main-nav a{font-size:clamp(11px,.95vw,14px)}
+  .site-header.header-collapsed .header-logo img{height:3.4rem;width:3.4rem}
+}
+
+/* Desktop menor / notebook: logo e margens encolhem junto com a
+   tela, fonte do menu proporcional, uma linha. */
+@media(min-width:900px) and (max-width:1199px){
+  .header-inner{
+    gap:clamp(.75rem,1.5vw,1.25rem);
+    padding-left:clamp(20px,3.5vw,50px);
+    padding-right:clamp(20px,3.5vw,50px)}
+  .header-logo img{
+    height:clamp(5.5rem,9vw,8.5rem);width:clamp(5.5rem,9vw,8.5rem)}
+  .header-right .main-nav{
+    justify-content:space-between;gap:.25rem clamp(.45rem,.7vw,.85rem)}
+  .header-right .main-nav a{font-size:clamp(10.5px,1.02vw,12.5px)}
+  .header-bottom{flex-wrap:nowrap}
+  .header-search{flex:1 1 10rem;max-width:22rem}
+  .site-header.header-collapsed .header-logo img{height:3rem;width:3rem}
+}
+
+/* Tablet e janela estreita: logo menor, menu em uma linha com
+   rolagem horizontal, Entrar/Cadastrar e busca na mesma linha
+   abaixo, busca encolhendo sem estourar. */
+@media(min-width:641px) and (max-width:899px){
+  .header-inner{
+    gap:clamp(.65rem,2vw,1rem);
+    padding:.65rem clamp(14px,2.5vw,24px)}
+  .header-logo img{
+    height:clamp(3.8rem,10vw,5.5rem);width:clamp(3.8rem,10vw,5.5rem)}
+  .header-right .main-nav{justify-content:flex-start;gap:.25rem 1rem}
+  .header-right .main-nav a{
+    font-size:clamp(11.5px,1.7vw,13.5px);min-height:40px}
+  .header-bottom{flex-wrap:nowrap;gap:.5rem}
+  .header-search{flex:1 1 auto;max-width:none;margin-left:0}
+  .site-header.header-collapsed .header-logo img{height:2.8rem;width:2.8rem}
+  .site-header.header-collapsed .header-inner{
+    padding-top:.3rem;padding-bottom:.3rem}
+}
+
+/* Celular: logo + menu rolável na primeira linha; Entrar/
+   Cadastrar e busca descem para a largura toda do topo (não
+   ficam presos na coluna ao lado do logo). */
+@media(max-width:640px){
+  .header-inner{
+    display:grid;grid-template-columns:auto minmax(0,1fr);
+    grid-template-areas:"logo nav" "bottom bottom";
+    align-items:center;column-gap:.6rem;row-gap:.45rem;
+    padding:.55rem .65rem}
+  .header-logo{grid-area:logo}
+  .header-logo img{
+    height:clamp(2.9rem,13vw,4rem);width:clamp(2.9rem,13vw,4rem)}
+  .header-right{display:contents}
+  .header-right .main-nav{
+    grid-area:nav;justify-content:flex-start;gap:.25rem .95rem;
+    padding:0 0 .15rem}
+  .header-right .main-nav a{font-size:13px;min-height:38px}
+  .header-bottom{
+    grid-area:bottom;display:flex;flex-wrap:wrap;
+    align-items:center;gap:.45rem;width:100%}
+  .header-bottom .header-actions{gap:.35rem}
+  .header-bottom .btn-login,.header-bottom .btn-register{
+    min-height:38px;padding:.25rem .55rem;font-size:12px}
+  .header-search{
+    flex:1 1 9rem;max-width:none;margin-left:0}
+  .header-search input{min-height:38px;font-size:16px}
+  .header-search button{min-height:38px;padding:.3rem .6rem}
+  .site-header.header-collapsed .header-inner{
+    padding-top:.3rem;padding-bottom:.3rem;row-gap:0}
+  .site-header.header-collapsed .header-logo img{height:2.4rem;width:2.4rem}
+}
+
+/* Celular bem estreito: tudo um pouco menor, sem apertar. */
+@media(max-width:380px){
+  .header-inner{padding-left:.55rem;padding-right:.55rem;column-gap:.5rem}
+  .header-logo img{height:2.75rem;width:2.75rem}
+  .header-right .main-nav{gap:.25rem .8rem}
+  .header-right .main-nav a{font-size:12.5px}
+  .header-bottom .btn-login,.header-bottom .btn-register{
+    padding:.25rem .45rem;font-size:11.5px}
+  .header-bottom .nav-user{max-width:5.5rem}
+  .site-header.header-collapsed .header-logo img{height:2.2rem;width:2.2rem}
+}
