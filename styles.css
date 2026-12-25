@@ -2178,3 +2178,46 @@ html{scrollbar-color:#777 #dcdcdc}
 /* Legenda do cogumelo um pouco mais perto da imagem, sem encostar (Igor, 2026-12-25) */
 .home-arquivo .hero-figure figcaption.arq-anexo,
 .hero-figure figcaption{margin-top:.5rem}
+
+/* Boxes pretos da home (Igor, 2026-12-25): Comunidades e redes,
+   “Mas abaixo dessa superfície...” (manifesto), Como funciona
+   (escolha a divisão / cadastre-se e entre / leia, comente, colabore)
+   e chamada aberta (“Se você entende que o underground...”).
+   Fundo preto, texto claro legível, X vermelho mantido. */
+.home-arquivo .social-bar,
+.home-arquivo .manifesto,
+.home-arquivo .steps,
+.home-arquivo .steps li,
+.home-arquivo .call-panel{
+  background-color:#000;background-image:none;color:#f2f2f2;border-color:#000}
+/* 1) Comunidades e redes */
+.home-arquivo .social-label{color:#f2f2f2}
+.home-arquivo .social-note{color:#ddd}
+.home-arquivo .social-item{
+  background-color:#000;background-image:none;
+  border:1.5px solid #f2f2f2;color:#f2f2f2}
+.home-arquivo a.social-item:hover{
+  background-color:#262626;border-color:#e30613;color:#fff}
+/* 2) “Mas abaixo dessa superfície...” — X vermelho mantido, mais
+   vivo para continuar visível sobre o preto */
+.home-arquivo .manifesto{border-left-color:#000}
+.home-arquivo .manifesto p{color:#f2f2f2}
+.home-arquivo .manifesto footer{color:#e8e8e8}
+.home-arquivo .manifesto .big-x::before,
+.home-arquivo .manifesto .big-x::after{
+  background:#e30613;box-shadow:.14rem .1rem rgba(227,6,19,.30)}
+/* 3) Como funciona — filete fino entre as três partes */
+.home-arquivo .steps{background-color:#444;border-color:#000}
+.home-arquivo .steps li{background-color:#000;background-image:none}
+.home-arquivo .step-n{color:#e30613;text-shadow:none}
+.home-arquivo .steps h3{color:#f2f2f2}
+.home-arquivo .steps p{color:#ddd}
+/* 4) Chamada aberta — botões invertidos para ler sobre o preto */
+.home-arquivo .call-panel p{color:#f2f2f2}
+.home-arquivo .call-panel::after{-webkit-text-stroke-color:rgba(255,255,255,.22)}
+.home-arquivo .call-panel .btn-hero-primary{
+  background:#f2f2f2;color:#000;border:2px solid #f2f2f2}
+.home-arquivo .call-panel .btn-hero-primary:hover{background:#d9d9d9}
+.home-arquivo .call-panel .btn-hero-ghost{
+  background:transparent;color:#f2f2f2;border:2px solid #f2f2f2}
+.home-arquivo .call-panel .btn-hero-ghost:hover{background:rgba(255,255,255,.14)}
