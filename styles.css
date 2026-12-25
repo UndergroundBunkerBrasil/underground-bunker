@@ -2255,3 +2255,85 @@ html{scrollbar-color:#777 #dcdcdc}
   .home-arquivo .social-list{grid-template-columns:1fr 1fr}
   .home-arquivo .social-list li:last-child{grid-column:1/-1}
 }
+
+/* Mesmo fundo claro no site inteiro (Igor, 2026-12-25): nenhum box
+   com fundo mais escuro que o fundo geral. Cartões, painéis, laterais,
+   rodapé, admin, formulários, tabelas, documentos e demais superfícies
+   ficam transparentes sobre o mesmo fundo claro contínuo do body
+   (#e4e4e4 com a textura clara), texto escuro legível.
+   EXCEÇÕES pretas pedidas por Igor, mantidas: Comunidades e redes,
+   “Mas abaixo dessa superfície...”, Como funciona e Chamada aberta
+   (home), Nota do Bunker, rabiscos das divisões e a imagem do
+   cogumelo com fundo preto. Acentos vermelhos (lupa, X, hero) ficam. */
+:root{
+  --bg:#e4e4e4; --surface:transparent; --surface-2:transparent;
+  --panel:transparent; --panel2:transparent;
+  --text:#111111; --dim:#2b2b2b; --muted:#2b2b2b; --border:#111111;
+}
+html,body{background-color:#e4e4e4;color:#111}
+.page,.home-arquivo{background:transparent;background-image:none;color:#111}
+.site-header{background-color:#e4e4e4;background-image:none;color:#111}
+/* Superfícies/boxes: mesmo fundo do site (transparente sobre o body) */
+.social-bar,.manifesto,.steps,.steps li,.step,.division-card,.post-card,
+.card,.panel,.comment,.filters,.callout-panel,.call-panel,.faq-list,
+.faq-list details,.doc-section,.doc-index,.doc-table,.doc-callout,
+.download-item,.side-widget,.side-ad-box,.error-box,.skeleton-card,
+.footer,.footer-panel,.footer-rights,.ficha-tecnica,.post-veredito,
+.post-body-card,.post-quick,.contact-direct,.form,.table-wrap,
+.invite-contract,fieldset.invite-accept,.arq-report,.admin-section,
+.search-result,.empty,.empty-note,.loading,.review-sidebar .social-bar,
+.home-arquivo .division-card,.home-arquivo .post-card,
+.home-arquivo .callout-panel,.home-arquivo .faq-list details,
+.home-arquivo .error-box,.home-arquivo .arq-report{
+  background:transparent !important;background-image:none !important;color:#111}
+.post-card:hover,a.card:hover,.division-card:hover,
+.home-arquivo .division-card:hover,.home-arquivo .post-card:hover{
+  background:transparent !important;background-image:none !important}
+/* Rodapé e laterais: texto escuro sobre o fundo claro */
+.footer,.footer-panel,.footer-rights,.side-widget{color:#111}
+.footer-sub,.footer-nav a,.side-post small,.side-slogan small,
+.side-tags,.side-ad-box{color:#222}
+/* Formulários, admin, campos e tabelas no mesmo fundo */
+input,select,textarea,input[type="file"],.header-search input{
+  background:transparent;background-image:none;color:#111}
+th,td,.table-wrap table,.doc-table th,.doc-table td{color:#111}
+label,.filters label,.form label{color:#222}
+/* Botões e chips claros com texto escuro (sem box preto) */
+.btn-hero-primary,.btn,.btn-register,.chip,.chip.active,
+.admin-tabs .chip.active,.back-link,.back-btn a,.btn-login,
+.social-item,.back-to-top,.lightbox-close,.skip-link,
+.review-badge,.heading-no,.share-wa,.share-fb,.share-tg,.marker{
+  background:transparent;background-image:none;color:#111}
+.btn-hero-primary,.btn,.btn-register{border:2px solid #111}
+.btn-hero-primary:hover,.btn:hover,.btn-hero-ghost:hover,.btn.ghost:hover,
+a.social-item:hover,.back-link:hover,.back-btn a:hover{
+  background:transparent;background-image:none;color:#000}
+.chip.active,.admin-tabs .chip.active{border:2px solid #b80008}
+/* Áreas de imagem/vídeo e esqueletos no mesmo tom claro */
+.post-media,.card img.cover,.hero-img,.video-wrap,.gallery img,
+.artist-gallery .gallery-item,.card img.cover.label-logo,
+img.hero-img.label-logo,.hero-img.event-poster,
+.post-media.sample-media img,img.img-fallback,
+.post-media-empty img,.card img.cover.cover-empty,
+.skeleton-block,.skeleton-line,.skeleton-line-mid,.skeleton-line-short{
+  background:#e4e4e4;background-image:none}
+.lightbox{background:rgba(228,228,228,.96)}
+.lightbox img{background:#e4e4e4}
+.hazard-stripes,.stripes-red{background-image:none}
+::-webkit-scrollbar-track{background:#e4e4e4}
+html{scrollbar-color:#777 #e4e4e4}
+/* EXCEÇÕES pretas (reafirmadas depois da regra geral) */
+.home-arquivo .social-bar,.home-arquivo .manifesto,
+.home-arquivo .steps,.home-arquivo .steps li,.home-arquivo .call-panel{
+  background-color:#000 !important;background-image:none !important;color:#f2f2f2}
+.home-arquivo .social-item{
+  background-color:#000;background-image:none;color:#f2f2f2}
+.home-arquivo a.social-item:hover{background-color:#262626;color:#fff}
+.home-arquivo .call-panel .btn-hero-primary{
+  background:#f2f2f2;color:#000;border:2px solid #f2f2f2}
+.home-arquivo .call-panel .btn-hero-ghost{
+  background:transparent;color:#f2f2f2;border:2px solid #f2f2f2}
+.review-score{background:#000 !important;color:#f8f8f8}
+.review-score .score-square{background:#000}
+.hero-figure img[src="assets/logo-oficial.jpg"]{background:#000}
+.division-logo-wrap img.division-logo{background:#000}
