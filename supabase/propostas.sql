@@ -6,13 +6,15 @@ create table if not exists public.proposals (
   id bigint generated always as identity primary key,
   kind text not null check (kind in ('banda','gravadora','produtora','artista','loja','estudio','canal','publicacao','evento')),
   name text not null, contact_name text, city text, state text,
-  description text, links text, contact text,
+  description text, links text, contact text, direct_contact text, products text,
   logo_path text, photo_path text, file_paths text,
   accepted boolean not null default false check (accepted = true),
   status text not null default 'nova' check (status in ('nova','aproveitada','descartada')),
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
+alter table public.proposals add column if not exists direct_contact text;
+alter table public.proposals add column if not exists products text;
 alter table public.proposals enable row level security;
 drop policy if exists "proposals public insert" on public.proposals;
 create policy "proposals public insert" on public.proposals
