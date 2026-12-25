@@ -2111,3 +2111,6 @@ html{scrollbar-color:#777 #dcdcdc}
 
 /* Legenda do cogumelo clara sobre o preto (Igor, 2026-12-25) */
 .home-arquivo .hero-figure figcaption.arq-anexo{color:#f8f8f8;background:#000;margin-top:1.4rem;padding-bottom:.6rem}
+
+/* Borda do box do corpo mais grossa nos quatro lados (Igor, 2026-12-25) */
+.page,.home-arquivo{border:5px solid #000}
