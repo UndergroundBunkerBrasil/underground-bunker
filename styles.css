@@ -2105,3 +2105,6 @@ html{scrollbar-color:#777 #dcdcdc}
 .home-arquivo .hero-figure,.hero-figure{background:#000}
 .hero-figure img[src="assets/logo-oficial.jpg"]{filter:none;background:#000}
 .hero-figure figcaption{color:#f8f8f8}
+
+/* Espaço entre cogumelo e legenda (Igor, 2026-12-25) */
+.hero-figure figcaption{margin-top:1.4rem;padding-bottom:.6rem}
