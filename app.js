@@ -514,7 +514,7 @@ async function pageHome(){
     <p class="hero-kicker animate-rise">Central de Comando · Música underground</p>
     <div class="hero-grid">
       <div class="animate-rise" style="min-width:0">
-        <h1>A superfície<br>desaba.<br><span style="color:var(--accent)">O bunker</span><br>se organiza.</h1>
+        <h1><span class="hero-red">A superfície<br>desaba.</span><br><span class="hero-black">O bunker<br>se organiza.</span></h1>
         <p class="hero-tagline">${about}</p>
         <div class="hero-buttons">
           <a class="btn-hero-primary" href="#/divisoes">Escolha a divisão ↓</a>

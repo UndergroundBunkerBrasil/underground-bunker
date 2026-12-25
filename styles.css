@@ -2040,3 +2040,9 @@ fieldset.invite-accept label{display:flex;gap:.7rem;align-items:flex-start;margi
   .header-bottom .btn-login,.header-bottom .btn-register,
   .header-search input,.header-search button{min-height:38px}
 }
+
+/* Hero: superfície vermelha, bunker preto, sem sombra (Igor, 2026-12-25) */
+.home-arquivo .hero h1{color:#111;text-shadow:none}
+.home-arquivo .hero h1 .hero-red{color:#b80008;text-shadow:none}
+.home-arquivo .hero h1 .hero-black{color:#111;text-shadow:none}
+.home-arquivo .hero h1::before,.home-arquivo .hero h1::after{display:none}
