@@ -401,11 +401,16 @@ const DIVISION_LOGOS = {
   "veyrun-crypts-division": "assets/veyrun-crypts-division-logo.jpg",
   "space-caravan-division": "assets/space-caravan-division-logo.jpg"
 };
+/* Logos das divisões (Igor, 2026-12-24): o logotipo original continua,
+   inteiro e legível; só o rabisco de marcador preto estilo documento
+   censurado da referência, por cima das bordas e ao redor, sem quadro
+   e sem cobrir o nome da logo. */
 function divisionLogoImg(d, cls){
   const logo = DIVISION_LOGOS[d.slug];
-  return logo
-    ? `<img class="${cls} division-logo" src="${logo}" alt="Logo ${esc(d.name)}" loading="lazy">`
-    : `<img class="${cls}" src="assets/selo-ub.jpg" alt="" aria-hidden="true" loading="lazy">`;
+  if(!logo) return `<img class="${cls}" src="assets/selo-ub.jpg" alt="" aria-hidden="true" loading="lazy">`;
+  const order = Object.keys(DIVISION_LOGOS).indexOf(d.slug);
+  const variant = (order >= 0 ? order : 0) % 4;
+  return `<span class="${cls} division-logo-wrap dlw-v${variant}"><img class="division-logo" src="${logo}" alt="Logo ${esc(d.name)}" loading="lazy"><span class="dlw-bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span></span>`;
 }
 function divisionCard(d){
   return `<a class="division-card" href="#/divisao/${esc(d.slug)}">
@@ -494,7 +499,18 @@ async function pageHome(){
   ];
   const about = "O Underground Bunker é um coletivo cultural subterrâneo criado para abrigar, organizar e preservar a música underground, reunindo comunidade, arquivo, identidade e ação cultural fora da superfície convencional.";
   app.innerHTML = `
+  <div class="home-arquivo">
+  <div class="arq-sheet-head" aria-hidden="true"><span>UB/ARQ · Nº 0001</span><span>Folha 01</span></div>
   <section class="hero texture-paper">
+    <div class="arq-report" aria-hidden="true">
+      <div><span>1 · Tipo</span><strong>Coletivo cultural subterrâneo</strong></div>
+      <div><span>2 · Código</span><strong>UB-CENTRAL-00</strong></div>
+      <div><span>3 · Setor</span><strong>Música underground</strong></div>
+      <div><span>4 · Localização</span><strong>Abaixo da superfície convencional</strong></div>
+      <div><span>5 · Frentes</span><strong>16 divisões por gênero</strong></div>
+      <div><span>Estado</span><strong>ATIVO · Alistamento ABERTO</strong></div>
+    </div>
+    <p class="arq-stamp" aria-hidden="true">Classificação: subterrânea</p>
     <p class="hero-kicker animate-rise">Central de Comando · Música underground</p>
     <div class="hero-grid">
       <div class="animate-rise" style="min-width:0">
@@ -508,6 +524,7 @@ async function pageHome(){
       </div>
       <figure class="hero-figure animate-rise">
         <img src="assets/logo-oficial.jpg" alt="Logotipo oficial do Underground Bunker: cogumelo nuclear sobre o nome Underground Bunker">
+        <figcaption class="arq-anexo">Anexo A · Registro visual — emblema oficial do bunker · Origem: Arquivo central (UB-00)</figcaption>
       </figure>
     </div>
     <div class="marquee" aria-hidden="true"><div class="marquee-track animate-marquee">${chunk}${chunk}</div></div>
@@ -515,6 +532,7 @@ async function pageHome(){
 
   <div class="social-wrap">${communityLinks(settings)}</div>
 
+  <div class="arq-sheet-head" aria-hidden="true"><span>Departamento de Arquivo Subterrâneo</span><span>UB/ARQ · Nº 0002 · Folha 02</span></div>
   <section id="manifesto" class="section">
     ${sectionHead("01","O que somos?")}
     <div class="about-grid">
@@ -530,6 +548,7 @@ async function pageHome(){
     </div>
   </section>
 
+  <div class="arq-sheet-head" aria-hidden="true"><span>Departamento de Arquivo Subterrâneo</span><span>UB/ARQ · Nº 0003 · Folha 03</span></div>
   <section class="section">
     ${sectionHead("02","Como funciona")}
     <ol class="steps">
@@ -537,6 +556,7 @@ async function pageHome(){
     </ol>
   </section>
 
+  <div class="arq-sheet-head" aria-hidden="true"><span>Departamento de Arquivo Subterrâneo</span><span>UB/ARQ · Nº 0004 · Folha 04</span></div>
   <section class="section" id="mapa">
     ${sectionHead("03","Escolha a divisão que quer fazer parte","Mapa do Bunker: uma divisão para cada frente, cada uma com suas postagens, vídeos e comentários.")}
     ${loadError ? errorBox(loadError) :
@@ -544,6 +564,7 @@ async function pageHome(){
         : `<p class="empty-note">As divisões ainda não foram carregadas. Tente recarregar a página.</p>`)}
   </section>
 
+  <div class="arq-sheet-head" aria-hidden="true"><span>Departamento de Arquivo Subterrâneo</span><span>UB/ARQ · Nº 0005 · Folha 05</span></div>
   <section class="section" aria-label="Últimas postagens">
     ${sectionHead("04","Últimas do bunker")}
     ${loadError ? "" : (posts.length
@@ -551,23 +572,24 @@ async function pageHome(){
       : `<p class="empty-note">Ainda não há postagens publicadas. As primeiras frentes estão se organizando — volte em breve.</p>`)}
   </section>
 
+  <div class="arq-sheet-head" aria-hidden="true"><span>Departamento de Arquivo Subterrâneo</span><span>UB/ARQ · Nº 0006 · Folha 06</span></div>
   <section class="section" aria-label="Assessoria de bandas">
     <div class="callout-panel texture-paper">
-      <p class="callout-kicker">Assessoria de bandas</p>
+      <p class="callout-kicker"><span class="arq-anexo-tag">Anexo C</span> Assessoria de bandas</p>
       <h2>Bandas</h2>
       <p class="callout-text">Página de divulgação de cada banda: fotos, biografia, press kit, contatos diretos e uma faixa para ouvir. Gostou do som? Apoie a cena e compre o álbum direto com a banda.${counts.bands ? ` ${counts.bands} ${counts.bands === 1 ? "banda já está" : "bandas já estão"} no catálogo.` : ""}</p>
       ${sampleGrid(samples.bands, b => "#/banda/" + b.id, b => b.cover_url, b => b.name, b => b.genre || "")}
       <a class="btn-hero-primary" href="#/bandas">Ver as bandas →</a>
     </div>
     <div class="callout-panel texture-paper">
-      <p class="callout-kicker">Selos da cena</p>
+      <p class="callout-kicker"><span class="arq-anexo-tag">Anexo D</span> Selos da cena</p>
       <h2>Gravadoras</h2>
       <p class="callout-text">Gravadoras e selos que lançam a música underground: gêneros que lançam, catálogo, cidade e estado, e contato direto pelo WhatsApp.${counts.labels ? ` ${counts.labels} ${counts.labels === 1 ? "gravadora já está" : "gravadoras já estão"} no catálogo.` : ""}</p>
       ${sampleGrid(samples.labels, l => "#/gravadora/" + l.id, l => l.cover_url, l => l.name, l => [l.genres, [l.city,l.state].filter(Boolean).join("/")].filter(Boolean).join(" · "))}
       <a class="btn-hero-primary" href="#/gravadoras">Ver as gravadoras →</a>
     </div>
     <div class="callout-panel texture-paper">
-      <p class="callout-kicker">Vídeo e cena</p>
+      <p class="callout-kicker"><span class="arq-anexo-tag">Anexo E</span> Vídeo e cena</p>
       <h2>YouTube</h2>
       <p class="callout-text">Canais que cobrem o underground: entrevistas, resenhas, shows ao vivo, documentários e a história da cena em vídeo, com contato direto.${counts.channels ? ` ${counts.channels} ${counts.channels === 1 ? "canal já está" : "canais já estão"} no catálogo.` : ""}</p>
       ${sampleGrid(samples.channels, c => "#/canal/" + c.id, c => c.cover_url, c => c.name, c => [c.theme, (c.origin||"nacional")==="internacional"?"Internacional":"Nacional"].filter(Boolean).join(" · "))}
@@ -577,42 +599,42 @@ async function pageHome(){
 
   <section class="section" aria-label="Ilustradores e fotógrafos">
     <div class="callout-panel texture-paper">
-      <p class="callout-kicker">Artes visuais</p>
+      <p class="callout-kicker"><span class="arq-anexo-tag">Anexo F</span> Artes visuais</p>
       <h2>Artistas</h2>
       <p class="callout-text">Ilustradores, fotógrafos, designers, artistas plásticos, videomakers e outros artistas visuais da cena: galeria de fotos e ilustrações, biografia, redes sociais e contato direto pelo WhatsApp para encomendas, capas, cartazes e cobertura de shows.${counts.artists ? ` ${counts.artists} ${counts.artists === 1 ? "artista já está" : "artistas já estão"} no catálogo.` : ""}</p>
       ${sampleGrid(samples.artists, a => "#/artista/" + a.id, a => a.cover_url, a => a.name, a => [artistTypeLabel(a.artist_type), a.style, [a.city,a.state].filter(Boolean).join("/")].filter(Boolean).join(" · "))}
       <a class="btn-hero-primary" href="#/artistas">Ver os artistas →</a>
     </div>
     <div class="callout-panel texture-paper">
-      <p class="callout-kicker">Gravação e ensaio</p>
+      <p class="callout-kicker"><span class="arq-anexo-tag">Anexo G</span> Gravação e ensaio</p>
       <h2>Estúdios</h2>
       <p class="callout-text">Estúdios de gravação, ensaio, mixagem e produção da cena, com fotos, serviços, cidade e estado, e contato direto pelo WhatsApp para agendar horário.${counts.studios ? ` ${counts.studios} ${counts.studios === 1 ? "estúdio já está" : "estúdios já estão"} no catálogo.` : ""}</p>
       ${sampleGrid(samples.studios, s => "#/estudio/" + s.id, s => s.cover_url, s => s.name, s => [s.services, [s.city,s.state].filter(Boolean).join("/")].filter(Boolean).join(" · "))}
       <a class="btn-hero-primary" href="#/estudios">Ver os estúdios →</a>
     </div>
     <div class="callout-panel texture-paper">
-      <p class="callout-kicker">Produção de shows</p>
+      <p class="callout-kicker"><span class="arq-anexo-tag">Anexo H</span> Produção de shows</p>
       <h2>Produtoras</h2>
       <p class="callout-text">Produtoras que organizam shows, festivais e eventos da cena underground: quem são, cidade e estado, e contato direto pelo WhatsApp. Filtre por cidade e estado.${counts.producers ? ` ${counts.producers} ${counts.producers === 1 ? "produtora já está" : "produtoras já estão"} no catálogo.` : ""}</p>
       ${sampleGrid(samples.producers, pr => "#/produtora/" + pr.id, pr => pr.cover_url, pr => pr.name, pr => [pr.city,pr.state].filter(Boolean).join("/"))}
       <a class="btn-hero-primary" href="#/produtoras">Ver as produtoras →</a>
     </div>
     <div class="callout-panel texture-paper">
-      <p class="callout-kicker">Agenda da cena</p>
+      <p class="callout-kicker"><span class="arq-anexo-tag">Anexo I</span> Agenda da cena</p>
       <h2>Shows e eventos</h2>
       <p class="callout-text">Shows, festivais, feiras e encontros do underground, com data, local, cidade e estado, atrações e link de ingresso. Filtre pela sua cidade e não perca o próximo rolê.${counts.events ? ` ${counts.events} ${counts.events === 1 ? "evento já está" : "eventos já estão"} na agenda.` : ""}</p>
       ${sampleGrid(samples.events, e => "#/evento/" + e.id, e => e.cover_url, e => e.title, e => [e.event_date ? fmtEventDate(e.event_date) : "", [e.city,e.state].filter(Boolean).join("/")].filter(Boolean).join(" · "))}
       <a class="btn-hero-primary" href="#/eventos">Ver shows e eventos →</a>
     </div>
     <div class="callout-panel texture-paper">
-      <p class="callout-kicker">Merch e produtos da cena</p>
+      <p class="callout-kicker"><span class="arq-anexo-tag">Anexo J</span> Merch e produtos da cena</p>
       <h2>Lojas</h2>
       <p class="callout-text">Lojas que vendem produtos ligados aos temas das divisões: camisetas, patches, discos, acessórios e itens da cena underground. Filtre por cidade e estado.${counts.shops ? ` ${counts.shops} ${counts.shops === 1 ? "loja já está" : "lojas já estão"} no mapa.` : ""}</p>
       ${sampleGrid(samples.shops, sh => "#/loja-parceira/" + sh.id, sh => sh.cover_url, sh => sh.name, sh => [sh.products, [sh.city,sh.state].filter(Boolean).join("/")].filter(Boolean).join(" · "))}
       <a class="btn-hero-primary" href="#/lojas">Ver as lojas →</a>
     </div>
     <div class="callout-panel texture-paper">
-      <p class="callout-kicker">Presença física</p>
+      <p class="callout-kicker"><span class="arq-anexo-tag">Anexo K</span> Presença física</p>
       <h2>Encontros do bunker</h2>
       <p class="callout-text">Encontros físicos da comunidade espalhados pelas cidades: ponto de encontro, data, horário e quem organiza. Veja a agenda organizada por cidade e encontre o bunker perto de você.${counts.meetups ? ` ${counts.meetups} ${counts.meetups === 1 ? "encontro já está" : "encontros já estão"} na agenda.` : ""}</p>
       ${sampleGrid(samples.meetups, m => "#/encontro/" + m.id, m => m.cover_url, m => m.title, m => [m.meetup_date ? fmtEventDate(m.meetup_date) : "", [m.city,m.state].filter(Boolean).join("/")].filter(Boolean).join(" · "))}
@@ -622,11 +644,13 @@ async function pageHome(){
 
 
 
+  <div class="arq-sheet-head" aria-hidden="true"><span>Departamento de Arquivo Subterrâneo</span><span>UB/ARQ · Nº 0007 · Folha 07</span></div>
   <section id="comunidades" class="section" aria-label="Comunidades e redes sociais">
     ${sectionHead("05","Redes Sociais","A conversa continua fora das postagens: grupos e redes do bunker.")}
     <div style="margin-top:1.5rem">${communityLinks(settings)}</div>
   </section>
 
+  <div class="arq-sheet-head" aria-hidden="true"><span>Departamento de Arquivo Subterrâneo</span><span>UB/ARQ · Nº 0008 · Folha 08</span></div>
   <section id="participar" class="section">
     ${sectionHead("06","Chamada aberta")}
     <div class="call-panel texture-paper">
@@ -642,7 +666,9 @@ async function pageHome(){
         ${faqs.map(([q,a]) => `<details><summary><span class="plus" aria-hidden="true">+</span><span>${q}</span></summary><p>${a}</p></details>`).join("")}
       </div>
     </div>
-  </section>`;
+  </section>
+  <div class="arq-sheet-head arq-sheet-foot" aria-hidden="true"><span>Departamento de Arquivo Subterrâneo</span><span>UB/ARQ · Fim da folha</span></div>
+  </div>`;
 }
 
 /* ---------- Divisões e posts ---------- */
@@ -710,7 +736,7 @@ async function pageDivision(slug){
       <p class="empty">Divisão não encontrada.</p></section>`; return; }
     setTitle(div.name + " — " + div.genre, "divisao");
     const posts = await db.list("posts",
-      "select=id,division_id,title,body,image_url,category,rating,created_at&division_id=eq." + div.id + "&order=created_at.desc") || [];
+      "select=id,division_id,title,body,image_url,category,rating,created_at&published=eq.true&division_id=eq." + div.id + "&order=created_at.desc") || [];
     // Downloads das divisões vazios por decisão do Igor (2026-12-21): ele vai
     // acertar os arquivos e ver como disponibilizar ainda. Sem logotipo
     // automático e sem listar arquivos do banco (os dados ficam intactos;
@@ -792,7 +818,7 @@ async function pagePost(id){
   try{
     const divisions = await getDivisions();
     const rows = await db.list("posts",
-      "select=id,division_id,title,body,image_url,youtube_url,category,rating,author_name,image_credit,extra_photo_url,extra_photo_credit,created_at&id=eq." + encodeURIComponent(id));
+      "select=id,division_id,title,body,image_url,youtube_url,category,rating,author_name,image_credit,extra_photo_url,extra_photo_credit,created_at&published=eq.true&id=eq." + encodeURIComponent(id));
     const p = rows && rows[0];
     if(!p){ app.innerHTML = `<section class="section">${backLink("#/","Início")}
       <p class="empty">Postagem não encontrada.</p></section>`; return; }
@@ -800,7 +826,7 @@ async function pagePost(id){
     const div = divisions.find(d => d.id === p.division_id);
     let recent = [];
     try{ recent = await db.list("posts",
-      "select=id,title,image_url,category,rating,created_at&division_id=eq." + p.division_id + "&order=created_at.desc&limit=6") || []; }catch(e){ recent = []; }
+      "select=id,title,image_url,category,rating,created_at&published=eq.true&division_id=eq." + p.division_id + "&order=created_at.desc&limit=6") || []; }catch(e){ recent = []; }
     recent = recent.filter(r => r.id !== p.id).slice(0,4);
     const settings = await getSettings().catch(() => ({}));
     let storeProduct = null;
@@ -1014,7 +1040,7 @@ async function pageBands(){
 async function pageBand(id){
   loading();
   try{
-    const rows = await db.list("bands", "select=*&id=eq." + encodeURIComponent(id));
+    const rows = await db.list("bands", "select=*&published=eq.true&id=eq." + encodeURIComponent(id));
     const b = rows && rows[0];
     if(!b){ app.innerHTML = `<section class="section">${backLink("#/bandas","Bandas")}
       <p class="empty">Banda não encontrada.</p></section>`; return; }
@@ -1149,7 +1175,7 @@ async function pageArtists(){
 async function pageArtist(id){
   loading();
   try{
-    const rows = await db.list("artists", "select=*&id=eq." + encodeURIComponent(id));
+    const rows = await db.list("artists", "select=*&published=eq.true&id=eq." + encodeURIComponent(id));
     const a = rows && rows[0];
     if(!a){ app.innerHTML = `<section class="section">${backLink("#/artistas","Artistas")}
       <p class="empty">Artista não encontrado.</p></section>`; return; }
@@ -1298,7 +1324,7 @@ async function pageStudios(){
 async function pageStudio(id){
   loading();
   try{
-    const rows = await db.list("studios", "select=*&id=eq." + encodeURIComponent(id));
+    const rows = await db.list("studios", "select=*&published=eq.true&id=eq." + encodeURIComponent(id));
     const st = rows && rows[0];
     if(!st){ app.innerHTML = `<section class="section">${backLink("#/estudios","Estúdios")}
       <p class="empty">Estúdio não encontrado.</p></section>`; return; }
@@ -1394,7 +1420,7 @@ async function pageProducers(){
 async function pageProducer(id){
   loading();
   try{
-    const rows = await db.list("producers", "select=*&id=eq." + encodeURIComponent(id));
+    const rows = await db.list("producers", "select=*&published=eq.true&id=eq." + encodeURIComponent(id));
     const pr = rows && rows[0];
     if(!pr){ app.innerHTML = `<section class="section">${backLink("#/produtoras","Produtoras")}
       <p class="empty">Produtora não encontrada.</p></section>`; return; }
@@ -1489,7 +1515,7 @@ async function pageLabels(){
 async function pageLabel(id){
   loading();
   try{
-    const rows = await db.list("labels", "select=*&id=eq." + encodeURIComponent(id));
+    const rows = await db.list("labels", "select=*&published=eq.true&id=eq." + encodeURIComponent(id));
     const lb = rows && rows[0];
     if(!lb){ app.innerHTML = `<section class="section">${backLink("#/gravadoras","Gravadoras")}
       <p class="empty">Gravadora não encontrada.</p></section>`; return; }
@@ -1602,7 +1628,7 @@ async function pagePublications(){
 async function pagePublication(id){
   loading();
   try{
-    const rows = await db.list("publications", "select=*&id=eq." + encodeURIComponent(id));
+    const rows = await db.list("publications", "select=*&published=eq.true&id=eq." + encodeURIComponent(id));
     const pb = rows && rows[0];
     if(!pb){ app.innerHTML = `<section class="section">${backLink("#/blogs-revistas","Blogs/Revistas")}
       <p class="empty">Publicação não encontrada.</p></section>`; return; }
@@ -1698,7 +1724,7 @@ async function pageShops(){
 async function pageShop(id){
   loading();
   try{
-    const rows = await db.list("shops", "select=*&id=eq." + encodeURIComponent(id));
+    const rows = await db.list("shops", "select=*&published=eq.true&id=eq." + encodeURIComponent(id));
     const sh = rows && rows[0];
     if(!sh){ app.innerHTML = `<section class="section">${backLink("#/lojas","Lojas")}
       <p class="empty">Loja não encontrada.</p></section>`; return; }
@@ -1823,7 +1849,7 @@ async function pageChannels(){
 async function pageChannel(id){
   loading();
   try{
-    const rows = await db.list("youtube_channels", "select=*&id=eq." + encodeURIComponent(id));
+    const rows = await db.list("youtube_channels", "select=*&published=eq.true&id=eq." + encodeURIComponent(id));
     const ch = rows && rows[0];
     if(!ch){ app.innerHTML = `<section class="section">${backLink("#/canais","YouTube")}
       <p class="empty">Canal não encontrado.</p></section>`; return; }
@@ -1931,7 +1957,7 @@ async function pageEvents(){
 async function pageEvent(id){
   loading();
   try{
-    const rows = await db.list("events", "select=*&id=eq." + encodeURIComponent(id));
+    const rows = await db.list("events", "select=*&published=eq.true&id=eq." + encodeURIComponent(id));
     const ev = rows && rows[0];
     if(!ev){ app.innerHTML = `<section class="section">${backLink("#/eventos","Shows e eventos")}
       <p class="empty">Evento não encontrado.</p></section>`; return; }
@@ -2050,7 +2076,7 @@ async function pageMeetups(){
 async function pageMeetup(id){
   loading();
   try{
-    const rows = await db.list("meetups", "select=*&id=eq." + encodeURIComponent(id));
+    const rows = await db.list("meetups", "select=*&published=eq.true&id=eq." + encodeURIComponent(id));
     const m = rows && rows[0];
     if(!m){ app.innerHTML = `<section class="section">${backLink("#/encontros","Encontros")}
       <p class="empty">Encontro não encontrado.</p></section>`; return; }
@@ -2368,7 +2394,7 @@ async function pageStore(){
 async function pageProduct(id){
   loading();
   try{
-    const rows = await db.list("store_products","select=*&id=eq." + encodeURIComponent(id));
+    const rows = await db.list("store_products","select=*&published=eq.true&id=eq." + encodeURIComponent(id));
     const p = rows && rows[0];
     if(!p){ app.innerHTML = `<section class="section">${backLink("#/loja","UB Merch")}
       <p class="empty">Produto não encontrado.</p></section>`; return; }
@@ -2479,7 +2505,7 @@ async function pageDirectory(){
 async function pageDirectoryEntry(id){
   loading();
   try{
-    const rows = await db.list("directory_entries","select=*&id=eq." + encodeURIComponent(id));
+    const rows = await db.list("directory_entries","select=*&published=eq.true&id=eq." + encodeURIComponent(id));
     const e = rows && rows[0];
     if(!e){ app.innerHTML = `<section class="section">${backLink("#/diretorio","Diretório")}
       <p class="empty">Cadastro não encontrado.</p></section>`; return; }
@@ -3674,6 +3700,47 @@ async function handleAuthCallback(){
   return true;
 }
 
+
+/* ---------- Visual arquivo no site inteiro (Igor, 2026-12-24) ----------
+   Folha de relatório em todas as páginas, sem tocar em textos,
+   conteúdo, rotas ou funcionamento: só cabeçalho/rodape decorativos
+   de arquivo (aria-hidden) injetados na seção renderizada. A home
+   já tem as folhas UB/ARQ próprias e não é decorada de novo. */
+const ARQ_CODES = {
+  divisoes:"UB/DIV", divisao:"UB/DIV", post:"UB/POST",
+  bandas:"UB/BND", banda:"UB/BND", artistas:"UB/ART", artista:"UB/ART",
+  "blogs-revistas":"UB/PUB", publicacao:"UB/PUB",
+  estudios:"UB/EST", estudio:"UB/EST", produtoras:"UB/PRO", produtora:"UB/PRO",
+  gravadoras:"UB/GRV", gravadora:"UB/GRV", canais:"UB/YT", canal:"UB/YT",
+  eventos:"UB/EVT", evento:"UB/EVT", lojas:"UB/LOJ", "loja-parceira":"UB/LOJ",
+  encontros:"UB/ENC", encontro:"UB/ENC", colaboradores:"UB/COL",
+  projetos:"UB/PRJ", loja:"UB/MERCH", produto:"UB/MERCH",
+  contato:"UB/CTT", comunidades:"UB/CTT", "redes-sociais":"UB/CTT",
+  arquivos:"UB/ARQ", "bem-vindo":"UB/ARQ", entrar:"UB/MEM",
+  cadastrar:"UB/MEM", admin:"UB/ADM", "quem-somos":"UB/DOC",
+  manifesto:"UB/DOC", regulamento:"UB/DOC", privacidade:"UB/DOC", termos:"UB/DOC"
+};
+function decorateArquivo(){
+  const section = app.querySelector(":scope > section.section");
+  if(!section || section.querySelector(":scope > .arq-sheet-head")) return;
+  if(section.querySelector(".home-arquivo")) return;
+  const head = (location.hash.replace(/^#/, "") || "/").split("/").filter(Boolean)[0] || "";
+  const code = ARQ_CODES[head] || "UB/ARQ";
+  const top = document.createElement("div");
+  top.className = "arq-sheet-head arq-page-head";
+  top.setAttribute("aria-hidden", "true");
+  top.innerHTML = `<span>Departamento de Arquivo Subterrâneo</span>` +
+    `<span class="arq-page-code">${code}</span>` +
+    `<span class="arq-page-stamp">Classificação: subterrânea</span>`;
+  section.prepend(top);
+  const foot = document.createElement("div");
+  foot.className = "arq-sheet-head arq-sheet-foot arq-page-foot";
+  foot.setAttribute("aria-hidden", "true");
+  foot.innerHTML = `<span>Departamento de Arquivo Subterrâneo</span><span>${code} · Fim da folha</span>`;
+  section.appendChild(foot);
+  section.classList.add("arquivo-page");
+}
+
 /* ---------- Roteador ---------- */
 function setActiveNav(key){
   document.querySelectorAll("[data-nav]").forEach(a =>
@@ -3816,6 +3883,7 @@ function paginateLists(){
 new MutationObserver(() => {
   /* A página guardada é respeitada; quem muda busca/filtro volta
      para a página 1 no bindListState. */
+  decorateArquivo();
   paginateLists();
 }).observe(app, { childList:true, subtree:true });
 

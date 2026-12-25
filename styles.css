@@ -30,12 +30,10 @@ p{margin:0}
 .hazard-stripes{background-image:repeating-linear-gradient(-45deg,var(--red) 0 14px,transparent 14px 28px)}
 .stripes-red{background-image:repeating-linear-gradient(-45deg,var(--red) 0 3px,transparent 3px 12px)}
 .texture-paper{background-image:
-  radial-gradient(rgba(248,248,248,.055) 1px,transparent 1.4px),
-  radial-gradient(rgba(248,248,248,.035) 1px,transparent 1.4px),
-  linear-gradient(160deg,rgba(220,201,169,.05),transparent 42%),
-  linear-gradient(20deg,rgba(184,0,8,.05),transparent 55%);
-  background-size:9px 9px,15px 15px,100% 100%,100% 100%;
-  background-position:0 0,4px 7px,0 0,0 0}
+  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.55' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)' opacity='0.10'/%3E%3C/svg%3E"),
+  linear-gradient(160deg,rgba(0,0,0,.035),transparent 42%),
+  linear-gradient(20deg,rgba(0,0,0,.025),transparent 55%);
+  background-size:300px 300px,100% 100%,100% 100%}
 .marker{background:var(--marker);color:#000;padding:0 .1em;box-decoration-break:clone;-webkit-box-decoration-break:clone}
 @keyframes ub-marquee{from{transform:translateX(0)}to{transform:translateX(-50%)}}
 .animate-marquee{animation:ub-marquee 75s linear infinite}
@@ -793,3 +791,1104 @@ img.img-fallback{object-fit:contain !important;background:#000}
 
 /* Contato direto pessoal na página Contato (separado das redes do Bunker) */
 .contact-direct{margin-top:1rem}
+
+/* ===== Home visual arquivo (2026-12-24, só página inicial) =====
+   Referência visual: fanzinario.vercel.app — relatório de arquivo,
+   folhas numeradas, carimbos, anexos. Textos e conteúdo intactos;
+   escopo restrito a .home-arquivo, demais páginas sem alteração. */
+.home-arquivo{
+  --text:#141210; --dim:#3d382f; --border:#141210;
+  --surface:#f1e7d0; --surface-2:#e7dab9; --cream:#5c5340;
+  --accent:#b80008; --mustard:#8a5a12;
+  background:#e9dec4;color:#141210;
+  border:2px solid #141210;margin-top:1rem;
+  padding:0 clamp(.75rem,3vw,2.5rem) 2.5rem;
+  background-image:
+    linear-gradient(160deg,rgba(205,138,57,.10),transparent 45%),
+    linear-gradient(20deg,rgba(184,0,8,.06),transparent 55%);
+  background-size:100% 100%,100% 100%;
+  box-shadow:0 0 0 6px #000,0 0 0 7px #3a352a;
+}
+.home-arquivo .arq-sheet-head{
+  display:flex;flex-wrap:wrap;justify-content:space-between;gap:.25rem 1rem;
+  font-family:"Courier Prime",monospace;font-size:12px;font-weight:700;
+  text-transform:uppercase;letter-spacing:.14em;
+  border-bottom:2px solid #141210;padding:.6rem 0;margin-top:2.5rem;
+}
+.home-arquivo .arq-sheet-head:first-child{margin-top:0;border-bottom:2px solid #141210}
+.home-arquivo .arq-sheet-foot{border-bottom:none;border-top:2px solid #141210}
+.home-arquivo .hero{padding-top:1.5rem}
+.home-arquivo .arq-report{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+  border:2px solid #141210;margin-bottom:1.25rem;background:rgba(248,248,248,.35);
+}
+@media(min-width:768px){.home-arquivo .arq-report{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.home-arquivo .arq-report div{padding:.55rem .75rem;border-right:1px solid #141210;border-bottom:1px solid #141210;min-width:0}
+.home-arquivo .arq-report span{display:block;font-family:"Courier Prime",monospace;
+  font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.12em;color:#b80008}
+.home-arquivo .arq-report strong{display:block;font-family:"Courier Prime",monospace;
+  font-size:13px;line-height:1.35;text-transform:uppercase;overflow-wrap:anywhere}
+.home-arquivo .arq-stamp{
+  display:inline-block;transform:rotate(-2deg);
+  border:3px double #b80008;color:#b80008;padding:.2rem .7rem;margin-bottom:1rem;
+  font-family:"Courier Prime",monospace;font-size:13px;font-weight:700;
+  text-transform:uppercase;letter-spacing:.18em;
+}
+.home-arquivo .hero-kicker{color:#b80008;font-family:"Courier Prime",monospace}
+.home-arquivo .hero h1{color:#141210}
+.home-arquivo .hero-tagline{color:#3d382f}
+.home-arquivo .hero-motto{color:#141210;font-family:"Courier Prime",monospace}
+.home-arquivo .btn-hero-ghost{border:2px solid #141210;color:#141210}
+.home-arquivo .btn-hero-ghost:hover{background:rgba(20,18,16,.08)}
+.home-arquivo .hero-figure{border:2px solid #141210;background:#000;padding:.5rem}
+.home-arquivo .arq-anexo{font-family:"Courier Prime",monospace;font-size:11px;
+  text-transform:uppercase;letter-spacing:.08em;color:#f1e7d0;padding:.5rem .25rem 0}
+.home-arquivo .marquee{border-top:2px solid #141210;border-bottom:2px solid #141210}
+.home-arquivo .section{margin-top:2.5rem}
+.home-arquivo .section-index{font-family:"Courier Prime",monospace;color:#b80008}
+.home-arquivo .section-brand{font-family:"Courier Prime",monospace;color:#141210}
+.home-arquivo .section h2{color:#141210}
+.home-arquivo .section-note{color:#3d382f}
+.home-arquivo .social-bar{background:rgba(248,248,248,.35);border:2px solid #141210}
+.home-arquivo .social-label{font-family:"Courier Prime",monospace;color:#b80008}
+.home-arquivo .social-item{border:1px solid #141210;color:#141210}
+.home-arquivo .social-note{color:#3d382f}
+.home-arquivo .about-text{color:#2c2820}
+.home-arquivo .manifesto{background:rgba(248,248,248,.4);border:2px solid #141210;border-left:6px solid #b80008}
+.home-arquivo .manifesto p{color:#141210}
+.home-arquivo .manifesto footer{font-family:"Courier Prime",monospace;color:#b80008}
+.home-arquivo .steps{background:#141210;border:2px solid #141210}
+.home-arquivo .steps li{background:#f1e7d0}
+.home-arquivo .step-n{font-family:"Courier Prime",monospace;color:#b80008}
+.home-arquivo .steps p{color:#3d382f}
+.home-arquivo .division-card{background:rgba(248,248,248,.35);border:1.5px solid #141210}
+.home-arquivo .division-card:hover{background:#e7dab9}
+.home-arquivo .division-name{color:#141210}
+.home-arquivo .division-genre{color:#5c5340}
+.home-arquivo .division-counts{color:#3d382f;font-family:"Courier Prime",monospace}
+.home-arquivo .division-enter{color:#b80008;font-family:"Courier Prime",monospace}
+.home-arquivo .post-card{background:rgba(248,248,248,.35);border:1.5px solid #141210}
+.home-arquivo .post-card:hover{background:#e7dab9}
+.home-arquivo .post-title{color:#141210}
+.home-arquivo .post-excerpt{color:#3d382f}
+.home-arquivo .post-meta{color:#3d382f;font-family:"Courier Prime",monospace}
+.home-arquivo .post-division{color:#b80008;font-family:"Courier Prime",monospace}
+.home-arquivo .post-open{color:#b80008}
+.home-arquivo .empty-note,.home-arquivo .loading{border:1.5px dashed #141210;color:#3d382f}
+.home-arquivo .callout-panel{background:rgba(248,248,248,.35);border:2px solid #141210;margin-top:1.5rem}
+.home-arquivo .callout-kicker{font-family:"Courier Prime",monospace;color:#141210}
+.home-arquivo .arq-anexo-tag{border:2px solid #b80008;color:#b80008;padding:.05rem .45rem;
+  transform:rotate(-1.5deg);display:inline-block}
+.home-arquivo .callout-panel h2{color:#141210}
+.home-arquivo .callout-text{color:#3d382f}
+.home-arquivo .call-panel{background:rgba(248,248,248,.4);border:2px solid #141210}
+.home-arquivo .call-panel p{color:#141210}
+.home-arquivo .faq h3{color:#141210}
+.home-arquivo .faq-list{border:2px solid #141210}
+.home-arquivo .faq-list details{background:rgba(248,248,248,.35)}
+.home-arquivo .faq-list details+details{border-top:1px solid #141210}
+.home-arquivo .faq-list summary{color:#141210}
+.home-arquivo .faq-list summary .plus{color:#b80008}
+.home-arquivo .faq-list details p{color:#3d382f}
+.home-arquivo .error-box{background:rgba(248,248,248,.4);border:2px solid #b80008}
+.home-arquivo .error-box p{color:#3d382f}
+
+/* ===== Fanzine fotocópia cinza (Igor, 2026-12-24) =====
+   Site inteiro: papel cinza de fotocópia, preto e tons de cinza,
+   letra de máquina de escrever em tudo. Textos, conteúdo, ordem,
+   rotas e funcionamento intactos; só a camada visual muda. */
+:root{
+  color-scheme:light;
+  --bg:#565656; --surface:#c9c9c9; --surface-2:#b8b8b8;
+  --text:#111111; --dim:#333333; --border:#111111;
+  --accent:#111111; --accent-strong:#111111; --on-accent:#e6e6e6;
+  --red:#111111; --olive:#555555; --seal:#444444;
+  --cream:#333333; --mustard:#333333; --marker:#9a9a9a; --danger:#222222;
+  --panel:#c9c9c9; --panel2:#b8b8b8; --white:#e6e6e6; --muted:#333333;
+  --red-bright:#111111; --line:#111111; --green:#555555; --black:#000;
+}
+/* Máquina de escrever em todo o site, sem exceção */
+*,*::before,*::after,body,button,input,select,textarea,label,
+h1,h2,h3,h4,h5,h6,p,a,li,td,th,summary,strong,small,span,div{
+  font-family:"Courier Prime","Courier New",Courier,monospace !important;
+}
+body{
+  background:#565656;color:#111111;font-size:16px;line-height:1.55;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.5' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)' opacity='0.12'/%3E%3C/svg%3E"),
+    radial-gradient(ellipse 55% 40% at 15% 10%,rgba(0,0,0,.10),transparent 70%),
+    radial-gradient(ellipse 50% 38% at 88% 85%,rgba(255,255,255,.06),transparent 70%);
+  background-size:300px 300px,100% 100%,100% 100%;
+}
+::selection{background:#111111;color:#e6e6e6}
+html{scrollbar-color:#555555 #565656}
+::-webkit-scrollbar-track{background:#565656}
+::-webkit-scrollbar-thumb{background:#777777;border:2px solid #565656}
+::-webkit-scrollbar-thumb:hover{background:#111111}
+:focus-visible{outline:3px solid #111111;outline-offset:2px}
+.marker{background:#9a9a9a;color:#000}
+.hazard-stripes{background-image:repeating-linear-gradient(-45deg,#111 0 14px,#8a8a8a 14px 28px)}
+.stripes-red{background-image:repeating-linear-gradient(-45deg,#111 0 3px,transparent 3px 12px)}
+.texture-paper{background-image:
+  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.55' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)' opacity='0.10'/%3E%3C/svg%3E"),
+  linear-gradient(160deg,rgba(0,0,0,.035),transparent 42%),
+  linear-gradient(20deg,rgba(0,0,0,.025),transparent 55%);
+  background-size:300px 300px,100% 100%,100% 100%}
+/* Imagens como fotocópia */
+img{filter:grayscale(1) contrast(1.08)}
+/* Exceção: logo oficial do cogumelo nuclear mantém o escrito vermelho original */
+img[src="assets/logo-oficial.jpg"]{filter:none}
+/* Títulos em Courier são mais largos: tamanhos contidos, legíveis */
+h1,h2,h3,.display{letter-spacing:0;line-height:1.12}
+.hero h1,.page h1.quem-somos-title{font-size:clamp(2rem,9vw,3.4rem);line-height:1.08}
+@media(min-width:1024px){.hero h1,.page h1.quem-somos-title{font-size:56px}}
+.list-view h1,.page h1{font-size:clamp(1.9rem,7vw,2.8rem);line-height:1.1}
+.section h2,h2.section-title,.callout-panel h2{font-size:clamp(1.7rem,6vw,2.4rem);line-height:1.1}
+.review-title{font-size:clamp(1.8rem,6vw,2.8rem);line-height:1.1}
+.manifesto p,.call-panel p{font-size:clamp(1.25rem,4.5vw,1.7rem);line-height:1.25}
+.footer-motto{font-size:1.4rem;line-height:1.2}
+.main-nav a{font-size:14px;letter-spacing:0}
+.footer-nav a{font-size:14px;letter-spacing:0}
+.btn,.btn-hero-primary,.btn-hero-ghost{font-size:16px;letter-spacing:0}
+.hero-kicker,.kicker,.section-brand,.social-label{letter-spacing:.12em}
+/* Cabeçalho em papel cinza */
+.site-header{background:#dcdcdc;border-bottom:3px solid #111;backdrop-filter:none;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.55' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)' opacity='0.10'/%3E%3C/svg%3E");
+  background-size:300px 300px}
+.btn-login{border:2px solid #111;color:#111;background:#e6e6e6}
+.btn-register{background:#111;color:#e6e6e6;border:2px solid #111}
+.nav-user{color:#111}
+.main-nav a{color:#111}
+.main-nav a.active{color:#000;text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:4px}
+/* Folha de papel cinza do site inteiro */
+.page{
+  background:#e0e0e0;color:#111;margin-top:1rem;margin-bottom:1rem;
+  border:2px solid #111;box-shadow:0 0 0 6px #565656,0 0 0 7px #555;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.55' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)' opacity='0.10'/%3E%3C/svg%3E"),
+    radial-gradient(ellipse 50% 36% at 12% 6%,rgba(0,0,0,.05),transparent 70%),
+    radial-gradient(ellipse 45% 34% at 90% 92%,rgba(0,0,0,.045),transparent 70%),
+    linear-gradient(165deg,rgba(0,0,0,.03),transparent 40%);
+  background-size:300px 300px,100% 100%,100% 100%,100% 100%;
+}
+/* Superfícies, cartões e painéis em cinza fotocópia */
+.social-bar,.manifesto,.steps li,.step,.division-card,.post-card,.card,
+.panel,.comment,.filters,.callout-panel,.call-panel,.faq-list details,
+.doc-section,.download-item,.side-widget,.error-box,.skeleton-card{
+  background:#d4d4d4;border-color:#111;color:#111}
+.division-card,.post-card,.card,.panel,.comment,.filters,.social-bar,
+.callout-panel,.call-panel,.faq-list,.doc-sections{border-width:2px}
+.post-card:hover,a.card:hover,.division-card:hover{background:#c6c6c6;border-color:#000}
+.steps{background:#111;border:2px solid #111}
+.social-item{border:1.5px solid #111;color:#111;background:#e4e4e4}
+a.social-item:hover{border-color:#000;background:#b8b8b8}
+.empty-note,.empty,.loading{border:1.5px dashed #111;color:#333}
+.error-box{border:2px solid #111}
+.hero-tagline,.section-note,.about-text,.steps p,.post-excerpt,.callout-text,
+.list-intro,.social-note,.breadcrumb,.count,.doc-body,.faq-list details p,
+.footer-sub,.post-meta,.division-counts,.side-post small,.comment .when,
+.review-band-photo figcaption,.review-cover figcaption,.post-author,
+.share-label,.share-copied,.side-ad-box,.side-slogan small,.side-tags{
+  color:#222222}
+.hero-kicker,.kicker,.section-brand,.social-label,.callout-kicker,
+.footer-nav-title,.manifesto footer,.post-division,.card .genre,
+.division-genre,.division-header .genre,.label{color:#222}
+.section-index,.step-n,.step .num,.manifesto .big-x,.marquee .x,
+.division-enter,.post-open,.footer-nav .arr,.faq-list summary .plus,
+.doc-section summary .plus,.side-label::before,.side-product-cta{color:#000}
+.hero-motto,.division-name,.post-title,.breadcrumb a,.comment .who,
+.price,.doc-index-link,.post-author strong{color:#111}
+.btn-hero-primary,.btn{background:#111;color:#e6e6e6;border:2px solid #111}
+.btn-hero-primary:hover,.btn:hover{background:#333}
+.btn-hero-ghost,.btn.ghost{border:2px solid #111;color:#111;background:transparent}
+.btn-hero-ghost:hover,.btn.ghost:hover{background:rgba(0,0,0,.10)}
+.chip{border:1.5px solid #111;color:#222;background:#e4e4e4}
+.chip.active{background:#111;border-color:#111;color:#e6e6e6}
+.back-link,.back-btn a{border:2px solid #111;background:#e4e4e4;color:#111}
+.back-link:hover,.back-btn a:hover{border-color:#000;color:#000;background:#b8b8b8}
+label{color:#222}
+input,select,textarea{background:#e2e2e2;color:#111;border:2px solid #111}
+input:focus,select:focus,textarea:focus{border-color:#000;outline:2px solid #555}
+th,td{border-bottom:1px solid #555}
+.gallery img,.artist-gallery .gallery-item{background:#999;border-color:#111}
+.post-media,.card img.cover,.hero-img,.video-wrap{background:#555}
+.division-card img.seal.division-logo,.division-header img.division-logo,
+.card img.cover.label-logo,img.hero-img.label-logo{background:#111}
+.back-to-top{background:#111;color:#e6e6e6;border:2px solid #e6e6e6;box-shadow:none}
+.lightbox{background:rgba(20,20,20,.94)}
+.lightbox img{border-color:#888;background:#222}
+.lightbox-close{background:#111;color:#e6e6e6;border:2px solid #e6e6e6}
+.skeleton-block{background:#a8a8a8}
+.skeleton-block::after{background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.25) 50%,transparent 70%)}
+.rating,.post-nota{color:#111}
+.review-badge,.heading-no{background:#111;color:#e6e6e6}
+.share-wa,.share-fb,.share-tg{background:#333;color:#e6e6e6}
+.share-icon{color:#222;border-color:#111}
+.share-icon:hover{color:#000;border-color:#000}
+.review-score{background:#d4d4d4;border:2px solid #111}
+.score-square{background:#111}
+.post-note{border-left-color:#111}
+.post-veredito{background:#d4d4d4;border-color:#111;border-left-color:#111}
+.side-ad-box{border-color:#555}
+.footer-panel{background-color:#c4c4c4;border-color:#111;border-width:2px}
+.footer-seal{border:2px solid #111;color:#111;transform:rotate(-1deg)}
+.footer-rights{background:transparent;color:#222222}
+.doc-index-link:hover{color:#000}
+.division-header .desc{color:#111}
+.download-item p{color:#111}
+/* Ficha técnica na mesma fotocópia cinza */
+.ficha-tecnica{background:#e6e6e6;color:#111;border:2px solid #111}
+.ficha-title{color:#111;border-bottom:2px solid #111}
+.ficha-row{border-bottom:1px solid #555}
+.ficha-row dt{color:#000;border-right:1px solid #555}
+.ficha-row dd{color:#222}
+/* Home arquivo: cinza, sem creme, carimbos pretos */
+.home-arquivo{
+  --text:#111111; --dim:#222222; --border:#111111;
+  --surface:#d4d4d4; --surface-2:#c6c6c6; --cream:#333333;
+  --accent:#111111; --mustard:#222222;
+  background:#dcdcdc;color:#111;border:2px solid #111;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.55' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)' opacity='0.10'/%3E%3C/svg%3E"),
+    radial-gradient(ellipse 50% 36% at 12% 6%,rgba(0,0,0,.05),transparent 70%),
+    radial-gradient(ellipse 45% 34% at 90% 92%,rgba(0,0,0,.045),transparent 70%),
+    linear-gradient(165deg,rgba(0,0,0,.03),transparent 40%);
+  background-size:300px 300px,100% 100%,100% 100%,100% 100%;
+  box-shadow:0 0 0 6px #565656,0 0 0 7px #555;
+}
+.home-arquivo .arq-sheet-head,.home-arquivo .arq-sheet-head:first-child{border-bottom-color:#111}
+.home-arquivo .arq-sheet-foot{border-top-color:#111}
+.home-arquivo .arq-report{border-color:#111;background:rgba(255,255,255,.22)}
+.home-arquivo .arq-report div{border-right-color:#111;border-bottom-color:#111}
+.home-arquivo .arq-report span{color:#000}
+.home-arquivo .arq-stamp{border:3px double #111;color:#111}
+.home-arquivo .arq-anexo-tag{border-color:#111;color:#111}
+.home-arquivo .arq-anexo{color:#222222}
+.home-arquivo .hero-kicker,.home-arquivo .section-index,
+.home-arquivo .social-label,.home-arquivo .manifesto footer,
+.home-arquivo .step-n,.home-arquivo .division-enter,
+.home-arquivo .post-division,.home-arquivo .post-open,
+.home-arquivo .faq-list summary .plus{color:#000}
+.home-arquivo .hero h1,.home-arquivo .hero-motto,.home-arquivo .section-brand,
+.home-arquivo .section h2,.home-arquivo .division-name,.home-arquivo .post-title,
+.home-arquivo .callout-kicker,.home-arquivo .callout-panel h2,
+.home-arquivo .call-panel p,.home-arquivo .faq h3,
+.home-arquivo .faq-list summary,.home-arquivo .manifesto p{color:#111}
+.home-arquivo .hero-tagline,.home-arquivo .section-note,.home-arquivo .social-note,
+.home-arquivo .about-text,.home-arquivo .steps p,.home-arquivo .division-counts,
+.home-arquivo .post-excerpt,.home-arquivo .post-meta,.home-arquivo .callout-text,
+.home-arquivo .faq-list details p,.home-arquivo .error-box p{color:#222222}
+.home-arquivo .division-genre{color:#333}
+.home-arquivo .btn-hero-ghost{border-color:#111;color:#111}
+.home-arquivo .btn-hero-ghost:hover{background:rgba(0,0,0,.10)}
+.home-arquivo .hero-figure{border-color:#111;background:#111}
+.home-arquivo .marquee{border-top-color:#111;border-bottom-color:#111}
+.home-arquivo .social-bar,.home-arquivo .manifesto,.home-arquivo .division-card,
+.home-arquivo .post-card,.home-arquivo .callout-panel,.home-arquivo .call-panel,
+.home-arquivo .faq-list details,.home-arquivo .error-box{
+  background:rgba(255,255,255,.20);border-color:#111}
+.home-arquivo .manifesto{border-left-color:#111}
+.home-arquivo .steps{background:#111;border-color:#111}
+.home-arquivo .steps li{background:#d4d4d4}
+.home-arquivo .division-card:hover,.home-arquivo .post-card:hover{background:#c6c6c6}
+.home-arquivo .social-item{border-color:#111;color:#111}
+.home-arquivo .empty-note,.home-arquivo .loading{border-color:#111;color:#222222}
+.home-arquivo .faq-list{border-color:#111}
+.home-arquivo .faq-list details+details{border-top-color:#111}
+
+
+/* ===== Papel xerocado leve (correção Igor, 2026-12-24) =====
+   Sem pontinhos no fundo e sem escurecer: folha cinza clara, texto preto
+   legível, só sujeira leve e ruído sutil de fotocópia nas superfícies acima.
+   Cinza, Courier Prime em tudo e cogumelo com escrito vermelho mantidos. */
+.page,.home-arquivo{box-shadow:0 0 0 6px #565656,0 0 0 7px #888888}
+
+/* ===== Textura fanzine fotocopiado — referência Igor 2026-12-24 =====
+   Referência: papel preto fotocopiado, grão fino denso, faixas verticais e
+   horizontais tênues cruzando, manchas verticais, borrões, riscas finas e
+   arranhões esparsos. Cores invertidas com transparência: folha cinza clara
+   legível com a textura em cinza/preto por cima, VISÍVEL, sem pontinhos
+   regulares de grade e sem escurecer a ponto de atrapalhar a leitura.
+   Courier Prime em tudo e cogumelo com escrito vermelho mantidos. */
+
+/* Fundo externo: cinza médio com grão claro/escuro e faixas cruzadas */
+body{
+  background-color:#565656;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)' opacity='0.34'/%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='700' height='700'%3E%3Cfilter id='v'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.22 0.006' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='700' height='700' filter='url(%23v)' opacity='0.26'/%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='700' height='700'%3E%3Cfilter id='h'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.006 0.20' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='700' height='700' filter='url(%23h)' opacity='0.18'/%3E%3C/svg%3E"),
+    radial-gradient(ellipse 42% 30% at 8% 12%,rgba(0,0,0,.20),transparent 70%),
+    radial-gradient(ellipse 38% 28% at 92% 78%,rgba(0,0,0,.18),transparent 70%),
+    radial-gradient(ellipse 30% 22% at 70% 18%,rgba(255,255,255,.10),transparent 70%);
+  background-size:240px 240px,700px 700px,700px 700px,100% 100%,100% 100%,100% 100%;
+}
+
+/* Folha do site e home arquivo: papel cinza claro xerocado, textura visível */
+.page,.home-arquivo,.texture-paper{
+  background-color:#e2e2e2;
+  background-image:
+    /* grão fino denso de fotocópia */
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)' opacity='0.30'/%3E%3C/svg%3E"),
+    /* grão médio, borrões de toner */
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='520' height='520'%3E%3Cfilter id='m'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.045' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='520' height='520' filter='url(%23m)' opacity='0.20'/%3E%3C/svg%3E"),
+    /* faixas e manchas verticais tênues */
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='760' height='760'%3E%3Cfilter id='v'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.20 0.005' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='760' height='760' filter='url(%23v)' opacity='0.22'/%3E%3C/svg%3E"),
+    /* faixas horizontais tênues cruzando */
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='760' height='760'%3E%3Cfilter id='h'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.005 0.18' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='760' height='760' filter='url(%23h)' opacity='0.15'/%3E%3C/svg%3E"),
+    /* riscas e arranhões verticais esparsos, escuros e claros */
+    linear-gradient(91deg,transparent 0 11%,rgba(0,0,0,.13) 11.15%,transparent 11.45%,transparent 27%,rgba(255,255,255,.28) 27.12%,transparent 27.4%,transparent 46%,rgba(0,0,0,.10) 46.1%,transparent 46.35%,transparent 63%,rgba(0,0,0,.15) 63.18%,transparent 63.5%,transparent 81%,rgba(255,255,255,.24) 81.1%,transparent 81.38%,transparent 93%,rgba(0,0,0,.11) 93.12%,transparent 93.4%),
+    /* riscas horizontais esparsas */
+    linear-gradient(179deg,transparent 0 16%,rgba(0,0,0,.09) 16.12%,transparent 16.4%,transparent 39%,rgba(255,255,255,.22) 39.1%,transparent 39.35%,transparent 58%,rgba(0,0,0,.11) 58.12%,transparent 58.42%,transparent 84%,rgba(0,0,0,.08) 84.1%,transparent 84.36%),
+    /* borrões e manchas de fotocópia */
+    radial-gradient(ellipse 34% 20% at 10% 7%,rgba(0,0,0,.13),transparent 70%),
+    radial-gradient(ellipse 28% 18% at 88% 30%,rgba(0,0,0,.10),transparent 70%),
+    radial-gradient(ellipse 36% 22% at 78% 88%,rgba(0,0,0,.12),transparent 70%),
+    radial-gradient(ellipse 24% 16% at 24% 66%,rgba(255,255,255,.20),transparent 70%),
+    linear-gradient(165deg,rgba(0,0,0,.05),transparent 42%,rgba(255,255,255,.10) 78%,transparent);
+  background-size:240px 240px,520px 520px,760px 760px,760px 760px,100% 1500px,100% 1500px,100% 100%,100% 100%,100% 100%,100% 100%,100% 100%;
+  background-repeat:repeat,repeat,repeat,repeat,repeat-y,repeat-y,no-repeat,no-repeat,no-repeat,no-repeat,no-repeat;
+}
+.home-arquivo{background-color:#dedede}
+
+/* Cabeçalho, cartões, painéis e rodapé na mesma fotocópia */
+.site-header,.social-bar,.manifesto,.steps li,.step,.division-card,.post-card,
+.card,.panel,.comment,.filters,.callout-panel,.call-panel,.faq-list details,
+.doc-section,.download-item,.side-widget,.error-box,.skeleton-card,
+.footer-panel,.ficha-tecnica,.review-score,.review-veredito,
+.home-arquivo .social-bar,.home-arquivo .manifesto,.home-arquivo .division-card,
+.home-arquivo .post-card,.home-arquivo .callout-panel,.home-arquivo .call-panel,
+.home-arquivo .faq-list details,.home-arquivo .error-box,.home-arquivo .steps li{
+  background-color:#d7d7d7;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)' opacity='0.24'/%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='620' height='620'%3E%3Cfilter id='v'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.20 0.006' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='620' height='620' filter='url(%23v)' opacity='0.16'/%3E%3C/svg%3E"),
+    radial-gradient(ellipse 55% 42% at 12% 8%,rgba(0,0,0,.09),transparent 70%),
+    radial-gradient(ellipse 48% 38% at 90% 92%,rgba(255,255,255,.16),transparent 70%);
+  background-size:240px 240px,620px 620px,100% 100%,100% 100%;
+}
+.site-header{background-color:#dbdbdb}
+.post-card:hover,a.card:hover,.division-card:hover,
+.home-arquivo .division-card:hover,.home-arquivo .post-card:hover{background-color:#c9c9c9}
+.ficha-tecnica{background-color:#e4e4e4}
+
+/* Campos e botões claros: grão leve para não atrapalhar o uso */
+input,select,textarea,.chip,.social-item,.back-link,.back-btn a,.btn-login{
+  background-color:#e7e7e7;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)' opacity='0.14'/%3E%3C/svg%3E");
+  background-size:240px 240px;
+}
+.chip.active{background-color:#111111;background-image:none;color:#e6e6e6}
+
+/* ===== Textura mais expressiva — pedido Igor 2026-12-24 =====
+   Mesmo fanzine fotocopiado, com grão, faixas, manchas e riscas bem mais
+   presentes. Folha continua cinza clara e texto preto legível; sem
+   pontinhos regulares; Courier Prime e cogumelo vermelho mantidos. */
+body{
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)' opacity='0.48'/%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='700' height='700'%3E%3Cfilter id='v'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.22 0.006' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='700' height='700' filter='url(%23v)' opacity='0.38'/%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='700' height='700'%3E%3Cfilter id='h'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.006 0.20' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='700' height='700' filter='url(%23h)' opacity='0.27'/%3E%3C/svg%3E"),
+    radial-gradient(ellipse 42% 30% at 8% 12%,rgba(0,0,0,.28),transparent 70%),
+    radial-gradient(ellipse 38% 28% at 92% 78%,rgba(0,0,0,.25),transparent 70%),
+    radial-gradient(ellipse 30% 22% at 70% 18%,rgba(255,255,255,.14),transparent 70%);
+}
+.page,.home-arquivo,.texture-paper{
+  background-color:#e4e4e4;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)' opacity='0.45'/%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='520' height='520'%3E%3Cfilter id='m'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.045' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='520' height='520' filter='url(%23m)' opacity='0.32'/%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='760' height='760'%3E%3Cfilter id='v'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.20 0.005' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='760' height='760' filter='url(%23v)' opacity='0.34'/%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='760' height='760'%3E%3Cfilter id='h'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.005 0.18' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='760' height='760' filter='url(%23h)' opacity='0.24'/%3E%3C/svg%3E"),
+    linear-gradient(91deg,transparent 0 11%,rgba(0,0,0,.20) 11.15%,transparent 11.45%,transparent 27%,rgba(255,255,255,.38) 27.12%,transparent 27.4%,transparent 46%,rgba(0,0,0,.16) 46.1%,transparent 46.35%,transparent 63%,rgba(0,0,0,.22) 63.18%,transparent 63.5%,transparent 81%,rgba(255,255,255,.34) 81.1%,transparent 81.38%,transparent 93%,rgba(0,0,0,.17) 93.12%,transparent 93.4%),
+    linear-gradient(179deg,transparent 0 16%,rgba(0,0,0,.15) 16.12%,transparent 16.4%,transparent 39%,rgba(255,255,255,.32) 39.1%,transparent 39.35%,transparent 58%,rgba(0,0,0,.17) 58.12%,transparent 58.42%,transparent 84%,rgba(0,0,0,.13) 84.1%,transparent 84.36%),
+    radial-gradient(ellipse 34% 20% at 10% 7%,rgba(0,0,0,.19),transparent 70%),
+    radial-gradient(ellipse 28% 18% at 88% 30%,rgba(0,0,0,.15),transparent 70%),
+    radial-gradient(ellipse 36% 22% at 78% 88%,rgba(0,0,0,.18),transparent 70%),
+    radial-gradient(ellipse 24% 16% at 24% 66%,rgba(255,255,255,.28),transparent 70%),
+    linear-gradient(165deg,rgba(0,0,0,.08),transparent 42%,rgba(255,255,255,.14) 78%,transparent);
+}
+.home-arquivo{background-color:#e0e0e0}
+.site-header,.social-bar,.manifesto,.steps li,.step,.division-card,.post-card,
+.card,.panel,.comment,.filters,.callout-panel,.call-panel,.faq-list details,
+.doc-section,.download-item,.side-widget,.error-box,.skeleton-card,
+.footer-panel,.ficha-tecnica,.review-score,.review-veredito,
+.home-arquivo .social-bar,.home-arquivo .manifesto,.home-arquivo .division-card,
+.home-arquivo .post-card,.home-arquivo .callout-panel,.home-arquivo .call-panel,
+.home-arquivo .faq-list details,.home-arquivo .error-box,.home-arquivo .steps li{
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)' opacity='0.36'/%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='620' height='620'%3E%3Cfilter id='v'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.20 0.006' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='620' height='620' filter='url(%23v)' opacity='0.26'/%3E%3C/svg%3E"),
+    radial-gradient(ellipse 55% 42% at 12% 8%,rgba(0,0,0,.14),transparent 70%),
+    radial-gradient(ellipse 48% 38% at 90% 92%,rgba(255,255,255,.22),transparent 70%);
+}
+input,select,textarea,.chip,.social-item,.back-link,.back-btn a,.btn-login{
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)' opacity='0.20'/%3E%3C/svg%3E");
+}
+.chip.active{background-image:none}
+
+
+/* ===== Visual arquivo no site inteiro (Igor, 2026-12-24) =====
+   A linguagem da home aprovada estendida às demais páginas: folha de
+   relatório UB/ARQ, carimbo, anexos e fichas, sobre o mesmo cinza
+   fotocopiado expressivo e Courier Prime. Sem a textura de sujeiras
+   removida. Textos, conteúdo, ordem e funcionamento intactos. */
+/* Cabeçalho/rodape de folha em todas as páginas (decorativo) */
+.arq-sheet-head{
+  display:flex;justify-content:space-between;align-items:center;gap:1rem;
+  flex-wrap:wrap;text-transform:uppercase;letter-spacing:.14em;
+  font-size:12px;font-weight:700;color:#111;
+  padding:.55rem 0;margin:0 0 1.4rem;border-bottom:2px solid #111;
+}
+.arq-sheet-foot{border-bottom:none;border-top:2px solid #111;
+  margin:2.2rem 0 0;padding-top:.55rem}
+.arq-page-code{border:1.5px solid #111;padding:.05rem .5rem;letter-spacing:.18em}
+.arq-page-stamp{
+  border:3px double #111;padding:.12rem .6rem;transform:rotate(-1.6deg);
+  letter-spacing:.12em;white-space:nowrap;
+}
+@media(max-width:640px){
+  .arq-sheet-head{font-size:10.5px;letter-spacing:.08em;gap:.5rem}
+  .arq-page-stamp{transform:rotate(-1deg)}
+}
+/* Títulos de seção como cabeçalho de relatório */
+.section-head-top{border-bottom:2px solid #111;padding-bottom:.45rem}
+.section-index{border:2px solid #111;padding:.02rem .45rem;color:#111}
+.section-brand{letter-spacing:.18em;text-transform:uppercase}
+/* Rótulos/kickers como carimbo de anexo */
+.kicker{display:inline-block;border:2px solid #111;padding:.08rem .55rem;
+  transform:rotate(-.8deg);letter-spacing:.16em;text-transform:uppercase;
+  font-weight:700;color:#111;background:rgba(255,255,255,.18)}
+.breadcrumb{letter-spacing:.04em;text-transform:uppercase;font-size:12.5px}
+.count{letter-spacing:.1em;text-transform:uppercase;font-size:12.5px;font-weight:700}
+/* Cartões como fichas de arquivo */
+.card,.post-card,.division-card{position:relative;border:2px solid #111;
+  box-shadow:3px 3px 0 rgba(0,0,0,.55)}
+.card:hover,.post-card:hover,.division-card:hover{
+  box-shadow:4px 4px 0 rgba(0,0,0,.7)}
+.card .genre,.post-division,.division-genre{letter-spacing:.14em;
+  text-transform:uppercase;font-weight:700}
+/* Filtros e formulários como formulário de relatório */
+.filters{border:2px solid #111;box-shadow:3px 3px 0 rgba(0,0,0,.45)}
+.filters label,.form label{letter-spacing:.1em;text-transform:uppercase;
+  font-size:12.5px;font-weight:700}
+.form{border:2px solid #111;padding:1.2rem;background:rgba(255,255,255,.16);
+  box-shadow:3px 3px 0 rgba(0,0,0,.45)}
+.form.wide{padding:1.2rem}
+/* Painéis, laterais e documentos como anexos */
+.panel,.side-widget,.doc-section,.comment,.download-item{
+  border:2px solid #111;box-shadow:3px 3px 0 rgba(0,0,0,.4)}
+.side-label{display:inline-block;border:2px solid #111;padding:.05rem .5rem;
+  transform:rotate(-1deg);letter-spacing:.14em;text-transform:uppercase;
+  font-weight:700;color:#111;background:rgba(255,255,255,.2)}
+.doc-index{border:2px solid #111;padding:1rem 1rem 1rem 2.4rem;
+  background:rgba(255,255,255,.16)}
+.doc-section summary{letter-spacing:.04em}
+.gallery img,.hero-img{border:2px solid #111}
+.video-wrap{border:2px solid #111;box-shadow:3px 3px 0 rgba(0,0,0,.5)}
+/* Divisão e postagem: cabeçalho de ficha, lateral em anexos */
+.division-header{border-bottom:3px double #111;padding-bottom:1.2rem}
+.review-sidebar .side-widget{margin-bottom:1rem}
+.ficha-tecnica{box-shadow:3px 3px 0 rgba(0,0,0,.5)}
+.share-label{letter-spacing:.14em;text-transform:uppercase;font-weight:700}
+/* Admin na mesma folha: abas como carimbos, tabelas de relatório */
+.admin-tabs .chip{letter-spacing:.06em;text-transform:uppercase;font-weight:700}
+.admin-section{border-top:3px double #111;padding-top:1rem}
+.table-wrap{border:2px solid #111;background:rgba(255,255,255,.16)}
+th{letter-spacing:.1em;text-transform:uppercase;font-size:12.5px}
+/* Paginação e chips como carimbos */
+.pagination .chip{font-weight:700}
+.empty,.empty-note{border:2px dashed #111;background:rgba(255,255,255,.14)}
+.form[hidden]{display:none}
+
+/* Rodapé no celular: cada coluna uma debaixo da outra, em largura
+   total — marca, Underground Bunker, Documentos e Mapa empilhadas
+   (Igor, 2026-12-24). No computador fica exatamente o rodapé
+   aprovado: quatro colunas juntas distribuídas, respiros iguais. */
+@media(max-width:639px){
+  .footer-flex{grid-template-columns:minmax(0,1fr);gap:2rem}
+  .footer-flex>*{width:100%;min-width:0}
+  .footer-navs{grid-template-columns:minmax(0,1fr);
+    justify-content:stretch;gap:2rem}
+  .footer-nav,.footer-nav-ub{grid-column:1/-1;width:100%;min-width:0}
+}
+
+/* Teste de fonte — Special Elite no site inteiro (Igor, 2026-12-24).
+   Máquina de escrever desgastada/antiga no lugar da Courier Prime:
+   títulos, textos, menu, cartões, rodapé, formulários e admin.
+   Fácil de reverter: apagar este bloco inteiro volta à Courier Prime
+   (que continua carregada no index.html). */
+*,*::before,*::after,body,button,input,select,textarea,label,
+h1,h2,h3,h4,h5,h6,p,a,li,td,th,summary,strong,small,span,div{
+  font-family:"Special Elite","Courier Prime","Courier New",Courier,monospace !important;
+}
+/* Special Elite só tem um peso e é um pouco menor/falhada:
+   corpo um ponto maior e entrelinha mais folgada para leitura. */
+body{font-size:17px;line-height:1.65;letter-spacing:.01em}
+p,li,dd,td{line-height:1.65}
+input,select,textarea{font-size:16px;line-height:1.45}
+.main-nav a{font-size:14.5px}
+.footer-nav a{font-size:14.5px}
+.btn,.btn-hero-primary,.btn-hero-ghost{font-size:16.5px}
+.breadcrumb,.count,.filters label,.form label,th{font-size:13px}
+.arq-sheet-head{font-size:12.5px}
+@media(max-width:640px){
+  body{font-size:16.5px}
+  .arq-sheet-head{font-size:11px}
+}
+
+/* ===== Teste Pica Mag — pôster editorial fatiado (Igor, 2026-12-24) =====
+   Inspiração: título enorme fatiado por cortes horizontais, faixa de
+   ruído estático, numerais gigantes fragmentados, microtexto como
+   textura, barras pretas e filetes de registro/corte sangrando nas
+   bordas. Camada só decorativa sobre o visual aprovado (cinza
+   fotocópia, textura expressiva, Special Elite, cogumelo vermelho):
+   layout, ordem, textos, conteúdo e funcionamento intactos; ruído
+   só em títulos/decoração, leitura preservada.
+   Fácil de reverter: apagar este bloco inteiro. */
+
+/* Sangria controlada: decoração pode encostar na borda sem rolagem lateral */
+body{overflow-x:clip}
+.page{position:relative}
+/* Microtexto vertical nas laterais da folha, como textura editorial */
+.page::before,.page::after{
+  content:"UB/ARQ · REGISTRO SUBTERRÂNEO · CORTE · FOLHA · UB/ARQ · REGISTRO SUBTERRÂNEO · CORTE · FOLHA ·";
+  position:absolute;top:0;bottom:0;width:1.1rem;overflow:hidden;
+  writing-mode:vertical-rl;font-size:9px;line-height:1.1;letter-spacing:.32em;
+  text-transform:uppercase;color:rgba(17,17,17,.42);pointer-events:none;z-index:0;
+}
+.page::before{left:-.15rem;transform:rotate(180deg)}
+.page::after{right:-.15rem}
+.page>*{position:relative;z-index:1}
+
+/* Cabeçalho de folha: barra preta, filetes de corte e marcas de registro */
+.arq-sheet-head{position:relative;border-bottom:6px solid #111;
+  box-shadow:0 3px 0 rgba(17,17,17,.28)}
+.arq-sheet-head::before,.arq-sheet-head::after{
+  content:"+";position:absolute;bottom:-.72rem;font-size:15px;line-height:1;
+  color:#111;pointer-events:none;
+}
+.arq-sheet-head::before{left:-.45rem}
+.arq-sheet-head::after{right:-.45rem}
+.arq-sheet-foot{border-bottom:none;border-top:6px solid #111;
+  box-shadow:0 -3px 0 rgba(17,17,17,.28)}
+.arq-sheet-foot::before,.arq-sheet-foot::after{bottom:auto;top:-.72rem}
+.arq-page-code{background:#111;color:#e4e4e4}
+
+/* Títulos principais fatiados: deslocamento horizontal sutil + faixa
+   de ruído estático atravessando a palavra, sem apagar a leitura */
+.hero h1,.page h1,.section h2,h2.section-title,.callout-panel h2,.review-title{
+  position:relative;isolation:isolate;
+  text-shadow:.028em 0 rgba(17,17,17,.55),-.018em 0 rgba(104,112,88,.5);
+}
+.hero h1::after,.page h1::after,.section h2::after,.callout-panel h2::after,
+.review-title::after{
+  content:"";position:absolute;left:-.04em;right:-.04em;top:54%;height:.16em;
+  pointer-events:none;mix-blend-mode:multiply;opacity:.5;z-index:1;
+  background:
+    repeating-linear-gradient(90deg,rgba(17,17,17,.85) 0 3px,transparent 3px 7px,rgba(17,17,17,.5) 7px 9px,transparent 9px 15px),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='24'%3E%3Cfilter id='s'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9 0.35' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='180' height='24' filter='url(%23s)' opacity='0.75'/%3E%3C/svg%3E");
+  clip-path:polygon(0 18%,22% 18%,22% 0,47% 0,47% 38%,71% 38%,71% 8%,100% 8%,100% 82%,78% 82%,78% 100%,39% 100%,39% 66%,12% 66%,12% 92%,0 92%);
+}
+/* Segunda fatia deslocada, mais fina, só nos títulos maiores */
+.hero h1::before,.page h1::before{
+  content:"";position:absolute;left:8%;width:46%;top:27%;height:.07em;
+  background:#111;opacity:.72;pointer-events:none;z-index:1;
+  transform:translateX(.12em);
+  clip-path:polygon(0 0,100% 0,96% 100%,4% 100%);
+}
+/* Barra preta editorial sob títulos de seção/anexo */
+.section h2,.callout-panel h2{padding-bottom:.28em}
+.section h2::before,.callout-panel h2::before{
+  content:"";position:absolute;left:0;bottom:0;width:min(11rem,42%);height:.14em;
+  background:repeating-linear-gradient(90deg,#111 0 14px,transparent 14px 18px,#111 18px 44px,transparent 44px 49px);
+  opacity:.9;pointer-events:none;
+}
+
+/* Numeral da seção como forma gráfica gigante e fragmentada */
+.section-head-top{position:relative}
+.section-index{
+  position:relative;border:none;padding:0;background:transparent;
+  font-size:clamp(2.6rem,7vw,4.6rem);line-height:.82;letter-spacing:-.04em;
+  color:rgba(17,17,17,.88);
+  text-shadow:.045em 0 rgba(17,17,17,.35);
+  clip-path:polygon(0 0,100% 0,100% 34%,88% 34%,88% 48%,100% 48%,100% 100%,0 100%,0 68%,10% 68%,10% 56%,0 56%);
+}
+.section-brand{align-self:center}
+/* Numeral fantasma sangrando no canto dos painéis/anexos */
+.callout-panel,.call-panel{position:relative;overflow:hidden}
+.callout-panel::after,.call-panel::after{
+  content:"UB";position:absolute;right:-.18em;top:-.34em;pointer-events:none;
+  font-size:clamp(5rem,14vw,9rem);line-height:1;letter-spacing:-.08em;
+  color:transparent;-webkit-text-stroke:2px rgba(17,17,17,.20);
+  clip-path:polygon(0 0,100% 0,100% 30%,82% 30%,82% 44%,100% 44%,100% 72%,64% 72%,64% 86%,100% 86%,100% 100%,0 100%);
+}
+.callout-panel>*,.call-panel>*{position:relative;z-index:1}
+
+/* Recorte/colagem: carimbos e kickers levemente deslocados, barra lateral */
+.kicker,.arq-stamp,.arq-page-stamp{box-shadow:3px 3px 0 rgba(17,17,17,.55)}
+.hero-kicker{display:inline-block;background:#111;color:#e4e4e4 !important;
+  padding:.18rem .6rem;transform:rotate(-.7deg)}
+.arq-report{box-shadow:5px 5px 0 rgba(17,17,17,.5)}
+.hero-figure{box-shadow:6px 6px 0 rgba(17,17,17,.55);transform:rotate(.4deg)}
+.manifesto{box-shadow:5px 5px 0 rgba(17,17,17,.45)}
+.manifesto .big-x{font-size:5.2rem;color:rgba(17,17,17,.75);
+  text-shadow:.04em 0 rgba(104,112,88,.55)}
+/* Filete de corte entre blocos, com marcas de registro */
+.section-rule{height:.55rem;opacity:1;
+  background:repeating-linear-gradient(90deg,#111 0 18px,transparent 18px 24px,rgba(17,17,17,.45) 24px 27px,transparent 27px 34px)}
+.marquee{border-top:6px solid #111;border-bottom:6px solid #111}
+/* Acento dessaturado discreto, sem voltar cor ao conjunto */
+.section-index,.step-n{color:#111}
+.steps li:nth-child(2) .step-n{text-shadow:.05em 0 rgba(104,112,88,.6)}
+
+@media(max-width:640px){
+  .page::before,.page::after{display:none}
+  .hero h1::after,.page h1::after,.section h2::after,.callout-panel h2::after,
+  .review-title::after{opacity:.38;height:.13em}
+  .section-index{font-size:2.5rem}
+  .callout-panel::after,.call-panel::after{font-size:4.6rem;opacity:.75}
+  .hero-figure{transform:none}
+}
+@media(prefers-reduced-motion:reduce){
+  .hero-figure,.hero-kicker{transform:none}
+}
+
+/* Comunidades e redes: e-mail em uma linha só no celular */
+.social-list li{max-width:100%}
+a.social-item[href^="mailto:"]{max-width:100%;box-sizing:border-box}
+a.social-item[href^="mailto:"] span{white-space:nowrap}
+@media(max-width:639px){
+  a.social-item[href^="mailto:"]{
+    gap:.35rem;padding:.5rem .55rem;letter-spacing:0;
+    font-size:min(13px,3.15vw);
+  }
+  a.social-item[href^="mailto:"] svg{width:16px;height:16px;flex:0 0 auto}
+}
+
+/* Hero: “A superfície desaba. O bunker se organiza.” em Vermelho
+   Bunker e um pouco maior (Igor, 2026-12-24). */
+.home-arquivo .hero h1{
+  color:#b80008;
+  font-size:clamp(2.2rem,9.8vw,3.7rem);
+}
+.home-arquivo .hero h1 span{color:#b80008}
+@media(min-width:1024px){
+  .home-arquivo .hero h1{font-size:62px}
+}
+
+/* Manifesto: X do canto superior direito como carimbo vermelho,
+   levemente torto e falhado, atrás do escrito (Igor, 2026-12-24). */
+.home-arquivo .manifesto{isolation:isolate}
+.home-arquivo .manifesto .big-x{
+  top:-.55rem;right:.45rem;z-index:0;pointer-events:none;
+  color:#b80008;opacity:.78;mix-blend-mode:multiply;
+  transform:rotate(-9deg);
+  text-shadow:.035em .025em rgba(184,0,8,.32),
+    -.025em -.015em rgba(184,0,8,.22);
+  clip-path:polygon(0 0,100% 0,100% 24%,88% 24%,88% 36%,100% 36%,
+    100% 62%,91% 62%,91% 74%,100% 74%,100% 100%,0 100%,0 78%,
+    9% 78%,9% 66%,0 66%,0 42%,7% 42%,7% 30%,0 30%);
+}
+.home-arquivo .manifesto .big-x::after{
+  content:"✕";position:absolute;left:.045em;top:.035em;z-index:-1;
+  color:rgba(184,0,8,.34);pointer-events:none;
+}
+.home-arquivo .manifesto p,
+.home-arquivo .manifesto footer{position:relative;z-index:1}
+@media(max-width:640px){
+  .home-arquivo .manifesto .big-x{
+    top:-.35rem;right:.2rem;font-size:4.4rem;opacity:.68;
+  }
+}
+
+/* Correção: X do Manifesto visível como carimbo vermelho
+   (Igor, 2026-12-24 — na tela dele o X tinha sumido).
+   X desenhado com duas barras, sem depender do glifo ✕,
+   sem clip-path nem blend; escrito por cima. */
+.home-arquivo .manifesto{overflow:visible}
+.home-arquivo .manifesto .big-x{
+  top:.1rem;right:.55rem;width:4.6rem;height:4.6rem;
+  font-size:0;line-height:0;color:transparent;opacity:1;
+  mix-blend-mode:normal;clip-path:none;text-shadow:none;
+  transform:rotate(-8deg);z-index:0;pointer-events:none;
+}
+.home-arquivo .manifesto .big-x::before,
+.home-arquivo .manifesto .big-x::after{
+  content:"";position:absolute;left:50%;top:50%;
+  width:100%;height:.62rem;margin:-.31rem 0 0 -50%;
+  background:#b80008;opacity:.82;border-radius:.08rem;
+  box-shadow:.14rem .1rem rgba(184,0,8,.28);
+}
+.home-arquivo .manifesto .big-x::before{transform:rotate(45deg)}
+.home-arquivo .manifesto .big-x::after{transform:rotate(-45deg);left:50%;top:50%;z-index:auto;color:transparent}
+.home-arquivo .manifesto p,
+.home-arquivo .manifesto footer{position:relative;z-index:1}
+@media(max-width:640px){
+  .home-arquivo .manifesto .big-x{width:3.6rem;height:3.6rem;top:.05rem;right:.35rem}
+  .home-arquivo .manifesto .big-x::before,
+  .home-arquivo .manifesto .big-x::after{height:.5rem;margin-top:-.25rem;opacity:.78}
+}
+
+/* Logos das divisões: documento sigiloso censurado (Igor, 2026-12-24).
+   Tarjas pretas irregulares, tira branca, microtexto datilografado,
+   preto e branco de fotocópia; logo inteiro e legível, sem corte. */
+.division-card{overflow:hidden}
+.division-card::before{
+  content:"UB/ARQ · SIGILOSO · DIVISÃO · REGISTRO ·";
+  position:absolute;top:.35rem;left:.6rem;right:2.6rem;z-index:2;
+  font-size:.52rem;letter-spacing:.14em;text-transform:uppercase;
+  color:#111;white-space:nowrap;overflow:hidden;pointer-events:none;
+}
+.division-card::after{
+  content:"";position:absolute;top:.18rem;right:-.4rem;z-index:2;
+  width:3.4rem;height:.85rem;background:#000;pointer-events:none;
+  transform:rotate(-2deg);
+  clip-path:polygon(0 18%,96% 0,100% 72%,88% 100%,4% 88%,0 55%);
+  box-shadow:-2.2rem .55rem 0 -.18rem #000;
+}
+.division-card img.seal.division-logo{
+  margin-top:1.15rem;padding:.65rem .7rem 1.15rem;box-sizing:border-box;
+  background:
+    linear-gradient(#f4f4f4,#f4f4f4) bottom/100% .72rem no-repeat,
+    repeating-linear-gradient(0deg,rgba(0,0,0,.05) 0 1px,transparent 1px 4px),
+    #e8e8e8;
+  border:2px solid #000;border-radius:0;object-fit:contain;
+  filter:grayscale(1) contrast(1.28) brightness(1.04);
+  box-shadow:.28rem .28rem 0 rgba(0,0,0,.85);
+}
+.division-header{position:relative}
+.division-header::before{
+  content:"UB/ARQ · DOCUMENTO SIGILOSO · DIVISÃO · NÃO DIVULGAR · REGISTRO SUBTERRÂNEO ·";
+  display:block;margin-bottom:.45rem;font-size:.62rem;
+  letter-spacing:.16em;text-transform:uppercase;color:#111;
+  white-space:nowrap;overflow:hidden;max-width:26rem;
+}
+.division-header::after{
+  content:"";position:absolute;top:1.15rem;left:19.5rem;z-index:2;
+  width:7rem;height:1.25rem;background:#000;pointer-events:none;
+  transform:rotate(-2deg);
+  clip-path:polygon(0 15%,97% 0,100% 70%,90% 100%,3% 88%,0 50%);
+  box-shadow:-4.5rem .8rem 0 -.3rem #000;
+}
+.division-header img.division-logo{
+  padding:1rem 1.1rem 1.7rem;box-sizing:border-box;
+  background:
+    linear-gradient(#f4f4f4,#f4f4f4) bottom/100% 1rem no-repeat,
+    repeating-linear-gradient(0deg,rgba(0,0,0,.05) 0 1px,transparent 1px 4px),
+    #e8e8e8;
+  border:3px solid #000;border-radius:0;object-fit:contain;
+  filter:grayscale(1) contrast(1.28) brightness(1.04);
+  box-shadow:.45rem .45rem 0 rgba(0,0,0,.85);
+}
+@media(max-width:640px){
+  .division-header::after{left:auto;right:-.4rem;width:4.6rem}
+  .division-card::before{font-size:.48rem}
+}
+
+/* Correção (Igor, 2026-12-24): a própria logo de cada divisão refeita
+   no estilo documento sigiloso censurado — não só moldura na logo antiga.
+   Nome forte em caixa-alta sobre tira branca, gênero datilografado,
+   tarjas pretas irregulares variando por divisão, microtexto de dossiê,
+   papel claro sujo, preto/branco/cinza de fotocópia. */
+.division-card::before,.division-card::after,
+.division-header::before,.division-header::after{content:none}
+.division-logo-type{
+  position:relative;display:flex;flex-direction:column;justify-content:flex-end;
+  box-sizing:border-box;overflow:hidden;text-align:left;color:#111;
+  background:
+    repeating-linear-gradient(0deg,rgba(0,0,0,.055) 0 1px,transparent 1px 5px),
+    radial-gradient(ellipse at 18% 8%,rgba(0,0,0,.14),transparent 46%),
+    radial-gradient(ellipse at 88% 92%,rgba(0,0,0,.12),transparent 42%),
+    linear-gradient(168deg,#efefec,#dededb 58%,#e9e9e5);
+  border:2px solid #000;border-radius:0;
+  box-shadow:.3rem .3rem 0 rgba(0,0,0,.85);
+}
+.division-card .division-logo-type{width:100%;height:9.2rem;padding:.55rem .65rem .6rem;margin-top:.2rem}
+.division-header .division-logo-type{width:26rem;max-width:90vw;min-height:19rem;padding:1rem 1.1rem 1.1rem;flex-shrink:0;border-width:3px;box-shadow:.45rem .45rem 0 rgba(0,0,0,.85)}
+.dlt-micro{
+  position:absolute;top:.45rem;left:.65rem;right:.65rem;
+  font-size:.52rem;letter-spacing:.16em;text-transform:uppercase;
+  white-space:nowrap;overflow:hidden;color:#222;
+}
+.division-header .dlt-micro{font-size:.68rem;top:.8rem;left:1.1rem}
+.dlt-classified{
+  position:absolute;top:1.25rem;left:38%;
+  font-family:"Arial Narrow",Arial,Helvetica,sans-serif !important;
+  font-weight:700;letter-spacing:.34em;font-size:.72rem;color:#111;
+}
+.division-header .dlt-classified{top:2.4rem;font-size:1.05rem}
+.dlt-bars i{
+  position:absolute;display:block;background:#000;pointer-events:none;
+  clip-path:polygon(0 16%,97% 0,100% 70%,90% 100%,3% 88%,0 52%);
+}
+.dlt-bars i:nth-child(1){top:1.05rem;left:-.3rem;width:46%;height:.95rem;transform:rotate(-1.6deg)}
+.dlt-bars i:nth-child(2){top:1.55rem;right:-.4rem;width:38%;height:.8rem;transform:rotate(1.2deg)}
+.dlt-bars i:nth-child(3){top:2.45rem;left:8%;width:30%;height:.55rem;transform:rotate(-2.4deg)}
+.dlt-bars i:nth-child(4){bottom:.45rem;right:-.3rem;width:34%;height:.6rem;transform:rotate(-1deg)}
+.division-header .dlt-bars i:nth-child(1){top:2rem;height:1.7rem}
+.division-header .dlt-bars i:nth-child(2){top:3rem;height:1.4rem}
+.division-header .dlt-bars i:nth-child(3){top:4.6rem;height:.95rem}
+.division-header .dlt-bars i:nth-child(4){bottom:.8rem;height:1rem}
+.dlt-v1 .dlt-bars i:nth-child(1){left:auto;right:-.3rem;width:52%;transform:rotate(1.8deg)}
+.dlt-v1 .dlt-bars i:nth-child(2){right:auto;left:-.4rem;width:34%}
+.dlt-v1 .dlt-bars i:nth-child(3){left:auto;right:12%}
+.dlt-v1 .dlt-classified{left:8%}
+.dlt-v2 .dlt-bars i:nth-child(1){width:34%;top:1.7rem}
+.dlt-v2 .dlt-bars i:nth-child(2){width:56%;top:.95rem}
+.dlt-v2 .dlt-bars i:nth-child(3){left:44%;width:42%}
+.dlt-v2 .dlt-classified{left:52%}
+.dlt-v3 .dlt-bars i:nth-child(1){width:62%;height:.7rem}
+.dlt-v3 .dlt-bars i:nth-child(2){top:2.15rem;width:28%}
+.dlt-v3 .dlt-bars i:nth-child(3){left:-.2rem;width:48%;top:2.9rem}
+.dlt-v3 .dlt-classified{left:22%}
+.dlt-name{
+  position:relative;z-index:1;display:block;align-self:flex-start;max-width:100%;
+  background:#f7f7f4;padding:.34rem .55rem .28rem;margin-bottom:.45rem;
+  box-shadow:.16rem .16rem 0 rgba(0,0,0,.75);transform:rotate(-.6deg);
+}
+.dlt-v1 .dlt-name{transform:rotate(.5deg)}
+.dlt-v2 .dlt-name{align-self:flex-end;text-align:right;transform:rotate(-.4deg)}
+.dlt-name span{
+  display:block;text-transform:uppercase;line-height:.98;letter-spacing:.015em;
+  font-family:"Arial Narrow",Arial,Helvetica,sans-serif !important;
+  font-weight:800;font-size:1.62rem;color:#000;white-space:nowrap;
+}
+.dlt-long .dlt-name span{font-size:1.3rem}
+.dlt-xlong .dlt-name span{font-size:1.08rem}
+.division-header .dlt-name{padding:.6rem .9rem .5rem;margin-bottom:.8rem}
+.division-header .dlt-name span{font-size:3.4rem}
+.division-header .dlt-long .dlt-name span{font-size:2.75rem}
+.division-header .dlt-xlong .dlt-name span{font-size:2.3rem}
+.dlt-genre{
+  position:relative;z-index:1;align-self:flex-start;max-width:92%;
+  background:#f7f7f4;padding:.14rem .45rem;transform:rotate(.4deg);
+  font-size:.78rem;line-height:1.25;color:#111;
+}
+.division-header .dlt-genre{font-size:1.15rem;padding:.25rem .7rem}
+.dlt-foot{
+  position:absolute;left:.65rem;bottom:.42rem;font-size:.52rem;
+  letter-spacing:.14em;text-transform:uppercase;color:#333;
+}
+.division-header .dlt-foot{left:1.1rem;bottom:.75rem;font-size:.66rem}
+@media(max-width:640px){
+  .division-header .division-logo-type{min-height:15.5rem;width:100%}
+  .division-header .dlt-name span{font-size:2.5rem}
+  .division-header .dlt-long .dlt-name span{font-size:2.05rem}
+  .division-header .dlt-xlong .dlt-name span{font-size:1.75rem}
+}
+
+/* Correção (Igor, 2026-12-24): sem quadro nas logos das divisões —
+   só o rabisco de marcador da referência sobre o papel da página.
+   Tarjas riscadas à mão, nome em tira branca, gênero datilografado,
+   microtexto; nenhuma caixa delimitando a logo. */
+.division-logo-type{
+  background:transparent;border:none;box-shadow:none;overflow:visible;
+}
+.division-header .division-logo-type{border:none;box-shadow:none}
+.dlt-bars i{
+  background:
+    repeating-linear-gradient(178deg,rgba(0,0,0,.96) 0 3px,rgba(0,0,0,.82) 3px 5px,rgba(0,0,0,.95) 5px 8px);
+  border-radius:40% 55% 45% 60%/70% 45% 60% 40%;
+  clip-path:polygon(0 22%,4% 8%,18% 16%,34% 4%,52% 14%,69% 2%,84% 12%,97% 6%,100% 38%,96% 62%,100% 84%,86% 96%,68% 88%,50% 100%,33% 90%,16% 98%,3% 86%,0 60%,2% 40%);
+  opacity:.94;
+}
+.dlt-bars i::after{
+  content:"";position:absolute;left:2%;right:-3%;top:58%;height:42%;
+  background:repeating-linear-gradient(182deg,rgba(0,0,0,.9) 0 2px,transparent 2px 4px);
+  transform:rotate(-1.4deg);border-radius:50%;
+}
+.dlt-name,.dlt-genre{
+  box-shadow:none;
+  clip-path:polygon(0 6%,3% 0,97% 3%,100% 14%,99% 88%,96% 100%,2% 97%,0 84%);
+}
+.dlt-micro,.dlt-foot{background:transparent}
+
+/* Correção (Igor, 2026-12-24): o logotipo original continua — só o
+   rabisco de marcador preto da referência por cima das bordas e ao
+   redor da logo. Sem quadro/moldura, sem logo tipográfica, sem
+   cobrir o nome da logo. */
+.division-logo-wrap{position:relative;display:block;overflow:visible;background:transparent;border:none;box-shadow:none}
+.division-card .division-logo-wrap{width:100%;margin:.35rem 0 .15rem}
+.division-header .division-logo-wrap{width:26rem;max-width:90vw;flex-shrink:0}
+.division-logo-wrap img.division-logo{
+  display:block;width:100%;height:auto;max-width:100%;
+  padding:0;margin:0;border:none;border-radius:0;box-shadow:none;
+  background:#000;object-fit:contain;filter:none;
+}
+.division-card .division-logo-wrap img.division-logo{height:5.5rem}
+.dlw-bars i{
+  position:absolute;z-index:2;display:block;pointer-events:none;opacity:.96;
+  background:repeating-linear-gradient(178deg,rgba(0,0,0,.97) 0 3px,rgba(0,0,0,.84) 3px 5px,rgba(0,0,0,.96) 5px 8px);
+  border-radius:40% 55% 45% 60%/70% 45% 60% 40%;
+  clip-path:polygon(0 22%,4% 8%,18% 16%,34% 4%,52% 14%,69% 2%,84% 12%,97% 6%,100% 38%,96% 62%,100% 84%,86% 96%,68% 88%,50% 100%,33% 90%,16% 98%,3% 86%,0 60%,2% 40%);
+}
+.dlw-bars i::after{
+  content:"";position:absolute;left:2%;right:-4%;top:58%;height:46%;
+  background:repeating-linear-gradient(182deg,rgba(0,0,0,.92) 0 2px,transparent 2px 4px);
+  transform:rotate(-1.4deg);border-radius:50%;
+}
+.dlw-bars i:nth-child(1){top:-.42rem;left:-.55rem;width:44%;height:.8rem;transform:rotate(-1.8deg)}
+.dlw-bars i:nth-child(2){top:-.28rem;right:-.6rem;width:34%;height:.65rem;transform:rotate(1.3deg)}
+.dlw-bars i:nth-child(3){bottom:-.4rem;left:-.45rem;width:38%;height:.7rem;transform:rotate(1deg)}
+.dlw-bars i:nth-child(4){bottom:-.3rem;right:-.55rem;width:46%;height:.6rem;transform:rotate(-1.2deg)}
+.dlw-v1 .dlw-bars i:nth-child(1){left:auto;right:-.55rem;width:50%;transform:rotate(1.7deg)}
+.dlw-v1 .dlw-bars i:nth-child(2){right:auto;left:-.6rem;width:30%}
+.dlw-v1 .dlw-bars i:nth-child(3){left:auto;right:-.45rem;width:42%}
+.dlw-v1 .dlw-bars i:nth-child(4){right:auto;left:-.55rem;width:36%}
+.dlw-v2 .dlw-bars i:nth-child(1){width:32%;top:-.3rem}
+.dlw-v2 .dlw-bars i:nth-child(2){width:52%;top:-.45rem}
+.dlw-v2 .dlw-bars i:nth-child(3){width:52%}
+.dlw-v2 .dlw-bars i:nth-child(4){width:30%}
+.dlw-v3 .dlw-bars i:nth-child(1){width:58%;height:.62rem}
+.dlw-v3 .dlw-bars i:nth-child(2){width:26%}
+.dlw-v3 .dlw-bars i:nth-child(3){width:30%;height:.55rem}
+.dlw-v3 .dlw-bars i:nth-child(4){width:56%;height:.75rem}
+.division-header .dlw-bars i:nth-child(1){height:1.35rem;top:-.65rem;left:-.9rem}
+.division-header .dlw-bars i:nth-child(2){height:1.1rem;top:-.5rem;right:-.95rem}
+.division-header .dlw-bars i:nth-child(3){height:1.2rem;bottom:-.6rem;left:-.8rem}
+.division-header .dlw-bars i:nth-child(4){height:1rem;bottom:-.5rem;right:-.9rem}
+@media(max-width:640px){
+  .division-header .division-logo-wrap{width:100%}
+  .dlw-bars i:nth-child(1),.dlw-bars i:nth-child(2){top:-.32rem}
+  .dlw-bars i:nth-child(3),.dlw-bars i:nth-child(4){bottom:-.3rem}
+}
+
+/* Correção (Igor, 2026-12-24): rabisco do marcador por baixo, logo
+   por cima. Faça como o box, mas com os rabiscos do marcador: o
+   box/fundo é formado pelas tarjas irregulares riscadas à mão, sem
+   quadro de linha reta; a imagem original do logotipo fica por cima,
+   inteira e legível. */
+.division-logo-wrap{
+  isolation:isolate;
+  padding:.55rem .6rem;
+  margin:.45rem 0 .25rem;
+}
+.division-header .division-logo-wrap{padding:.95rem 1.05rem;margin:.6rem 0}
+.division-logo-wrap::before{
+  content:"";position:absolute;inset:0;z-index:0;pointer-events:none;
+  background:
+    repeating-linear-gradient(178deg,rgba(0,0,0,.97) 0 4px,rgba(0,0,0,.82) 4px 7px,rgba(0,0,0,.95) 7px 11px),
+    repeating-linear-gradient(88deg,rgba(0,0,0,.9) 0 3px,transparent 3px 7px);
+  clip-path:polygon(1% 4%,6% 1%,22% 3%,41% 0,63% 2%,82% 0,96% 2%,100% 7%,98% 24%,100% 47%,97% 71%,100% 92%,94% 99%,76% 97%,55% 100%,34% 98%,15% 100%,3% 97%,0 90%,2% 68%,0 43%,2% 20%);
+  transform:rotate(-.55deg);
+}
+.division-logo-wrap::after{
+  content:"";position:absolute;inset:-.28rem -.38rem;z-index:0;pointer-events:none;
+  background:
+    repeating-linear-gradient(181deg,rgba(0,0,0,.88) 0 3px,transparent 3px 6px);
+  clip-path:polygon(0 8%,12% 2%,38% 5%,66% 1%,92% 4%,100% 12%,97% 88%,88% 98%,58% 95%,28% 100%,6% 96%,0 84%);
+  transform:rotate(.7deg);opacity:.75;
+}
+.dlw-v1.division-logo-wrap::before{transform:rotate(.6deg)}
+.dlw-v2.division-logo-wrap::before{transform:rotate(-.9deg)}
+.dlw-v3.division-logo-wrap::before{transform:rotate(.35deg)}
+.division-logo-wrap img.division-logo{
+  position:relative;z-index:2;
+}
+.dlw-bars{position:absolute;inset:0;z-index:1;pointer-events:none}
+.dlw-bars i{z-index:1}
+.dlw-bars i:nth-child(1){top:-.55rem;left:-.7rem;width:58%;height:1.05rem}
+.dlw-bars i:nth-child(2){top:-.4rem;right:-.75rem;width:46%;height:.9rem}
+.dlw-bars i:nth-child(3){bottom:-.55rem;left:-.6rem;width:50%;height:.95rem}
+.dlw-bars i:nth-child(4){bottom:-.42rem;right:-.7rem;width:60%;height:.85rem}
+.division-header .dlw-bars i:nth-child(1){height:1.7rem;top:-.85rem;left:-1.1rem}
+.division-header .dlw-bars i:nth-child(2){height:1.45rem;top:-.65rem;right:-1.15rem}
+.division-header .dlw-bars i:nth-child(3){height:1.55rem;bottom:-.8rem;left:-1rem}
+.division-header .dlw-bars i:nth-child(4){height:1.3rem;bottom:-.65rem;right:-1.1rem}
+@media(max-width:640px){
+  .division-logo-wrap{padding:.45rem .5rem}
+  .division-header .division-logo-wrap{padding:.7rem .75rem}
+}
+
+/* X de carimbo em Vermelho Bunker pelo site (Igor, 2026-12-24):
+   “Pode usar esses x do link no site, mas na cor vermelha.”
+   X desenhado com duas faixas cruzadas (sem depender de glifo),
+   levemente torto/falhado, atrás do escrito, sem cobrir conteúdo.
+   Cabeçalhos de folha/seção, cartões e anexos/painéis. */
+.arq-page-stamp,.section-head-top,.card,.post-card,.division-card,
+.panel,.side-widget,.doc-section,.filters,.form,
+.callout-panel,.call-panel{isolation:isolate;position:relative}
+.arq-page-stamp::after,.section-head-top::after,
+.card::after,.post-card::after,.division-card::after,
+.panel::after,.side-widget::after,.doc-section::after,
+.filters::after,.form::after,
+.callout-panel::before,.call-panel::before{
+  content:"";position:absolute;z-index:-1;pointer-events:none;
+  width:2.15rem;height:2.15rem;top:.35rem;right:.45rem;
+  opacity:.78;transform:rotate(-8deg);
+  background:
+    linear-gradient(45deg,transparent 41%,rgba(184,0,8,.92) 43%,rgba(184,0,8,.92) 57%,transparent 59%),
+    linear-gradient(-45deg,transparent 41%,rgba(184,0,8,.92) 43%,rgba(184,0,8,.92) 57%,transparent 59%);
+  filter:drop-shadow(.13rem .09rem rgba(184,0,8,.28));
+  clip-path:polygon(6% 0,38% 4%,62% 0,94% 6%,100% 34%,96% 62%,100% 92%,66% 100%,36% 96%,4% 100%,0 66%,4% 34%);
+}
+/* Cabeçalho de folha: X junto ao carimbo, sem tocar no texto */
+.arq-page-stamp::after{width:1.65rem;height:1.65rem;top:-.95rem;right:-.75rem;opacity:.82;transform:rotate(7deg)}
+/* Cabeçalho de seção: X no canto superior direito da faixa */
+.section-head-top::after{width:2.5rem;height:2.5rem;top:-.35rem;right:.2rem;opacity:.72;transform:rotate(-11deg)}
+/* Cartões: X pequeno no canto, atrás do conteúdo; variação entre cartões */
+.card::after,.post-card::after,.division-card::after{width:1.8rem;height:1.8rem;top:.3rem;right:.35rem;opacity:.66}
+.card:nth-child(3n+2)::after,.post-card:nth-child(3n+2)::after,
+.division-card:nth-child(3n+2)::after{transform:rotate(9deg);opacity:.58}
+.card:nth-child(3n)::after,.post-card:nth-child(3n)::after,
+.division-card:nth-child(3n)::after{transform:rotate(-14deg);width:1.55rem;height:1.55rem;opacity:.74}
+/* Anexos/painéis: X um pouco maior no canto superior direito */
+.panel::after,.side-widget::after,.doc-section::after,
+.filters::after,.form::after{width:2.3rem;height:2.3rem;opacity:.62;transform:rotate(6deg)}
+.callout-panel::before,.call-panel::before{
+  width:3.1rem;height:3.1rem;top:.55rem;right:.7rem;opacity:.6;transform:rotate(-9deg);
+}
+@media(max-width:640px){
+  .arq-page-stamp::after{width:1.35rem;height:1.35rem;top:-.75rem;right:-.45rem}
+  .section-head-top::after{width:1.9rem;height:1.9rem;top:-.2rem;right:.05rem;opacity:.62}
+  .card::after,.post-card::after,.division-card::after{width:1.45rem;height:1.45rem;opacity:.56}
+  .panel::after,.side-widget::after,.doc-section::after,
+  .filters::after,.form::after{width:1.8rem;height:1.8rem;opacity:.54}
+  .callout-panel::before,.call-panel::before{width:2.3rem;height:2.3rem;opacity:.5}
+}
+
+/* Correção (Igor, 2026-12-24): tirar o X vermelho de carimbo das
+   divisões — cartões do Mapa do Bunker, listagem Divisões e
+   cabeçalho/página de cada divisão. Os X vermelhos continuam no
+   resto do site; logos com box de rabisco por baixo e logo
+   original por cima ficam como estão. */
+.division-card::after{content:none !important}
+section.section:has(.divisions-grid) .section-head-top::after,
+section.section:has(.divisions-grid) .arq-page-stamp::after,
+section.section:has(.division-header) .arq-page-stamp::after,
+section.section:has(.division-header) .section-head-top::after,
+section.section:has(.division-header) .post-card::after,
+section.section:has(.division-header) .card::after,
+section.section:has(.division-header) .panel::after,
+section.section:has(.division-header) .side-widget::after,
+section.section:has(.division-header) .filters::after,
+section.section:has(.division-header) .form::after{content:none !important}
+
+/* ===== Consolidação final do layout em todo o site (Igor, 2026-12-24) =====
+   Auditoria de rotas: home, divisões, listagens, detalhes, postagem,
+   documentos, contato, formulários, admin, entrar/cadastrar/bem-vindo
+   e página não encontrada na mesma folha cinza fotocópia. */
+/* Mapa do Bunker na home também é divisões: sem X vermelho ali */
+section.section:has(.division-grid) .section-head-top::after{content:none !important}
+/* Postagem/documentos/quem somos */
+.review-page{color:#111}
+.score-text{color:#222;line-height:1.55}
+.post-body-card,.post-quick,.doc-callout,.contact-direct{
+  border:2px solid #111;background:rgba(255,255,255,.16);
+  box-shadow:3px 3px 0 rgba(0,0,0,.4);color:#111}
+.doc-table{border:2px solid #111;background:rgba(255,255,255,.16);color:#111}
+.doc-table th,.doc-table td{border-bottom:1px solid #555;color:#111}
+.artist-photo,.event-poster{border:2px solid #111;box-shadow:3px 3px 0 rgba(0,0,0,.45)}
+.actions,.call-buttons{display:flex;flex-wrap:wrap;gap:.7rem}
+/* Formulários/admin/entrar/cadastrar na mesma folha */
+input[type="checkbox"],input[type="radio"]{accent-color:#111}
+input[type="file"]{background:#e2e2e2;color:#111;border:2px dashed #111}
+.admin-section[hidden]{display:none}
+.admin-tabs .chip.active{background:#111;color:#e6e6e6}
+.table-wrap table{color:#111}
+.skeleton-line,.skeleton-line-mid,.skeleton-line-short{background:#a8a8a8}
+.video-wrap iframe{border:0;filter:grayscale(.25) contrast(1.03)}
+.lightbox{background:rgba(17,17,17,.94)}
+.skip-link{background:#111;color:#e6e6e6;border:2px solid #e6e6e6}
+::selection{background:#b80008;color:#f4f4f4}
