@@ -3895,10 +3895,11 @@ function decorateArquivo(){
 function setActiveNav(key){
   document.querySelectorAll("[data-nav]").forEach(a =>
     a.classList.toggle("active", a.dataset.nav === key));
-  /* Menu em uma linha no celular: traz o item ativo para a vista. */
+  /* Menu em uma linha (desktop/tablet): traz o item ativo para a
+     vista. No celular o menu é hamburger, sem rolagem horizontal. */
   const nav = document.getElementById("mainNav");
   const active = nav && nav.querySelector("a.active");
-  if(nav && active && nav.scrollWidth > nav.clientWidth){
+  if(nav && active && window.innerWidth > 640 && nav.scrollWidth > nav.clientWidth){
     requestAnimationFrame(() => {
       nav.scrollLeft = Math.max(0, active.offsetLeft - (nav.clientWidth - active.offsetWidth) / 2);
     });
@@ -4042,13 +4043,47 @@ function updateHeaderOnScroll(){
 window.addEventListener("scroll", updateHeaderOnScroll, { passive:true });
 updateHeaderOnScroll();
 backTop.addEventListener("click", () => window.scrollTo({ top:0, behavior:"smooth" }));
+
+/* Menu hamburger do celular (Igor, 2026-12-25): três tracinhos
+   abrem o menu com todos os itens; fecha ao escolher um item,
+   tocar fora, apertar Esc ou voltar ao desktop. No desktop o
+   botão fica escondido e o menu segue em uma linha. */
+const menuToggle = document.getElementById("menuToggle");
+const mainNav = document.getElementById("mainNav");
+function setMenuOpen(open){
+  if(!siteHeader || !menuToggle) return;
+  siteHeader.classList.toggle("menu-open", open);
+  menuToggle.setAttribute("aria-expanded", open ? "true" : "false");
+  menuToggle.setAttribute("aria-label", open ? "Fechar menu" : "Abrir menu");
+}
+function closeMenu(){ setMenuOpen(false); }
+if(menuToggle && siteHeader){
+  menuToggle.addEventListener("click", () =>
+    setMenuOpen(!siteHeader.classList.contains("menu-open")));
+  if(mainNav) mainNav.addEventListener("click", ev => {
+    if(ev.target.closest("a")) closeMenu();
+  });
+  document.addEventListener("click", ev => {
+    if(siteHeader.classList.contains("menu-open") &&
+       !ev.target.closest(".site-header")) closeMenu();
+  });
+  document.addEventListener("keydown", ev => {
+    if(ev.key === "Escape" && siteHeader.classList.contains("menu-open")){
+      closeMenu();
+      menuToggle.focus();
+    }
+  });
+  window.addEventListener("resize", () => {
+    if(window.innerWidth > 640) closeMenu();
+  }, { passive:true });
+}
 const headerSearch = document.getElementById("headerSearch");
 if(headerSearch) headerSearch.addEventListener("submit", ev => {
   ev.preventDefault();
   const q = document.getElementById("headerSearchInput").value.trim();
-  if(q) location.hash = "#/procurar/" + encodeURIComponent(q);
+  if(q){ closeMenu(); location.hash = "#/procurar/" + encodeURIComponent(q); }
 });
-window.addEventListener("hashchange", route);
+window.addEventListener("hashchange", () => { closeMenu(); route(); });
 
 /* Paginação de 12 por página nas listas (bandas, artistas, gravadoras,
    estúdios, eventos, encontros, loja e diretório), com Anteriores/Próximas. */
