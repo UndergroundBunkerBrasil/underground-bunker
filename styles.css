@@ -2108,3 +2108,6 @@ html{scrollbar-color:#777 #dcdcdc}
 
 /* Espaço entre cogumelo e legenda (Igor, 2026-12-25) */
 .hero-figure figcaption{margin-top:1.4rem;padding-bottom:.6rem}
+
+/* Legenda do cogumelo clara sobre o preto (Igor, 2026-12-25) */
+.home-arquivo .hero-figure figcaption.arq-anexo{color:#f8f8f8;background:#000;margin-top:1.4rem;padding-bottom:.6rem}
