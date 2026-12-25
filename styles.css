@@ -1892,3 +1892,21 @@ input[type="file"]{background:#e2e2e2;color:#111;border:2px dashed #111}
 .lightbox{background:rgba(17,17,17,.94)}
 .skip-link{background:#111;color:#e6e6e6;border:2px solid #e6e6e6}
 ::selection{background:#b80008;color:#f4f4f4}
+
+/* ===== Corpo das postagens em fonte normal/legível (Igor, 2026-12-25) =====
+   Título da postagem continua Special Elite; só o texto corrido
+   (resenha e demais postagens das divisões) volta a uma fonte
+   normal, como a anterior, para leitura. Ficha técnica e
+   subtítulos internos ficam como estão. */
+.review-body,.review-body p,.review-body li,.review-body blockquote,
+.review-body strong,.review-body em,.review-body a,.review-body span,
+.review-body div,.score-text,.score-text strong,.score-text em{
+  font-family:"Barlow",system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif !important;
+  letter-spacing:0;
+}
+.review-body{font-size:17.5px;line-height:1.7}
+.review-body p,.review-body li{line-height:1.7}
+.review-body .post-heading,.review-body .post-heading *{
+  font-family:"Special Elite","Courier Prime","Courier New",Courier,monospace !important;
+}
+@media(max-width:640px){.review-body{font-size:17px}}
