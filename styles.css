@@ -2341,3 +2341,9 @@ html{scrollbar-color:#777 #e4e4e4}
 /* Título Comunidades e redes alinhado à esquerda (Igor, 2026-12-25):
    itens continuam distribuídos/centralizados, margens de 40px. */
 .home-arquivo .social-label{width:100%;text-align:left}
+
+/* Sem linha abaixo do menu principal (Igor, 2026-12-25):
+   tira a borda inferior do cabeçalho e a faixa divisora abaixo
+   dele. A borda grossa do box do corpo continua. */
+.site-header{border-bottom:none;box-shadow:none}
+.header-hazard{display:none;height:0}
