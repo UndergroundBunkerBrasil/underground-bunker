@@ -8,17 +8,20 @@ create table if not exists public.proposals (
   name text not null, contact_name text, city text, state text,
   description text, links text, contact text, direct_contact text, products text,
   logo_path text, photo_path text, file_paths text,
-  accepted boolean not null default false check (accepted = true),
+  accepted boolean not null default false,
   status text not null default 'nova' check (status in ('nova','aproveitada','descartada')),
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
 alter table public.proposals add column if not exists direct_contact text;
 alter table public.proposals add column if not exists products text;
+alter table public.proposals add column if not exists sender_name text;
+alter table public.proposals add column if not exists sender_role text;
+alter table public.proposals drop constraint if exists proposals_accepted_check;
 alter table public.proposals enable row level security;
 drop policy if exists "proposals public insert" on public.proposals;
 create policy "proposals public insert" on public.proposals
-  for insert to anon, authenticated with check (status='nova' and accepted=true);
+  for insert to anon, authenticated with check (status='nova');
 drop policy if exists "proposals admin all" on public.proposals;
 create policy "proposals admin all" on public.proposals
   for all to authenticated using (public.is_admin()) with check (public.is_admin());
@@ -52,9 +55,10 @@ begin
     v_text := 'Nova proposta pelo convite do Underground Bunker' || chr(10) ||
       'Área: ' || new.kind || chr(10) || 'Nome: ' || new.name ||
       coalesce(chr(10)||'Cidade: '||new.city||coalesce('/'||new.state,''),'') ||
+      coalesce(chr(10)||'Responsável: '||new.sender_name||coalesce(' — '||new.sender_role,''),'') ||
       coalesce(chr(10)||'Contato: '||left(new.contact,500),'') ||
       coalesce(chr(10)||'Links: '||left(new.links,800),'') ||
-      chr(10) || 'Aceite dado. Arquivos e dados na aba Propostas/Convites do admin.';
+      chr(10) || case when new.accepted then 'Aceite dado. Arquivos e dados na aba Propostas/Convites do admin.' else 'Recusa registrada, sem arquivos.' end;
     perform net.http_post(
       url := 'https://api.telegram.org/bot' || v_token || '/sendMessage',
       body := jsonb_build_object('chat_id',v_chat_id,'text',v_text,'disable_web_page_preview',true),
