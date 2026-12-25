@@ -2363,77 +2363,92 @@ async function openProposalFile(path){
 function pageInvite(){
   setTitle("Convite para participar");
   app.innerHTML = `<section class="section invite-page">
-    <p class="kicker">Convite para participar do projeto</p>
+    <p class="kicker">Proposta formal de participação</p>
     <h1>Underground Bunker</h1>
     <p>Abrigar. Proteger. Preservar.</p>
-    <p>Meu nome é Igor Bersan e faço parte do Coletivo Underground Bunker. Escrevo para apresentar o nosso site e convidar você a participar dele.</p>
-    <p>O Underground Bunker é um coletivo cultural subterrâneo criado para abrigar, organizar e preservar a música underground, reunindo comunidade, arquivo, identidade e ação cultural fora da superfície convencional. A superfície desaba. O bunker se organiza.</p>
-    <h2>Um indexador das cenas</h2>
-    <p>O site funciona como um indexador das diversas cenas underground, organizadas em 16 divisões por gênero. Cada divisão funciona como um espaço próprio, para quem procura um gênero encontrar exatamente a sua cena.</p>
-    <p>Além das divisões, o site reúne, de forma organizada, bandas, gravadoras, canais do YouTube, artistas, blogs e revistas, estúdios, produtoras, shows e eventos, lojas e encontros. A ideia é encurtar a comunicação entre bandas, gravadoras, estúdios, artistas, produtoras, lojas, publicações e o público — tudo em um só lugar, propício à interação do público comum e dos diversos profissionais que fazem a cena acontecer.</p>
-    <h2>O que isso significa para você</h2>
-    <ul><li>Sua página própria no site, com logo/foto, descrição, cidade, links e contato público que você autorizar.</li>
-    <li>Ser encontrado por quem já procura a sua cena, na divisão e na área certas.</li>
-    <li>Divulgação dentro de um espaço feito para o underground.</li>
-    <li>Contato direto pelos canais que você indicar. O Underground Bunker não intermedia nem cobra pela participação.</li></ul>
-    <h2>Para as bandas</h2>
-    <p>Para as bandas, o Underground Bunker oferece ainda um sistema de divulgação e comunicação direta entre o público e a banda: página com biografia, player para ouvir o álbum, vídeo, press kit e os produtos da banda, com botão para falar e comprar direto com a banda pelo WhatsApp ou pelo link que a banda fornecer — facilitando a venda, sem checkout e sem intermediário.</p>
-    <h2>Nosso pedido</h2>
-    <p>Gostaríamos de incluir você no Underground Bunker e pedimos a sua permissão para usar o seu logo, foto e material de divulgação que você enviar, somente dentro do site e na divulgação do próprio cadastro. Nada será publicado sem a sua autorização. Você aprova o que entra, pode pedir correção a qualquer momento e pode pedir a retirada do cadastro quando quiser.</p>
-    <h2>Como participar</h2>
-    <p>Preencha o formulário abaixo, envie logo, foto e textos e dê o aceite. Produtores e produtoras também enviam suas imagens (logo e foto) pelo mesmo formulário. A administração recebe o aviso e confere tudo antes de publicar.</p>
-    <h2>Imagens de produtores e produtoras</h2><p>Quem produz shows e eventos entra com logo e foto próprios, descrição, cidade, links e contato autorizado, para bandas, espaços e público encontrarem a produção certa na sua cena.</p>
+    <h2>1. Apresentação</h2>
+    <p>O Coletivo Underground Bunker apresenta, por meio deste documento, proposta de participação destinada a bandas, gravadoras, produtoras, artistas, lojas, estúdios, canais de vídeo, publicações independentes e realizadores de eventos vinculados às cenas underground.</p>
+    <p>O Underground Bunker constitui iniciativa cultural de caráter colaborativo, voltada à preservação, organização e difusão da música underground, mediante a constituição de acervo, comunidade e estrutura de comunicação independente dos circuitos convencionais de divulgação.</p>
+    <h2>2. Objeto da proposta</h2>
+    <p>O objeto da presente proposta consiste na inclusão do participante em plataforma digital estruturada como indexador das diversas cenas underground, organizada em 16 (dezesseis) divisões temáticas correspondentes aos respectivos gêneros musicais. Cada divisão constitui núcleo autônomo de identificação e comunicação, de modo a permitir a localização precisa do conteúdo por parte do público interessado.</p>
+    <p>Adicionalmente às divisões, a plataforma reúne, de forma sistematizada, cadastros de bandas, gravadoras, canais do YouTube, artistas, blogs e revistas, estúdios, produtoras, shows e eventos, lojas e encontros, com a finalidade de reduzir as distâncias de comunicação entre os agentes culturais e o público, promovendo ambiente adequado à interação entre público, artistas e profissionais responsáveis pela manutenção das respectivas cenas.</p>
+    <h2>3. Benefícios ao participante</h2>
+    <ul><li>Disponibilização de página própria na plataforma, contendo logotipo ou fotografia, descrição institucional ou biográfica, município e unidade federativa, links oficiais e canais de contato expressamente autorizados.</li>
+    <li>Inserção em área e divisão compatíveis com sua atividade e gênero, facilitando sua localização por público previamente interessado.</li>
+    <li>Divulgação em ambiente editorial dedicado exclusivamente à cultura underground.</li>
+    <li>Comunicação direta com o público pelos canais indicados pelo participante, sem intermediação do Coletivo e sem cobrança pela participação.</li></ul>
+    <h2>4. Disposições específicas às bandas</h2>
+    <p>Às bandas participantes é disponibilizada estrutura de divulgação e de comunicação direta com o público, compreendendo página com biografia, reprodução de álbum, vídeo, material de imprensa (press kit) e relação de produtos, com direcionamento para contato e aquisição diretamente junto à banda, por meio de WhatsApp ou de outro link por ela fornecido, sem sistema de checkout e sem intermediação comercial do Coletivo.</p>
+    <h2>5. Produtores e produtoras</h2>
+    <p>Produtores e produtoras de shows e eventos poderão encaminhar logotipo e fotografia próprios, descrição de atividades, município e unidade federativa, links oficiais e contato autorizado, a fim de viabilizar sua identificação por bandas, espaços culturais e público.</p>
+    <h2>6. Autorização solicitada</h2>
+    <p>Solicita-se autorização para utilização do logotipo, da fotografia e do material de divulgação encaminhados, exclusivamente no âmbito da plataforma e da divulgação do respectivo cadastro. Nenhum conteúdo será publicado sem autorização prévia. O participante poderá solicitar correções a qualquer tempo, bem como a retirada integral do cadastro, mediante simples comunicação.</p>
+    <h2>7. Procedimento de adesão</h2>
+    <p>Para aderir, o interessado deverá preencher o formulário abaixo, identificar o responsável pelo envio e sua função, encaminhar logotipo, fotografia e textos, e manifestar expressamente o aceite ou a recusa da proposta e dos termos. Em caso de aceite, a administração receberá notificação e procederá à conferência prévia à publicação.</p>
     <form id="inviteForm" class="form" novalidate>
-      <div><label for="invKind">Área *</label><select id="invKind" required>
+      <div><label for="invKind">Área de atuação *</label><select id="invKind" required>
         <option value="banda">Banda</option><option value="gravadora">Gravadora</option>
         <option value="produtora">Produtora</option><option value="artista">Artista</option>
         <option value="loja">Loja</option><option value="estudio">Estúdio</option>
         <option value="canal">Canal do YouTube</option><option value="publicacao">Blog/Revista/Fanzine</option>
         <option value="evento">Show/evento</option></select></div>
-      <div><label for="invName">Nome *</label><input id="invName" required></div>
-      <div><label for="invContactName">Seu nome</label><input id="invContactName"></div>
+      <div><label for="invName">Nome da banda, gravadora, empresa ou projeto *</label><input id="invName" required></div>
+      <div><label for="invSenderName">Nome do responsável pelo envio *</label><input id="invSenderName" required></div>
+      <div><label for="invSenderRole">Função do responsável na banda, gravadora ou projeto *</label><input id="invSenderRole" required placeholder="Ex.: vocalista, produtor, proprietário, assessor de imprensa"></div>
       <div class="filters"><div><label for="invCity">Cidade</label><input id="invCity"></div>
       <div><label for="invState">UF</label><input id="invState" maxlength="2"></div></div>
-      <div><label for="invDesc">Texto / descrição / biografia</label><textarea id="invDesc" rows="7"></textarea></div>
+      <div><label for="invDesc">Texto institucional, descrição ou biografia</label><textarea id="invDesc" rows="7"></textarea></div>
       <div><label for="invLinks">Links oficiais</label><textarea id="invLinks" rows="3" placeholder="Site, Instagram, Facebook, YouTube, Bandcamp… um por linha"></textarea></div>
       <div><label for="invContact">Contato público autorizado</label><input id="invContact" placeholder="WhatsApp, e-mail ou outro"></div>
-      <div><label for="invDirectContact">Forma de contato direto com a banda</label><textarea id="invDirectContact" rows="3" placeholder="Para bandas: WhatsApp ou link que o público usa para falar e comprar direto com a banda. Para as outras áreas, o canal direto equivalente."></textarea></div>
-      <div><label for="invProducts">Produtos da banda (se houver)</label><textarea id="invProducts" rows="3" placeholder="Camisetas, discos, merch… nome, preço e como comprar direto com a banda"></textarea></div>
-      <div><label for="invLogo">Logo (imagem, até 10 MB)</label><input id="invLogo" type="file" accept="image/*"></div>
-      <div><label for="invPhoto">Foto (imagem, até 10 MB)</label><input id="invPhoto" type="file" accept="image/*"></div>
-      <div><label for="invFiles">Outros arquivos (press kit, cartaz, textos…)</label><input id="invFiles" type="file" multiple></div>
+      <div><label for="invDirectContact">Forma de contato direto com a banda</label><textarea id="invDirectContact" rows="3" placeholder="Para bandas: WhatsApp ou link destinado ao contato e à aquisição direta pelo público. Para as demais áreas, o canal direto equivalente."></textarea></div>
+      <div><label for="invProducts">Produtos da banda (se houver)</label><textarea id="invProducts" rows="3" placeholder="Camisetas, discos, merchandising… denominação, preço e forma de aquisição direta"></textarea></div>
+      <div><label for="invLogo">Logotipo (imagem, até 10 MB)</label><input id="invLogo" type="file" accept="image/*"></div>
+      <div><label for="invPhoto">Fotografia (imagem, até 10 MB)</label><input id="invPhoto" type="file" accept="image/*"></div>
+      <div><label for="invFiles">Demais arquivos (press kit, cartaz, textos…)</label><input id="invFiles" type="file" multiple></div>
       <div class="invite-contract"><h2>Termo de participação</h2>
-      <p>O Coletivo Underground Bunker não tem nenhuma finalidade comercial e não busca obtenção de lucro. O objetivo é somente criar um indexador das diversas cenas underground e facilitar a comunicação entre pessoas de interesses comuns, apresentando os diversos profissionais e artistas envolvidos com essas cenas.</p>
-      <p>Todos os direitos sobre nomes, logos, fotos, textos, músicas e demais materiais enviados estão reservados aos seus respectivos donos. O material é usado somente dentro do site e na divulgação do próprio cadastro, com aprovação antes de publicar e retirada a qualquer momento, a pedido do titular.</p></div>
-      <label class="invite-accept"><input id="invAccept" type="checkbox" required>
-        Li e aceito o Termo de participação acima e autorizo o Underground Bunker a usar o logo, a foto e o material enviados somente dentro do site e na divulgação do próprio cadastro, com aprovação antes de publicar e retirada a qualquer momento. *</label>
+      <p><strong>Cláusula primeira — Natureza e finalidade.</strong> O Coletivo Underground Bunker não possui finalidade comercial, tampouco objetiva a obtenção de lucro. Sua atuação restringe-se à constituição de indexador das diversas cenas underground, à facilitação da comunicação entre pessoas com interesses comuns e à apresentação dos profissionais e artistas nelas envolvidos.</p>
+      <p><strong>Cláusula segunda — Direitos reservados.</strong> Todos os direitos relativos a nomes, logotipos, fotografias, textos, obras musicais e demais materiais encaminhados permanecem reservados aos seus respectivos titulares, não implicando a presente adesão qualquer cessão ou transferência de direitos.</p>
+      <p><strong>Cláusula terceira — Licença de uso.</strong> Mediante o aceite, o participante autoriza, de forma gratuita e não exclusiva, a utilização do material encaminhado exclusivamente na plataforma e na divulgação do respectivo cadastro, condicionada a publicação à aprovação prévia do conteúdo.</p>
+      <p><strong>Cláusula quarta — Correção e retirada.</strong> O participante poderá, a qualquer tempo e sem ônus, solicitar a correção das informações publicadas ou a retirada integral do cadastro e do material correspondente.</p>
+      <p><strong>Cláusula quinta — Ausência de intermediação comercial.</strong> Eventuais contatos e aquisições ocorrerão diretamente entre o público e o participante, pelos canais por este indicados, sem intermediação, cobrança ou responsabilidade comercial do Coletivo.</p></div>
+      <fieldset class="invite-accept"><legend>Manifestação quanto à proposta e aos termos *</legend>
+        <label><input type="radio" name="invDecision" value="aceito" required> Aceito a proposta e os termos acima e autorizo a utilização do material encaminhado nos limites neles estabelecidos.</label>
+        <label><input type="radio" name="invDecision" value="nao-aceito" required> Não aceito a proposta e os termos acima. Neste caso, nenhum arquivo será enviado ou utilizado; registra-se apenas a recusa.</label>
+      </fieldset>
       <p id="invFeedback" role="status"></p>
-      <button class="btn" id="invSubmit" type="submit">Enviar e dar o aceite</button>
+      <button class="btn" id="invSubmit" type="submit">Enviar manifestação</button>
     </form></section>`;
   document.getElementById("inviteForm").addEventListener("submit", async ev => {
     ev.preventDefault();
     const val = id => document.getElementById(id).value.trim();
     const feedback = document.getElementById("invFeedback");
     const btn = document.getElementById("invSubmit");
-    if(!val("invName")){ feedback.textContent = "Preencha o nome."; return; }
-    if(!document.getElementById("invAccept").checked){ feedback.textContent = "É preciso dar o aceite para enviar."; return; }
-    btn.disabled = true; feedback.textContent = "Enviando arquivos…";
+    const decision = document.querySelector('input[name="invDecision"]:checked');
+    if(!val("invName") || !val("invSenderName") || !val("invSenderRole")){ feedback.textContent = "Preencha o nome do projeto, o nome do responsável e a função exercida."; return; }
+    if(!decision){ feedback.textContent = "Selecione se aceita ou não a proposta e os termos."; return; }
+    const accepted = decision.value === "aceito";
+    btn.disabled = true; feedback.textContent = accepted ? "Enviando arquivos…" : "Registrando recusa…";
     try{
-      const folder = val("invKind") + "-" + Date.now();
-      const logo = await uploadProposalFile(document.getElementById("invLogo").files[0], folder);
-      const photo = await uploadProposalFile(document.getElementById("invPhoto").files[0], folder);
-      const extra = [];
-      for(const f of document.getElementById("invFiles").files) extra.push(await uploadProposalFile(f, folder));
+      let logo = null, photo = null; const extra = [];
+      if(accepted){
+        const folder = val("invKind") + "-" + Date.now();
+        logo = await uploadProposalFile(document.getElementById("invLogo").files[0], folder);
+        photo = await uploadProposalFile(document.getElementById("invPhoto").files[0], folder);
+        for(const f of document.getElementById("invFiles").files) extra.push(await uploadProposalFile(f, folder));
+      }
       await api("/rest/v1/proposals", { method:"POST", prefer:"return=minimal", body:{
-        kind: val("invKind"), name: val("invName"), contact_name: val("invContactName") || null,
+        kind: val("invKind"), name: val("invName"), contact_name: val("invSenderName"),
+        sender_name: val("invSenderName"), sender_role: val("invSenderRole"),
         city: val("invCity") || null, state: val("invState").toUpperCase() || null,
         description: val("invDesc") || null, links: val("invLinks") || null,
         contact: val("invContact") || null, direct_contact: val("invDirectContact") || null,
         products: val("invProducts") || null, logo_path: logo, photo_path: photo,
-        file_paths: extra.join("\n") || null, accepted: true }});
+        file_paths: extra.join("\n") || null, accepted }});
       ev.target.reset();
-      feedback.textContent = "Recebido. Obrigado — a administração vai conferir e falar com você antes de publicar.";
-    }catch(e){ feedback.textContent = e.message || "Não foi possível enviar agora. Tente de novo."; }
+      feedback.textContent = accepted
+        ? "Manifestação recebida. A administração procederá à conferência e entrará em contato previamente à publicação."
+        : "Recusa registrada. Nenhum arquivo foi enviado ou será utilizado. Agradecemos a atenção.";
+    }catch(e){ feedback.textContent = e.message || "Não foi possível concluir o envio. Tente novamente."; }
     finally{ btn.disabled = false; }
   });
 }
@@ -3396,7 +3411,9 @@ function adminEntities(divisions, bands){
       fields:[
         { key:"kind", label:"Área", type:"text", required:true },
         { key:"name", label:"Nome", type:"text", required:true },
-        { key:"contact_name", label:"Quem enviou", type:"text" },
+        { key:"sender_name", label:"Nome do responsável", type:"text" },
+        { key:"sender_role", label:"Função do responsável", type:"text" },
+        { key:"accepted", label:"Aceite da proposta e dos termos", type:"select", required:true, options:[[true,"Aceito"],[false,"Não aceito"]] },
         { key:"city", label:"Cidade", type:"text" }, { key:"state", label:"UF", type:"text", maxlength:2 },
         { key:"description", label:"Texto/descrição", type:"textarea" },
         { key:"links", label:"Links", type:"textarea" },
@@ -3411,6 +3428,8 @@ function adminEntities(divisions, bands){
       ],
       columns:[
         ["Nome", x => esc(x.name)], ["Área", x => esc(x.kind)],
+        ["Responsável", x => esc([x.sender_name || x.contact_name, x.sender_role].filter(Boolean).join(" — ") || "—")],
+        ["Aceite", x => x.accepted ? "Aceito" : "Não aceito"],
         ["Cidade/UF", x => esc([x.city,x.state].filter(Boolean).join("/") || "—")],
         ["Arquivos", x => [x.logo_path,x.photo_path].concat(String(x.file_paths||"").split("\n")).filter(Boolean)
           .map(f => `<button type="button" class="btn ghost small" onclick="openProposalFile('${esc(f)}')">Abrir</button>`).join(" ") || "—"],
