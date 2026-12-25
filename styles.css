@@ -2362,3 +2362,23 @@ html{scrollbar-color:#777 #e4e4e4}
   background-attachment:fixed;
   border-bottom:none;box-shadow:none;backdrop-filter:none;
 }
+
+/* Botão voltar ao topo sólido e alinhado (Igor, 2026-12-25):
+   sem transparência, escrito menor, seta maior/mais grossa,
+   seta e escrito centralizados na mesma linha do botão. */
+.back-to-top{
+  background:#111;background-image:none;opacity:1;color:#f2f2f2;
+  border:2px solid #111;box-shadow:none;
+  display:none;align-items:center;justify-content:center;gap:.45rem;
+  min-height:42px;padding:.5rem .9rem;line-height:1;text-align:center;
+}
+.back-to-top.show,.back-to-top.visible{display:inline-flex}
+.back-to-top-arrow{
+  display:inline-flex;align-items:center;justify-content:center;
+  font-size:22px;font-weight:900;line-height:1;transform:translateY(-1px);
+}
+.back-to-top-label{
+  display:inline-flex;align-items:center;
+  font-size:12.5px;font-weight:700;line-height:1;letter-spacing:.06em;
+}
+.back-to-top:hover{background:#000;color:#fff}
