@@ -2046,3 +2046,9 @@ fieldset.invite-accept label{display:flex;gap:.7rem;align-items:flex-start;margi
 .home-arquivo .hero h1 .hero-red{color:#b80008;text-shadow:none}
 .home-arquivo .hero h1 .hero-black{color:#111;text-shadow:none}
 .home-arquivo .hero h1::before,.home-arquivo .hero h1::after{display:none}
+
+/* Box do corpo maior, ~20px nas laterais (Igor, 2026-12-25) */
+.page{width:calc(100% - 40px);max-width:none;margin-left:20px;margin-right:20px}
+@media(max-width:640px){
+  .page{width:calc(100% - 24px);margin-left:12px;margin-right:12px}
+}
