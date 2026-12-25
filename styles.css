@@ -1932,3 +1932,10 @@ input[type="file"]{background:#e2e2e2;color:#111;border:2px dashed #111}
   .review-page .review-body{margin-top:2.6rem}
   .review-page .review-body .post-heading{margin-top:2.4rem;margin-bottom:1.5rem}
 }
+
+/* Nota do Bunker: box todo preto (Igor, 2026-12-25) */
+.review-score{background:#000!important;border:2px solid #000!important;color:#f8f8f8}
+.review-score .score-label{color:#f8f8f8}
+.review-score .score-text,.review-score .score-text p,.review-score .score-text strong,.review-score .score-text em{color:#f8f8f8!important}
+.review-score .score-square{background:#000}
+.review-score .rating{color:#f8f8f8}
