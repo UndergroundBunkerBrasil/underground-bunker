@@ -2005,3 +2005,25 @@ fieldset.invite-accept label{display:flex;gap:.7rem;align-items:flex-start;margi
   .header-right .main-nav a{flex:0 0 auto;white-space:nowrap}
   .header-search{flex-basis:100%;max-width:none;margin-left:0}
 }
+
+/* Logo maior a 50px da borda + menu recolhível ao rolar (Igor, 2026-12-25) */
+.site-header{transition:box-shadow .3s ease}
+.header-inner{transition:padding .3s ease}
+.header-logo img{transition:height .3s ease,width .3s ease}
+.header-bottom{transition:opacity .25s ease,max-height .3s ease,margin .3s ease;max-height:6rem;overflow:hidden}
+.header-right{transition:gap .3s ease}
+@media(min-width:641px){
+  .header-inner{max-width:none;margin:0;padding-left:50px;padding-right:50px}
+  .header-logo img{height:8.5rem;width:8.5rem}
+  .site-header.header-collapsed .header-inner{padding-top:.35rem;padding-bottom:.35rem}
+  .site-header.header-collapsed .header-logo img{height:3.4rem;width:3.4rem}
+  .site-header.header-collapsed .header-bottom{opacity:0;max-height:0;pointer-events:none;margin:0}
+  .site-header.header-collapsed .header-right{gap:0;justify-content:center}
+}
+@media(max-width:640px){
+  .header-logo img{height:4.2rem;width:4.2rem}
+  .site-header.header-collapsed .header-inner{padding-top:.3rem;padding-bottom:.3rem}
+  .site-header.header-collapsed .header-logo img{height:2.6rem;width:2.6rem}
+  .site-header.header-collapsed .header-bottom{opacity:0;max-height:0;pointer-events:none;margin:0}
+  .site-header.header-collapsed .header-right{gap:0;justify-content:center}
+}

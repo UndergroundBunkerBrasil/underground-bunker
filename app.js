@@ -4034,9 +4034,13 @@ function route(){
 
 /* ---------- Inicialização ---------- */
 const backTop = document.getElementById("backTop");
-window.addEventListener("scroll", () => {
+const siteHeader = document.querySelector(".site-header");
+function updateHeaderOnScroll(){
   backTop.classList.toggle("show", window.scrollY > 320);
-}, { passive:true });
+  if(siteHeader) siteHeader.classList.toggle("header-collapsed", window.scrollY > 80);
+}
+window.addEventListener("scroll", updateHeaderOnScroll, { passive:true });
+updateHeaderOnScroll();
 backTop.addEventListener("click", () => window.scrollTo({ top:0, behavior:"smooth" }));
 const headerSearch = document.getElementById("headerSearch");
 if(headerSearch) headerSearch.addEventListener("submit", ev => {
