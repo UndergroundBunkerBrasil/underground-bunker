@@ -2170,3 +2170,7 @@ html{scrollbar-color:#777 #dcdcdc}
   position:static !important;
   transform:none !important;
 }
+
+/* Menu recolhe rápido, sem fade (Igor, 2026-12-25) */
+.site-header,.header-inner,.header-logo img,.header-bottom,.header-right{transition:none !important}
+.site-header.header-collapsed .header-bottom{display:none}
