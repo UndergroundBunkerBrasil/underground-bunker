@@ -2144,3 +2144,29 @@ html{scrollbar-color:#777 #dcdcdc}
   .header-bottom .btn-login,.header-bottom .btn-register{min-height:38px}
   .faq-list summary{min-height:40px}
 }
+
+/* Legenda do cogumelo sem box preto, fixa no fluxo (Igor, 2026-12-25) */
+.home-arquivo .hero-figure,.hero-figure{
+  background:transparent !important;
+  border:none !important;
+  box-shadow:none !important;
+  transform:none !important;
+  padding:0 !important;
+  position:static !important;
+}
+.hero-figure img[src="assets/logo-oficial.jpg"]{
+  background:#000;
+  display:block;
+  width:100%;
+}
+.home-arquivo .hero-figure figcaption.arq-anexo,
+.hero-figure figcaption{
+  background:transparent !important;
+  color:#222 !important;
+  font-size:9.5px !important;
+  line-height:1.35;
+  margin-top:1rem;
+  padding:0 0 .4rem;
+  position:static !important;
+  transform:none !important;
+}
