@@ -2453,3 +2453,15 @@ body,.site-header,.site-header.header-collapsed{
 .hero-figure img[src="assets/logo-oficial.jpg"]{background:#000}
 .division-logo-wrap img.division-logo{background:#000}
 .back-to-top{background:#111;color:#f2f2f2;opacity:1}
+
+/* Textura 10% mais clara (Igor, 2026-12-25): camada branca
+   de 10% sobre a textura enviada, para não atrapalhar a
+   leitura. Tamanho original e repetição mantidos. */
+body,.site-header,.site-header.header-collapsed{
+  background-image:
+    linear-gradient(rgba(255,255,255,.10),rgba(255,255,255,.10)),
+    url("assets/textura-fundo-branco-toner-2.jpg");
+  background-repeat:repeat,repeat;
+  background-position:0 0,0 0;
+  background-size:auto,850px 1063px;
+}
