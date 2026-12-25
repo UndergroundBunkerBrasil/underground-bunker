@@ -1967,3 +1967,9 @@ img{filter:none}
 .invite-contract h2{margin-top:0}
 fieldset.invite-accept{display:block;border:2px solid #111;padding:1rem 1.2rem}
 fieldset.invite-accept label{display:flex;gap:.7rem;align-items:flex-start;margin:.7rem 0}
+
+/* Menu do topo desktop em uma linha, sem quebra (Igor, 2026-12-25) */
+@media(min-width:641px){
+  .main-nav{flex-wrap:nowrap;justify-content:space-between;gap:.25rem clamp(.45rem,1vw,1rem);overflow:visible}
+  .main-nav a{flex:0 1 auto;white-space:nowrap;font-size:clamp(11px,1.12vw,14px);letter-spacing:0}
+}
