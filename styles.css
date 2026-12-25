@@ -2099,3 +2099,9 @@ img.img-fallback,.post-media-empty img,.card img.cover.cover-empty{
 .lightbox img{background:#e4e4e4;border-color:#111}
 ::-webkit-scrollbar-track{background:#dcdcdc}
 html{scrollbar-color:#777 #dcdcdc}
+
+/* Borda do box mais grossa + cogumelo original no hero (Igor, 2026-12-25) */
+.page,.home-arquivo{border-left:3px solid #000;border-right:3px solid #000}
+.home-arquivo .hero-figure,.hero-figure{background:#000}
+.hero-figure img[src="assets/logo-oficial.jpg"]{filter:none;background:#000}
+.hero-figure figcaption{color:#f8f8f8}

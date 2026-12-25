@@ -523,7 +523,7 @@ async function pageHome(){
         <p class="hero-motto">Abrigar. Proteger. Preservar.</p>
       </div>
       <figure class="hero-figure animate-rise">
-        <img src="assets/logo-oficial-claro.png" alt="Logotipo oficial do Underground Bunker: cogumelo nuclear sobre o nome Underground Bunker">
+        <img src="assets/logo-oficial.jpg" alt="Logotipo oficial do Underground Bunker: cogumelo nuclear sobre o nome Underground Bunker">
         <figcaption class="arq-anexo">Anexo A · Registro visual — emblema oficial do bunker · Origem: Arquivo central (UB-00)</figcaption>
       </figure>
     </div>
