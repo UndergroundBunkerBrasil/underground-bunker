@@ -1957,3 +1957,7 @@ img{filter:none}
 .review-score .rating-icon:not(.rating-icon-off){filter:brightness(0) saturate(100%) invert(12%) sepia(96%) saturate(6500%) hue-rotate(352deg) brightness(92%) contrast(112%)}
 .review-score .rating-icon-off{filter:grayscale(1) brightness(1.6);opacity:.28}
 .rating-icon-off{filter:grayscale(1)}
+
+/* Convite escondido */
+.invite-page{max-width:56rem}.invite-accept{display:flex;gap:.7rem;align-items:flex-start}
+.invite-accept input{margin-top:.35rem}

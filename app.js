@@ -2335,6 +2335,102 @@ function wireSuggest(kind){
   });
 }
 
+
+/* ---------- Convite escondido (#/convite, sem menu/link público) ---------- */
+async function uploadProposalFile(file, folder){
+  if(!file) return null;
+  if(file.size > 10485760) throw new Error("Arquivo maior que 10 MB: " + file.name);
+  const safe = file.name.normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-zA-Z0-9._-]/g,"-");
+  const path = folder + "/" + Date.now() + "-" + Math.random().toString(36).slice(2,10) + "-" + safe;
+  const token = state.session && state.session.access_token;
+  const res = await fetch(SUPABASE_URL + "/storage/v1/object/propostas/" + path, {
+    method:"POST",
+    headers:{ "apikey":SUPABASE_KEY, "Authorization":"Bearer " + (token || SUPABASE_KEY),
+      "Content-Type": file.type || "application/octet-stream", "x-upsert":"false" },
+    body: file });
+  if(!res.ok) throw new Error("Falha no upload de " + file.name);
+  return path;
+}
+async function openProposalFile(path){
+  const token = state.session && state.session.access_token;
+  const res = await fetch(SUPABASE_URL + "/storage/v1/object/sign/propostas/" + path, {
+    method:"POST", headers:{ "apikey":SUPABASE_KEY, "Authorization":"Bearer " + token,
+      "Content-Type":"application/json" }, body: JSON.stringify({ expiresIn: 3600 }) });
+  const data = await res.json().catch(() => null);
+  if(res.ok && data && data.signedURL) window.open(SUPABASE_URL + "/storage/v1" + data.signedURL, "_blank");
+  else alert("Não foi possível abrir o arquivo.");
+}
+function pageInvite(){
+  setTitle("Convite para participar");
+  app.innerHTML = `<section class="section invite-page">
+    <p class="kicker">Convite para participar do projeto</p>
+    <h1>Underground Bunker</h1>
+    <p>Abrigar. Proteger. Preservar.</p>
+    <p>Meu nome é Igor Bersan e faço parte do Coletivo Underground Bunker. Escrevo para apresentar o nosso site e convidar você a participar dele.</p>
+    <p>O Underground Bunker é um coletivo cultural subterrâneo criado para abrigar, organizar e preservar a música underground, reunindo comunidade, arquivo, identidade e ação cultural fora da superfície convencional. A superfície desaba. O bunker se organiza.</p>
+    <h2>Um indexador das cenas</h2>
+    <p>O site funciona como um indexador das diversas cenas underground, organizadas em 16 divisões por gênero. Cada divisão funciona como um espaço próprio, para quem procura um gênero encontrar exatamente a sua cena.</p>
+    <p>Além das divisões, o site reúne, de forma organizada, bandas, gravadoras, canais do YouTube, artistas, blogs e revistas, estúdios, produtoras, shows e eventos, lojas e encontros. A ideia é encurtar a comunicação entre bandas, gravadoras, estúdios, artistas, produtoras, lojas, publicações e o público — tudo em um só lugar, propício à interação do público comum e dos diversos profissionais que fazem a cena acontecer.</p>
+    <h2>O que isso significa para você</h2>
+    <ul><li>Sua página própria no site, com logo/foto, descrição, cidade, links e contato público que você autorizar.</li>
+    <li>Ser encontrado por quem já procura a sua cena, na divisão e na área certas.</li>
+    <li>Divulgação dentro de um espaço feito para o underground.</li>
+    <li>Contato direto pelos canais que você indicar. O Underground Bunker não intermedia nem cobra pela participação.</li></ul>
+    <h2>Para as bandas</h2>
+    <p>Para as bandas, o Underground Bunker oferece ainda um sistema de divulgação e comunicação direta entre o público e a banda: página com biografia, player para ouvir o álbum, vídeo, press kit e os produtos da banda, com botão para falar e comprar direto com a banda pelo WhatsApp ou pelo link que a banda fornecer — facilitando a venda, sem checkout e sem intermediário.</p>
+    <h2>Nosso pedido</h2>
+    <p>Gostaríamos de incluir você no Underground Bunker e pedimos a sua permissão para usar o seu logo, foto e material de divulgação que você enviar, somente dentro do site e na divulgação do próprio cadastro. Nada será publicado sem a sua autorização. Você aprova o que entra, pode pedir correção a qualquer momento e pode pedir a retirada do cadastro quando quiser.</p>
+    <h2>Como participar</h2>
+    <p>Preencha o formulário abaixo, envie logo, foto e textos e dê o aceite. A administração recebe o aviso e confere tudo antes de publicar.</p>
+    <form id="inviteForm" class="form" novalidate>
+      <div><label for="invKind">Área *</label><select id="invKind" required>
+        <option value="banda">Banda</option><option value="gravadora">Gravadora</option>
+        <option value="produtora">Produtora</option><option value="artista">Artista</option>
+        <option value="loja">Loja</option><option value="estudio">Estúdio</option>
+        <option value="canal">Canal do YouTube</option><option value="publicacao">Blog/Revista/Fanzine</option>
+        <option value="evento">Show/evento</option></select></div>
+      <div><label for="invName">Nome *</label><input id="invName" required></div>
+      <div><label for="invContactName">Seu nome</label><input id="invContactName"></div>
+      <div class="filters"><div><label for="invCity">Cidade</label><input id="invCity"></div>
+      <div><label for="invState">UF</label><input id="invState" maxlength="2"></div></div>
+      <div><label for="invDesc">Texto / descrição / biografia</label><textarea id="invDesc" rows="7"></textarea></div>
+      <div><label for="invLinks">Links oficiais</label><textarea id="invLinks" rows="3" placeholder="Site, Instagram, Facebook, YouTube, Bandcamp… um por linha"></textarea></div>
+      <div><label for="invContact">Contato público autorizado</label><input id="invContact" placeholder="WhatsApp, e-mail ou outro"></div>
+      <div><label for="invLogo">Logo (imagem, até 10 MB)</label><input id="invLogo" type="file" accept="image/*"></div>
+      <div><label for="invPhoto">Foto (imagem, até 10 MB)</label><input id="invPhoto" type="file" accept="image/*"></div>
+      <div><label for="invFiles">Outros arquivos (press kit, cartaz, textos…)</label><input id="invFiles" type="file" multiple></div>
+      <label class="invite-accept"><input id="invAccept" type="checkbox" required>
+        Autorizo o Underground Bunker a usar o logo, a foto e o material enviados somente dentro do site e na divulgação do próprio cadastro, com aprovação antes de publicar e retirada a qualquer momento. *</label>
+      <p id="invFeedback" role="status"></p>
+      <button class="btn" id="invSubmit" type="submit">Enviar e dar o aceite</button>
+    </form></section>`;
+  document.getElementById("inviteForm").addEventListener("submit", async ev => {
+    ev.preventDefault();
+    const val = id => document.getElementById(id).value.trim();
+    const feedback = document.getElementById("invFeedback");
+    const btn = document.getElementById("invSubmit");
+    if(!val("invName")){ feedback.textContent = "Preencha o nome."; return; }
+    if(!document.getElementById("invAccept").checked){ feedback.textContent = "É preciso dar o aceite para enviar."; return; }
+    btn.disabled = true; feedback.textContent = "Enviando arquivos…";
+    try{
+      const folder = val("invKind") + "-" + Date.now();
+      const logo = await uploadProposalFile(document.getElementById("invLogo").files[0], folder);
+      const photo = await uploadProposalFile(document.getElementById("invPhoto").files[0], folder);
+      const extra = [];
+      for(const f of document.getElementById("invFiles").files) extra.push(await uploadProposalFile(f, folder));
+      await api("/rest/v1/proposals", { method:"POST", prefer:"return=minimal", body:{
+        kind: val("invKind"), name: val("invName"), contact_name: val("invContactName") || null,
+        city: val("invCity") || null, state: val("invState").toUpperCase() || null,
+        description: val("invDesc") || null, links: val("invLinks") || null,
+        contact: val("invContact") || null, logo_path: logo, photo_path: photo,
+        file_paths: extra.join("\n") || null, accepted: true }});
+      ev.target.reset();
+      feedback.textContent = "Recebido. Obrigado — a administração vai conferir e falar com você antes de publicar.";
+    }catch(e){ feedback.textContent = e.message || "Não foi possível enviar agora. Tente de novo."; }
+    finally{ btn.disabled = false; }
+  });
+}
+
 /* ---------- UB Merch (rota #/loja) ---------- */
 async function pageStore(){
   loading("cards");
@@ -3286,6 +3382,33 @@ function adminEntities(divisions, bands){
       ],
       nameOf: p => p.title }
 ,
+    { id:"proposals", tab:"Propostas/Convites", table:"proposals",
+      singular:"proposta", updatedAt:true, order:"created_at.desc",
+      intro:"Envios da página escondida #/convite, com aceite e arquivos no bucket privado propostas. Clique nos caminhos na edição para abrir (link assinado). Nada entra no site sem você cadastrar.",
+      empty:"Nenhuma proposta recebida ainda.",
+      fields:[
+        { key:"kind", label:"Área", type:"text", required:true },
+        { key:"name", label:"Nome", type:"text", required:true },
+        { key:"contact_name", label:"Quem enviou", type:"text" },
+        { key:"city", label:"Cidade", type:"text" }, { key:"state", label:"UF", type:"text", maxlength:2 },
+        { key:"description", label:"Texto/descrição", type:"textarea" },
+        { key:"links", label:"Links", type:"textarea" },
+        { key:"contact", label:"Contato autorizado", type:"text" },
+        { key:"logo_path", label:"Logo (caminho no bucket)", type:"text" },
+        { key:"photo_path", label:"Foto (caminho no bucket)", type:"text" },
+        { key:"file_paths", label:"Outros arquivos (caminhos)", type:"textarea" },
+        { key:"status", label:"Situação", type:"select", required:true,
+          options:[["nova","Nova"],["aproveitada","Aproveitada"],["descartada","Descartada"]] }
+      ],
+      columns:[
+        ["Nome", x => esc(x.name)], ["Área", x => esc(x.kind)],
+        ["Cidade/UF", x => esc([x.city,x.state].filter(Boolean).join("/") || "—")],
+        ["Arquivos", x => [x.logo_path,x.photo_path].concat(String(x.file_paths||"").split("\n")).filter(Boolean)
+          .map(f => `<button type="button" class="btn ghost small" onclick="openProposalFile('${esc(f)}')">Abrir</button>`).join(" ") || "—"],
+        ["Situação", x => esc(x.status || "nova")], ["Data", x => fmtDate(x.created_at)]
+      ],
+      nameOf: x => x.name }
+,
     { id:"suggestions", tab:"Indicações", table:"suggestions",
       singular:"indicação", updatedAt:true, order:"created_at.desc",
       intro:"Indicações enviadas pelos botões Indicar de cada área (bandas, gravadoras, artistas, estúdios, produtoras, canais, eventos, lojas e blogs/revistas). Leia, confira os links e marque a situação. Nada entra no site sem você cadastrar.",
@@ -3808,6 +3931,7 @@ function route(){
   else if(head === "loja"){ setActiveNav("loja"); pageStore(); }
   else if(head === "produto" && arg){ setActiveNav("loja"); pageProduct(arg); }
   else if(head === "diretorio"){ location.hash = "#/"; }
+  else if(head === "convite" || head === "proposta"){ setActiveNav(""); pageInvite(); }
   else if(head === "contato" || head === "comunidades" || head === "redes-sociais"){ setActiveNav(""); pageContact(); }
   else if(head === "arquivos"){ setActiveNav(""); pageFiles(); }
   else if(head === "bem-vindo"){ setActiveNav(""); pageWelcome(); }
