@@ -2027,3 +2027,16 @@ fieldset.invite-accept label{display:flex;gap:.7rem;align-items:flex-start;margi
   .site-header.header-collapsed .header-bottom{opacity:0;max-height:0;pointer-events:none;margin:0}
   .site-header.header-collapsed .header-right{gap:0;justify-content:center}
 }
+
+/* Entrar, Cadastrar e Procurar um pouco menores (Igor, 2026-12-25) */
+.header-bottom{gap:.55rem}
+.header-bottom .header-actions{gap:.4rem}
+.header-bottom .btn-login,.header-bottom .btn-register{
+  min-height:36px;padding:.3rem .6rem;font-size:12.5px;line-height:18px}
+.header-search{flex-basis:12rem;max-width:22rem}
+.header-search input{min-height:36px;padding:.3rem .6rem;font-size:14.5px}
+.header-search button{min-height:36px;padding:.3rem .7rem;font-size:12.5px}
+@media(max-width:640px){
+  .header-bottom .btn-login,.header-bottom .btn-register,
+  .header-search input,.header-search button{min-height:38px}
+}
