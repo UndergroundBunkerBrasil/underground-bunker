@@ -2114,3 +2114,33 @@ html{scrollbar-color:#777 #dcdcdc}
 
 /* Borda do box do corpo mais grossa nos quatro lados (Igor, 2026-12-25) */
 .page,.home-arquivo{border:5px solid #000}
+
+/* Botões da home menores + Perguntas e respostas menor (Igor, 2026-12-25)
+   Cobre: Escolha a divisão, Entrar/Cadastrar (hero e topo), Ver bandas/
+   gravadoras/YouTube/artistas/estúdios/produtoras/shows e eventos/lojas/
+   encontros, Entrar no mapa e Cadastrar-se — todos .btn-hero-*. */
+.btn-hero-primary,.btn-hero-ghost{
+  min-height:38px;padding:.4rem .85rem;gap:.4rem;
+  font-size:14px;line-height:20px}
+.hero-buttons,.call-buttons{gap:.55rem;margin-top:1.25rem}
+.callout-panel .btn-hero-primary{margin-top:.9rem}
+.header-bottom .btn-login,.header-bottom .btn-register{
+  min-height:34px;padding:.25rem .55rem;font-size:12px;line-height:17px}
+/* Perguntas e respostas (FAQ) mais compacto */
+.faq{margin-top:2rem}
+.faq h3{font-size:22px;line-height:28px}
+.faq-list{margin-top:.7rem}
+.faq-list summary{gap:.55rem;padding:.6rem .85rem;min-height:38px;
+  font-size:15px;line-height:21px}
+.faq-list details p{padding:0 .85rem .85rem 2.1rem;
+  font-size:13px;line-height:1.55}
+@media(min-width:640px){
+  .faq-list summary{padding-left:1rem;padding-right:1rem;font-size:16px}
+  .faq-list details p{padding-left:2.3rem;padding-right:1rem}
+}
+@media(max-width:640px){
+  /* toque confortável no celular */
+  .btn-hero-primary,.btn-hero-ghost{min-height:40px}
+  .header-bottom .btn-login,.header-bottom .btn-register{min-height:38px}
+  .faq-list summary{min-height:40px}
+}
