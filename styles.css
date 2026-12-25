@@ -1910,3 +1910,25 @@ input[type="file"]{background:#e2e2e2;color:#111;border:2px dashed #111}
   font-family:"Special Elite","Courier Prime","Courier New",Courier,monospace !important;
 }
 @media(max-width:640px){.review-body{font-size:17px}}
+
+/* ===== Respiro na postagem (Igor, 2026-12-25) =====
+   Espaço maior entre título, ficha técnica/necropsia do álbum
+   e o corpo do texto. Fontes/layout/cores iguais. */
+.review-page .review-title{margin-bottom:2.2rem}
+.review-page .post-author{margin-bottom:1.6rem}
+.review-page .review-share{margin-bottom:2.4rem}
+.review-page .review-cover{margin-bottom:2.6rem}
+.review-page .ficha-tecnica{margin-top:1rem;margin-bottom:3.2rem}
+.review-page .review-band-photo{margin-top:0;margin-bottom:3.2rem}
+.review-page .review-body{margin-top:3.2rem}
+.review-page .review-body .post-heading{margin-top:3rem;margin-bottom:1.8rem}
+.review-page .review-body .post-heading:first-child{margin-top:0}
+@media(max-width:640px){
+  .review-page .review-title{margin-bottom:1.8rem}
+  .review-page .review-share{margin-bottom:2rem}
+  .review-page .review-cover{margin-bottom:2.2rem}
+  .review-page .ficha-tecnica{margin-bottom:2.6rem}
+  .review-page .review-band-photo{margin-bottom:2.6rem}
+  .review-page .review-body{margin-top:2.6rem}
+  .review-page .review-body .post-heading{margin-top:2.4rem;margin-bottom:1.5rem}
+}
