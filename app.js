@@ -2381,7 +2381,8 @@ function pageInvite(){
     <h2>Nosso pedido</h2>
     <p>Gostaríamos de incluir você no Underground Bunker e pedimos a sua permissão para usar o seu logo, foto e material de divulgação que você enviar, somente dentro do site e na divulgação do próprio cadastro. Nada será publicado sem a sua autorização. Você aprova o que entra, pode pedir correção a qualquer momento e pode pedir a retirada do cadastro quando quiser.</p>
     <h2>Como participar</h2>
-    <p>Preencha o formulário abaixo, envie logo, foto e textos e dê o aceite. A administração recebe o aviso e confere tudo antes de publicar.</p>
+    <p>Preencha o formulário abaixo, envie logo, foto e textos e dê o aceite. Produtores e produtoras também enviam suas imagens (logo e foto) pelo mesmo formulário. A administração recebe o aviso e confere tudo antes de publicar.</p>
+    <h2>Imagens de produtores e produtoras</h2><p>Quem produz shows e eventos entra com logo e foto próprios, descrição, cidade, links e contato autorizado, para bandas, espaços e público encontrarem a produção certa na sua cena.</p>
     <form id="inviteForm" class="form" novalidate>
       <div><label for="invKind">Área *</label><select id="invKind" required>
         <option value="banda">Banda</option><option value="gravadora">Gravadora</option>
@@ -2396,11 +2397,16 @@ function pageInvite(){
       <div><label for="invDesc">Texto / descrição / biografia</label><textarea id="invDesc" rows="7"></textarea></div>
       <div><label for="invLinks">Links oficiais</label><textarea id="invLinks" rows="3" placeholder="Site, Instagram, Facebook, YouTube, Bandcamp… um por linha"></textarea></div>
       <div><label for="invContact">Contato público autorizado</label><input id="invContact" placeholder="WhatsApp, e-mail ou outro"></div>
+      <div><label for="invDirectContact">Forma de contato direto com a banda</label><textarea id="invDirectContact" rows="3" placeholder="Para bandas: WhatsApp ou link que o público usa para falar e comprar direto com a banda. Para as outras áreas, o canal direto equivalente."></textarea></div>
+      <div><label for="invProducts">Produtos da banda (se houver)</label><textarea id="invProducts" rows="3" placeholder="Camisetas, discos, merch… nome, preço e como comprar direto com a banda"></textarea></div>
       <div><label for="invLogo">Logo (imagem, até 10 MB)</label><input id="invLogo" type="file" accept="image/*"></div>
       <div><label for="invPhoto">Foto (imagem, até 10 MB)</label><input id="invPhoto" type="file" accept="image/*"></div>
       <div><label for="invFiles">Outros arquivos (press kit, cartaz, textos…)</label><input id="invFiles" type="file" multiple></div>
+      <div class="invite-contract"><h2>Termo de participação</h2>
+      <p>O Coletivo Underground Bunker não tem nenhuma finalidade comercial e não busca obtenção de lucro. O objetivo é somente criar um indexador das diversas cenas underground e facilitar a comunicação entre pessoas de interesses comuns, apresentando os diversos profissionais e artistas envolvidos com essas cenas.</p>
+      <p>Todos os direitos sobre nomes, logos, fotos, textos, músicas e demais materiais enviados estão reservados aos seus respectivos donos. O material é usado somente dentro do site e na divulgação do próprio cadastro, com aprovação antes de publicar e retirada a qualquer momento, a pedido do titular.</p></div>
       <label class="invite-accept"><input id="invAccept" type="checkbox" required>
-        Autorizo o Underground Bunker a usar o logo, a foto e o material enviados somente dentro do site e na divulgação do próprio cadastro, com aprovação antes de publicar e retirada a qualquer momento. *</label>
+        Li e aceito o Termo de participação acima e autorizo o Underground Bunker a usar o logo, a foto e o material enviados somente dentro do site e na divulgação do próprio cadastro, com aprovação antes de publicar e retirada a qualquer momento. *</label>
       <p id="invFeedback" role="status"></p>
       <button class="btn" id="invSubmit" type="submit">Enviar e dar o aceite</button>
     </form></section>`;
@@ -2422,7 +2428,8 @@ function pageInvite(){
         kind: val("invKind"), name: val("invName"), contact_name: val("invContactName") || null,
         city: val("invCity") || null, state: val("invState").toUpperCase() || null,
         description: val("invDesc") || null, links: val("invLinks") || null,
-        contact: val("invContact") || null, logo_path: logo, photo_path: photo,
+        contact: val("invContact") || null, direct_contact: val("invDirectContact") || null,
+        products: val("invProducts") || null, logo_path: logo, photo_path: photo,
         file_paths: extra.join("\n") || null, accepted: true }});
       ev.target.reset();
       feedback.textContent = "Recebido. Obrigado — a administração vai conferir e falar com você antes de publicar.";
@@ -3394,6 +3401,8 @@ function adminEntities(divisions, bands){
         { key:"description", label:"Texto/descrição", type:"textarea" },
         { key:"links", label:"Links", type:"textarea" },
         { key:"contact", label:"Contato autorizado", type:"text" },
+        { key:"direct_contact", label:"Contato direto com a banda", type:"textarea" },
+        { key:"products", label:"Produtos da banda", type:"textarea" },
         { key:"logo_path", label:"Logo (caminho no bucket)", type:"text" },
         { key:"photo_path", label:"Foto (caminho no bucket)", type:"text" },
         { key:"file_paths", label:"Outros arquivos (caminhos)", type:"textarea" },
