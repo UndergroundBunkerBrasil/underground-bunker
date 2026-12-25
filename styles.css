@@ -2174,3 +2174,7 @@ html{scrollbar-color:#777 #dcdcdc}
 /* Menu recolhe rápido, sem fade (Igor, 2026-12-25) */
 .site-header,.header-inner,.header-logo img,.header-bottom,.header-right{transition:none !important}
 .site-header.header-collapsed .header-bottom{display:none}
+
+/* Legenda do cogumelo um pouco mais perto da imagem, sem encostar (Igor, 2026-12-25) */
+.home-arquivo .hero-figure figcaption.arq-anexo,
+.hero-figure figcaption{margin-top:.5rem}
