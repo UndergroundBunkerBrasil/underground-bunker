@@ -882,7 +882,6 @@ async function pagePost(id){
             <span class="share-copied" id="copyLinkMsg" role="status"></span>
           </div>
           ${hero ? `<figure class="review-cover${isReview ? "" : " post-hero-wide"}"><img src="${esc(hero)}" alt="">${p.image_credit ? `<figcaption>Foto: ${esc(p.image_credit)}</figcaption>` : ""}</figure>` : ""}
-          ${ratingHtml(p.rating, true)}
           ${parts.fichaHtml}
           ${extraPhoto}
           <div class="post-body post-body-rich review-body">${parts.html}</div>
