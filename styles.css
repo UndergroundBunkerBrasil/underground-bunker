@@ -2067,3 +2067,35 @@ body{
   border-left:2px solid #000;border-right:2px solid #000;
 }
 .site-header{background-color:#e4e4e4}
+
+/* Fundo claro em todo o site (Igor, 2026-12-25): hero e cogumelo
+   sem fundo escuro; painéis do layout claros. Exceções pedidas:
+   box preto Nota do Bunker e rabiscos pretos das divisões. */
+.hero,.texture-paper{background-color:transparent;background-image:none}
+.home-arquivo .hero-figure,.hero-figure{
+  background:#e4e4e4;border:2px solid #111;
+  box-shadow:6px 6px 0 rgba(17,17,17,.25)}
+.home-arquivo .arq-anexo,.hero-figure figcaption{color:#222}
+img[src="assets/logo-oficial-claro.png"]{filter:none;background:#e4e4e4}
+.hero-kicker{background:transparent;color:#b80008 !important;
+  border:2px solid #b80008;box-shadow:none}
+.arq-page-code{background:transparent;color:#111;border:1.5px solid #111;padding:.05rem .4rem}
+.steps,.home-arquivo .steps{background:transparent;border:2px solid #111}
+.post-media,.card img.cover,.hero-img,.video-wrap,
+.gallery img,.artist-gallery .gallery-item,
+.card img.cover.label-logo,img.hero-img.label-logo,
+.hero-img.event-poster,.post-media.sample-media img,
+img.img-fallback,.post-media-empty img,.card img.cover.cover-empty{
+  background:#dcdcdc}
+.review-badge,.heading-no{background:transparent;color:#111;border:1.5px solid #111}
+.share-wa,.share-fb,.share-tg{background:#e4e4e4;color:#111}
+.chip.active,.admin-tabs .chip.active{
+  background:#e4e4e4;color:#111;border:2px solid #b80008;
+  text-decoration:underline;text-decoration-color:#b80008;
+  text-decoration-thickness:3px;text-underline-offset:3px}
+.back-to-top,.lightbox-close,.skip-link{
+  background:#e4e4e4;color:#111;border:2px solid #111;box-shadow:none}
+.lightbox{background:rgba(228,228,228,.96)}
+.lightbox img{background:#e4e4e4;border-color:#111}
+::-webkit-scrollbar-track{background:#dcdcdc}
+html{scrollbar-color:#777 #dcdcdc}

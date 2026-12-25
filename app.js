@@ -523,7 +523,7 @@ async function pageHome(){
         <p class="hero-motto">Abrigar. Proteger. Preservar.</p>
       </div>
       <figure class="hero-figure animate-rise">
-        <img src="assets/logo-oficial.jpg" alt="Logotipo oficial do Underground Bunker: cogumelo nuclear sobre o nome Underground Bunker">
+        <img src="assets/logo-oficial-claro.png" alt="Logotipo oficial do Underground Bunker: cogumelo nuclear sobre o nome Underground Bunker">
         <figcaption class="arq-anexo">Anexo A · Registro visual — emblema oficial do bunker · Origem: Arquivo central (UB-00)</figcaption>
       </figure>
     </div>
@@ -3815,7 +3815,7 @@ function pageWelcome(){
   app.innerHTML = `<section class="section" style="text-align:center">
     <p class="kicker">Cadastro confirmado</p>
     <h1>Bem-vindo ao bunker${name ? ", " + esc(name) : ""}.</h1>
-    <img src="assets/logo-oficial.jpg" alt="Underground Bunker: cogumelo nuclear sobre o nome Underground Bunker"
+    <img src="assets/logo-oficial-claro.png" alt="Underground Bunker: cogumelo nuclear sobre o nome Underground Bunker"
       style="display:block;margin:1.5rem auto;max-width:min(560px,100%);width:100%;height:auto">
     <p class="hero-motto">Abrigar. Proteger. Preservar.</p>
     <p class="muted" style="max-width:560px;margin:1rem auto">Seu e-mail foi confirmado e sua conta já está ativa.
