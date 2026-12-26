@@ -2654,3 +2654,30 @@ body,.site-header,.site-header.header-collapsed{
   .header-right .main-nav{padding-left:.55rem;padding-right:.55rem}
   .header-right .main-nav a{font-size:14px}
 }
+
+/* Nova textura enviada por Igor (2026-12-26): substitui a anterior
+   no site inteiro e no menu (inclusive painel hamburger do celular).
+   Imagem original 818x2048, responsiva: largura min(818px,100vw),
+   altura automática na proporção, repetindo como padrão sem ampliar.
+   Clareamento de 40% mantido para não atrapalhar a leitura.
+   PARA REVERTER: apagar este bloco final inteiro. */
+body,.site-header,.site-header.header-collapsed{
+  background-color:#ffffff;
+  background-image:
+    linear-gradient(rgba(255,255,255,.40),rgba(255,255,255,.40)),
+    url("assets/textura-fundo-branco-toner-3.jpg");
+  background-repeat:repeat,repeat;
+  background-position:0 0,0 0;
+  background-size:auto,min(818px,100vw) auto;
+}
+@media(max-width:640px){
+  .header-right .main-nav{
+    background-color:#ffffff;
+    background-image:
+      linear-gradient(rgba(255,255,255,.40),rgba(255,255,255,.40)),
+      url("assets/textura-fundo-branco-toner-3.jpg");
+    background-repeat:repeat,repeat;
+    background-position:0 0,0 0;
+    background-size:auto,min(818px,100vw) auto;
+  }
+}
