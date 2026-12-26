@@ -2683,8 +2683,8 @@ body,.site-header,.site-header.header-collapsed{
 }
 
 /* Botão Divisões em destaque (Igor, 2026-12-26): saiu do menu
-   principal e virou botão vermelho ao lado de Entrar/Cadastrar,
-   em formato de rabisco de marcador / grunge — tarja vermelha
+   principal e virou botão preto ao lado de Entrar/Cadastrar,
+   em formato de rabisco de marcador / grunge — tarja preta
    torta, bordas irregulares, riscos de marcador por cima e
    sombra dura deslocada. Rota #/divisoes intacta; rodapé (Mapa)
    mantém o link. PARA REVERTER: apagar este bloco e voltar o
@@ -2701,7 +2701,7 @@ body,.site-header,.site-header.header-collapsed{
     repeating-linear-gradient(97deg,
       rgba(255,255,255,.14) 0 2px,transparent 2px 7px),
     repeating-linear-gradient(178deg,
-      #d90410 0 6px,#b80008 6px 11px,#e30613 11px 16px,#a30007 16px 22px);
+      #222 0 6px,#000 6px 11px,#2b2b2b 11px 16px,#050505 16px 22px);
   clip-path:polygon(2% 14%,9% 4%,30% 9%,55% 2%,80% 7%,97% 3%,
     100% 30%,98% 62%,100% 88%,88% 97%,60% 92%,35% 100%,
     12% 94%,1% 98%,0 68%,2% 38%);
@@ -2712,8 +2712,8 @@ body,.site-header,.site-header.header-collapsed{
 .header-bottom .btn-divisoes::after{
   content:"";position:absolute;left:-3%;right:-3%;height:5px;
   background:repeating-linear-gradient(92deg,
-    rgba(184,0,8,.95) 0 14px,rgba(184,0,8,.55) 14px 20px,
-    rgba(184,0,8,.9) 20px 34px,transparent 34px 40px);
+    rgba(0,0,0,.95) 0 14px,rgba(0,0,0,.55) 14px 20px,
+    rgba(0,0,0,.9) 20px 34px,transparent 34px 40px);
   clip-path:polygon(0 45%,6% 10%,45% 35%,78% 5%,100% 40%,
     96% 85%,55% 65%,18% 95%,2% 80%);
   z-index:-1;pointer-events:none}
