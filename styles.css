@@ -3003,3 +3003,8 @@ figure.review-cover figcaption{
 .arq-post-head{border-bottom:6px solid #111}
 .arq-post-head .arq-page-code{
   color:#b80008;border:2.5px solid #b80008;background:transparent}
+
+/* Linha preta inferior um pouco mais fina (Igor, 2026-12-27):
+   cabeçalho da postagem 6px -> 4px preta; contorno/box do
+   UB/POST vermelho mais grosso e texto vermelho intactos. */
+.arq-post-head{border-bottom:4px solid #111}
