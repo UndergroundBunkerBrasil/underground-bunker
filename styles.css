@@ -2942,3 +2942,21 @@ figure.review-cover figcaption{
     margin-right:.6rem;transform:rotate(-1deg)}
   .arq-page-stamp::after{right:-.4rem;top:-.65rem}
 }
+
+/* Linha dupla da borda em todo o site + topo do rodapé
+   (Igor, 2026-12-27): na página inicial a linha dupla vem de
+   duas molduras — .page (5px) por fora e .home-arquivo (5px)
+   por dentro; nas páginas internas só existia a de fora.
+   Agora a moldura interna é do #app, que envolve o conteúdo
+   de todas as páginas, com o mesmo respiro da home; a
+   .home-arquivo perde a própria borda/respiro para a home
+   não ficar com linha tripla nem respiro dobrado.
+   Rodapé: .footer-panel só tinha bordas laterais e inferior
+   (a faixa .footer-hazard acima está sem imagem); entra a
+   linha superior na mesma espessura/cor das demais. */
+#app{
+  box-sizing:border-box;min-width:0;max-width:100%;
+  border:5px solid #000;margin-top:1rem;
+  padding:0 clamp(.75rem,3vw,2.5rem) 2.5rem}
+.home-arquivo{border:0;margin-top:0;padding:0}
+.footer-panel{border-top:2px solid #111}
