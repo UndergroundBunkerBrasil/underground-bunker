@@ -2982,3 +2982,9 @@ figure.review-cover figcaption{
   .arq-page-stamp::after{right:-.4rem;top:-.65rem}
   .home-arquivo .arq-stamp{font-size:13px;padding:.2rem .65rem}
 }
+
+/* UB/POST vermelho (Igor, 2026-12-27): código da postagem e
+   linha do cabeçalho de folha em vermelho, linha um pouco
+   mais grossa (6px -> 8px). Só na página da postagem. */
+.arq-post-head{border-bottom:8px solid #b80008}
+.arq-post-head .arq-page-code{color:#b80008}
