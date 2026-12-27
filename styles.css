@@ -2866,3 +2866,17 @@ figure.review-cover img,figure.review-cover.post-hero-wide img{
 figure.review-cover figcaption{
   background:transparent !important;border:0 !important;
   box-shadow:none !important;padding:0 !important}
+
+/* Lateral da postagem (Igor, 2026-12-27): selo Abrigar/Proteger/
+   Preservar menor, texto em uma linha só, imagem nas cores
+   originais (sem filtro cinza). UB Merch saiu da lateral da
+   postagem; no lugar entra Produtoras (app.js). */
+.review-sidebar .side-seal img{
+  width:100%;max-width:180px;height:auto;display:block;margin:0 auto;
+  filter:none !important}
+.review-sidebar .side-seal p{
+  font-size:13px;letter-spacing:.04em;white-space:nowrap;
+  text-align:center;margin:.55rem 0 0}
+@media(max-width:380px){
+  .review-sidebar .side-seal p{font-size:12px;letter-spacing:.02em}
+}

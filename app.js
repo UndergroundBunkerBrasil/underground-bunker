@@ -829,12 +829,12 @@ async function pagePost(id){
       "select=id,title,image_url,category,rating,created_at&published=eq.true&division_id=eq." + p.division_id + "&order=created_at.desc&limit=6") || []; }catch(e){ recent = []; }
     recent = recent.filter(r => r.id !== p.id).slice(0,4);
     const settings = await getSettings().catch(() => ({}));
-    let storeProduct = null;
+    let sideProducer = null;
     try{
-      const prods = await db.list("store_products",
-        "select=id,name,price_cents,photo_urls&published=eq.true&order=created_at.desc&limit=1");
-      storeProduct = prods && prods[0];
-    }catch(e){ storeProduct = null; }
+      const prods = await db.list("producers",
+        "select=id,name,cover_url,city,state&published=eq.true&order=created_at.desc&limit=1");
+      sideProducer = prods && prods[0];
+    }catch(e){ sideProducer = null; }
     const sideLatest = async (table, sel, order) => {
       try{ const r = await db.list(table, sel + "&published=eq.true&order=" + order + "&limit=1"); return r && r[0]; }
       catch(e){ return null; }
@@ -855,7 +855,7 @@ async function pagePost(id){
         "select=id,body,created_at,author_id&post_id=eq." + p.id + "&order=created_at.asc");
     }catch(e){ comments = []; }
     const thumb = youtubeId(p.youtube_url);
-    const hero = p.image_url || (thumb ? `https://img.youtube.com/vi/${thumb}/maxresdefault.jpg` : "");
+    const hero = (p.id === 35 ? "assets/capa-sangue-de-bode-o-funeral-de-tudo.jpg" : p.image_url) || (thumb ? `https://img.youtube.com/vi/${thumb}/maxresdefault.jpg` : ""); // post 35: capa original tinha margens cinza embutidas; asset recortado só a capa
     const isReview = p.category === "resenhas" || p.category === "lancamentos";
     const parts = parsePostBody(p.body);
     const shareUrl = encodeURIComponent(location.href);
@@ -908,13 +908,11 @@ async function pagePost(id){
           <div class="side-widget"><p class="side-label">Comunidades e redes</p>
             ${communityLinks(settings)}
           </div>
-          ${storeProduct ? `<div class="side-widget"><p class="side-label">UB Merch</p>
-            <a class="side-product" href="#/produto/${storeProduct.id}">
-              ${storeProduct.photo_urls && storeProduct.photo_urls[0] ? `<img src="${esc(storeProduct.photo_urls[0])}" alt="" loading="lazy">` : ""}
-              <strong>${esc(storeProduct.name)}</strong>
-              ${storeProduct.price_cents ? `<span>${money(storeProduct.price_cents)}</span>` : ""}
-              <span class="side-product-cta">Ver na UB Merch →</span></a>
-          </div>` : ""}
+          ${sideProducer ? sidePromo("Produtoras", sideProducer, "#/produtora/" + sideProducer.id, sideProducer.name,
+            [sideProducer.city ? sideProducer.city + "/" + (sideProducer.state || "") : ""].filter(Boolean).join(" · "), sideProducer.cover_url)
+            : `<div class="side-widget"><p class="side-label">Produtoras</p>
+            <a class="side-product" href="#/produtoras"><strong>Produtoras da cena</strong>
+            <span class="side-product-cta">Ver produtoras →</span></a></div>`}
           ${sideEvent ? sidePromo("Shows e eventos", sideEvent, "#/evento/" + sideEvent.id, sideEvent.title,
             [fmtDate(sideEvent.event_date), sideEvent.city ? sideEvent.city + "/" + (sideEvent.state || "") : ""].filter(Boolean).join(" · "), sideEvent.cover_url) : ""}
           ${sideMeetup ? sidePromo("Encontros", sideMeetup, "#/encontro/" + sideMeetup.id, sideMeetup.title,
