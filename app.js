@@ -3882,7 +3882,7 @@ function decorateArquivo(){
   const head = (location.hash.replace(/^#/, "") || "/").split("/").filter(Boolean)[0] || "";
   const code = ARQ_CODES[head] || "UB/ARQ";
   const top = document.createElement("div");
-  top.className = "arq-sheet-head arq-page-head";
+  top.className = "arq-sheet-head arq-page-head" + (head === "post" ? " arq-post-head" : "");
   top.setAttribute("aria-hidden", "true");
   top.innerHTML = `<span>Departamento de Arquivo Subterrâneo</span>` +
     `<span class="arq-page-code">${code}</span>` +
