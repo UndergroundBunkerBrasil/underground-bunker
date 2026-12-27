@@ -2880,3 +2880,31 @@ figure.review-cover figcaption{
 @media(max-width:380px){
   .review-sidebar .side-seal p{font-size:12px;letter-spacing:.02em}
 }
+
+/* Carimbo Classificação dentro do box (Igor, 2026-12-27):
+   superior direita desalinhado, cortando e passando da borda
+   lateral. Causa: rotação + sombra + X vermelho posicionado
+   fora do carimbo (right:-.75rem) e cabeçalho sem respiro
+   lateral. Agora cabeçalho com respiro igual dos dois lados,
+   carimbo com margem para o X/sombra/rotação caberem inteiros
+   dentro do box, em todas as páginas onde aparece. */
+.arq-sheet-head{
+  box-sizing:border-box;max-width:100%;
+  padding-left:clamp(.75rem,2vw,1.25rem);
+  padding-right:clamp(.75rem,2vw,1.25rem)}
+.arq-sheet-head::before{left:.35rem}
+.arq-sheet-head::after{right:.35rem}
+.arq-page-stamp{
+  box-sizing:border-box;max-width:calc(100% - 1rem);
+  margin-right:.85rem;transform:rotate(-1.6deg);
+  transform-origin:center center}
+.arq-page-stamp::after{right:-.55rem;top:-.8rem}
+.home-arquivo .arq-stamp{
+  box-sizing:border-box;max-width:calc(100% - .5rem);
+  margin-left:.25rem;transform-origin:center center}
+@media(max-width:640px){
+  .arq-sheet-head{padding-left:.65rem;padding-right:.65rem}
+  .arq-page-stamp{margin-right:.6rem;letter-spacing:.06em;
+    padding:.12rem .45rem;transform:rotate(-1deg)}
+  .arq-page-stamp::after{right:-.4rem;top:-.65rem}
+}
