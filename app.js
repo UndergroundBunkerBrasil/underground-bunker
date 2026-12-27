@@ -31,6 +31,44 @@ function postCategoryLabel(c){
   const found = POST_CATEGORIES.find(([v]) => v === c);
   return found ? found[1] : "Textos";
 }
+/* Bandas/Gravadoras dentro de cada divisão (pedido do Igor, 2026-12-27):
+   cada divisão é um site separado, então só entra quem é do gênero dela.
+   Banda: gênero cadastrado igual ao gênero da divisão (valores de GENRES).
+   Gravadora: campo de gêneros é texto livre, então casa por palavras-chave
+   do gênero da divisão (sem acento/caixa). */
+const DIVISION_LABEL_KEYWORDS = {
+  "gore-squad": ["death", "grind", "gore"],
+  "militia-inferis": ["black"],
+  "legio-tenebris": ["doom"],
+  "noise-front": ["hardcore", "punk", "crust"],
+  "kult-komando": ["thrash"],
+  "the-dark-frequencies-unit": ["gothic", "gotico", "darkwave", "coldwave", "death rock"],
+  "ashen-groove-regiment": ["neofolk", "militar", "martial", "dark folk", "dark ambient"],
+  "buss-patrol": ["garage"],
+  "coffin-legion": ["psychobilly", "rockabilly"],
+  "echo-chamber-regiment": ["progressivo", "prog", "psicodel", "psych", "sinfonico"],
+  "psychotronic-division": ["ebm", "emb", "industrial", "dark electro", "synthpop", "darksynth"],
+  "residual-noise-brigade": ["pos punk", "post punk", "new wave", "coldwave", "minimal"],
+  "rupture-front": ["new metal", "nu metal", "metalcore"],
+  "space-caravan-division": ["stoner", "sludge"],
+  "the-phantom-front": ["surf", "guitar rock"],
+  "veyrun-crypts-division": ["dungeon synth"]
+};
+function normGenreText(s){
+  return String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+}
+function bandInDivision(band, div){
+  return normGenreText(band && band.genre) === normGenreText(div && div.genre);
+}
+function labelInDivision(label, div){
+  const keys = DIVISION_LABEL_KEYWORDS[div && div.slug] || [];
+  if(!keys.length) return false;
+  let text = " " + normGenreText(label && label.genres).replace(/[^a-z0-9]+/g, " ") + " ";
+  /* Pós-punk não é punk do Noise Front; psychobilly não é psych do Echo. */
+  if(div.slug === "noise-front") text = text.replace(/ (pos|post) punk /g, " ");
+  if(div.slug === "echo-chamber-regiment") text = text.replace(/ psychobilly /g, " ");
+  return keys.some(k => text.includes(" " + k) || text.includes(k + " ") || text.includes(" " + k + " "));
+}
 const SOCIAL_LABELS = { instagram:"Instagram", facebook:"Facebook", youtube:"YouTube",
   behance:"Behance", artstation:"ArtStation", tiktok:"TikTok", twitter:"X (Twitter)",
   bandcamp:"Bandcamp", spotify:"Spotify" };
@@ -749,7 +787,15 @@ async function pageDivision(slug){
     // automático e sem listar arquivos do banco (os dados ficam intactos;
     // para religar, voltar a consultar division_downloads aqui).
     const downloadItems = [];
-    const cats = [["tudo","Tudo"]].concat(POST_CATEGORIES, [["downloads","Downloads"]]);
+    /* Bandas e Gravadoras do gênero desta divisão, como editorias. */
+    const [allBands, allLabels] = await Promise.all([
+      db.list("bands","select=id,name,genre,cover_url&published=eq.true&order=name.asc").catch(() => []),
+      db.list("labels","select=id,name,genres,cover_url,city,state&published=eq.true&order=name.asc").catch(() => [])
+    ]);
+    const divBands = (allBands || []).filter(b => bandInDivision(b, div));
+    const divLabels = (allLabels || []).filter(lb => labelInDivision(lb, div));
+    const cats = [["tudo","Tudo"]].concat(POST_CATEGORIES,
+      [["bandas","Bandas"],["gravadoras","Gravadoras"],["downloads","Downloads"]]);
     app.innerHTML = `<section class="section">
       <p class="breadcrumb"><a href="#/">Início</a> › <a href="#/divisoes">Divisões</a> › ${esc(div.name)}</p>
       ${backLink("#/divisoes","Divisões")}
@@ -763,6 +809,8 @@ async function pageDivision(slug){
         ${cats.map(([v,label]) => {
           const n = v === "tudo" ? posts.length
             : v === "downloads" ? downloadItems.length
+            : v === "bandas" ? divBands.length
+            : v === "gravadoras" ? divLabels.length
             : posts.filter(p => (p.category || "textos") === v).length;
           return `<button type="button" class="chip${v === "tudo" ? " active" : ""}" data-cat="${v}">${label} (${n})</button>`;
         }).join("")}
@@ -789,22 +837,41 @@ async function pageDivision(slug){
           ch.classList.toggle("active", ch.dataset.cat === cat));
         return;
       }
-      const filtered = cat === "tudo" ? posts : posts.filter(p => (p.category || "textos") === cat);
-      const perPage = (cat === "videoclipes" || cat === "ao-vivo") ? 12 : PER_PAGE;
+      const isBands = cat === "bandas", isLabels = cat === "gravadoras";
+      const filtered = isBands ? divBands : isLabels ? divLabels
+        : cat === "tudo" ? posts : posts.filter(p => (p.category || "textos") === cat);
+      const perPage = (cat === "videoclipes" || cat === "ao-vivo" || isBands || isLabels) ? 12 : PER_PAGE;
       const pages = Math.max(1, Math.ceil(filtered.length / perPage));
       page = Math.min(Math.max(1, page || 1), pages);
       divisionState.page = page;
       saveListStates();
       const slice = filtered.slice((page - 1) * perPage, page * perPage);
-      const pager = pages > 1 ? `<nav class="pagination" aria-label="Páginas de postagens">
+      const pager = pages > 1 ? `<nav class="pagination" aria-label="Páginas da lista">
           <button type="button" class="chip" data-page="${page - 1}"${page === 1 ? " disabled" : ""}>← Anteriores</button>
           ${Array.from({length: pages}, (_, i) =>
             `<button type="button" class="chip${i + 1 === page ? " active" : ""}" data-page="${i + 1}">${i + 1}</button>`).join("")}
           <button type="button" class="chip" data-page="${page + 1}"${page === pages ? " disabled" : ""}>Próximas →</button>
         </nav>` : "";
+      const cardHtml = isBands
+        ? slice.map(b => `<a class="card" href="#/banda/${b.id}">
+            ${cardCover(b.cover_url)}
+            <h3>${esc(b.name)}</h3><p class="genre">${esc(b.genre)}</p></a>`).join("")
+        : isLabels
+        ? slice.map(lb => `<a class="card" href="#/gravadora/${lb.id}">
+            ${cardCover(lb.cover_url, "label-logo")}
+            <h3>${esc(lb.name)}</h3>
+            ${lb.genres ? `<p class="genre">${esc(lb.genres)}</p>` : ""}
+            ${[lb.city, lb.state].filter(Boolean).length
+              ? `<p class="muted">${esc([lb.city, lb.state].filter(Boolean).join("/"))}</p>` : ""}
+          </a>`).join("")
+        : slice.map(p => postCard(p, divisions)).join("");
       list.innerHTML = filtered.length
-        ? `<div class="grid wide">${slice.map(p => postCard(p, divisions)).join("")}</div>${pager}`
-        : `<p class="empty">Nenhuma postagem nesta editoria ainda.</p>`;
+        ? `<div class="grid wide">${cardHtml}</div>${pager}`
+        : `<p class="empty">${isBands
+            ? "Nenhuma banda de " + esc(div.genre) + " cadastrada ainda."
+            : isLabels
+            ? "Nenhuma gravadora de " + esc(div.genre) + " cadastrada ainda."
+            : "Nenhuma postagem nesta editoria ainda."}</p>`;
       document.querySelectorAll("[data-cat]").forEach(ch =>
         ch.classList.toggle("active", ch.dataset.cat === cat));
       list.querySelectorAll("[data-page]").forEach(btn =>
