@@ -805,6 +805,12 @@ async function pageDivision(slug){
         ${div.description ? div.description.split(/\n\s*\n/).map(par =>
           `<p class="desc">${esc(par.trim())}</p>`).join("") : ""}</div>
       </div>
+      <form class="filters division-search" id="divisionSearchForm" role="search">
+        <div><label for="divisionSearch">Buscar nesta divisão</label>
+          <input id="divisionSearch" type="search" placeholder="Nome, título ou palavra-chave…"></div>
+        <div class="filter-action"><button class="btn filter-apply" type="submit">Buscar</button></div>
+      </form>
+      <p class="count" id="divisionCount" aria-live="polite"></p>
       <nav class="chips division-chips" aria-label="Editorias da divisão">
         ${cats.map(([v,label]) => {
           const n = v === "tudo" ? posts.length
@@ -820,13 +826,18 @@ async function pageDivision(slug){
     const list = document.getElementById("divisionPosts");
     const divisionState = listState("divisao:" + div.slug);
     const PER_PAGE = 9;
+    let divisionQuery = "";
+    const norm = v => String(v || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+    const matchesQuery = item => !divisionQuery || norm([item.name,item.title,item.genre,item.genres,item.body,item.description,item.city,item.state].filter(Boolean).join(" ")).includes(divisionQuery);
     function render(cat, page){
       divisionState.cat = cat;
       divisionState.page = page || 1;
       saveListStates();
       if(cat === "downloads"){
-        list.innerHTML = downloadItems.length
-          ? `<div class="download-list">${downloadItems.map(d => `
+        const visibleDownloads = downloadItems.filter(matchesQuery);
+        document.getElementById("divisionCount").textContent = visibleDownloads.length + (visibleDownloads.length === 1 ? " resultado nesta divisão" : " resultados nesta divisão");
+        list.innerHTML = visibleDownloads.length
+          ? `<div class="download-list">${visibleDownloads.map(d => `
               <div class="download-item">
                 <div><h3>${esc(d.title)}</h3>
                 ${d.description ? `<p>${esc(d.description)}</p>` : ""}</div>
@@ -838,8 +849,9 @@ async function pageDivision(slug){
         return;
       }
       const isBands = cat === "bandas", isLabels = cat === "gravadoras";
-      const filtered = isBands ? divBands : isLabels ? divLabels
-        : cat === "tudo" ? posts : posts.filter(p => (p.category || "textos") === cat);
+      const filtered = (isBands ? divBands : isLabels ? divLabels
+        : cat === "tudo" ? posts : posts.filter(p => (p.category || "textos") === cat)).filter(matchesQuery);
+      document.getElementById("divisionCount").textContent = filtered.length + (filtered.length === 1 ? " resultado nesta divisão" : " resultados nesta divisão");
       const perPage = (cat === "videoclipes" || cat === "ao-vivo" || isBands || isLabels) ? 12 : PER_PAGE;
       const pages = Math.max(1, Math.ceil(filtered.length / perPage));
       page = Math.min(Math.max(1, page || 1), pages);
@@ -882,6 +894,14 @@ async function pageDivision(slug){
     }
     document.querySelectorAll("[data-cat]").forEach(ch =>
       ch.addEventListener("click", () => render(ch.dataset.cat, 1)));
+    const divisionSearchForm = document.getElementById("divisionSearchForm");
+    const divisionSearch = document.getElementById("divisionSearch");
+    const applyDivisionSearch = () => {
+      divisionQuery = norm(divisionSearch.value.trim());
+      render(divisionState.cat || "tudo", 1);
+    };
+    divisionSearchForm.addEventListener("submit", ev => { ev.preventDefault(); applyDivisionSearch(); });
+    divisionSearch.addEventListener("input", applyDivisionSearch);
     render(cats.some(([v]) => v === divisionState.cat) ? divisionState.cat : "tudo",
       Math.max(1, Number(divisionState.page) || 1));
   }catch(e){ app.innerHTML = `<section class="section">${errorBox(e)}</section>`; }
@@ -4159,6 +4179,34 @@ if(headerSearch) headerSearch.addEventListener("submit", ev => {
   const q = document.getElementById("headerSearchInput").value.trim();
   if(q){ closeMenu(); location.hash = "#/procurar/" + encodeURIComponent(q); }
 });
+/* Botão Divisões: navegação explícita (não depende só do hash),
+   fecha o hamburger e expande o topo recolhido. */
+document.addEventListener("click", ev => {
+  const link = ev.target.closest ? ev.target.closest(".btn-divisoes") : null;
+  if(!link) return;
+  ev.preventDefault();
+  closeMenu();
+  if(siteHeader) siteHeader.classList.remove("header-collapsed");
+  if(location.hash === "#/divisoes") route();
+  else location.hash = "#/divisoes";
+});
+/* Botão Buscar/Aplicar em toda lista com filtros: dispara os mesmos
+   eventos que os campos já escutam, para filtrar na hora. */
+function enhanceFilterButtons(){
+  document.querySelectorAll('.filters[role="search"]').forEach(box => {
+    if(box.querySelector(".filter-apply")) return;
+    const wrap = document.createElement("div");
+    wrap.className = "filter-action";
+    wrap.innerHTML = '<button class="btn filter-apply" type="button">Buscar</button>';
+    wrap.querySelector("button").addEventListener("click", () => {
+      box.querySelectorAll("input[id], select[id]").forEach(el => {
+        el.dispatchEvent(new Event("input", { bubbles:true }));
+        el.dispatchEvent(new Event("change", { bubbles:true }));
+      });
+    });
+    box.appendChild(wrap);
+  });
+}
 window.addEventListener("hashchange", () => { closeMenu(); route(); });
 
 /* Paginação de 12 por página nas listas (bandas, artistas, gravadoras,
@@ -4175,7 +4223,8 @@ function paginateLists(){
       if(!box) continue;
       const cards = [...box.querySelectorAll(".grid > .card")];
       const old = box.querySelector(".pagination");
-      const sig = cards.length + ":" + (box.dataset.page || 1);
+      const sig = cards.length + ":" + (box.dataset.page || 1) + ":" +
+        cards.map(c => c.getAttribute("href") || c.textContent.trim()).join("|");
       if(old && box.dataset.pgSig === sig) continue;
       if(old) old.remove();
       box.dataset.pgSig = sig;
@@ -4212,6 +4261,7 @@ new MutationObserver(() => {
   /* A página guardada é respeitada; quem muda busca/filtro volta
      para a página 1 no bindListState. */
   decorateArquivo();
+  enhanceFilterButtons();
   paginateLists();
 }).observe(app, { childList:true, subtree:true });
 

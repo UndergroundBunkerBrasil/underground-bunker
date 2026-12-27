@@ -3021,3 +3021,11 @@ figure.review-cover figcaption{
   letter-spacing:0;
   overflow:visible;
 }
+
+/* Busca dentro da divisão + botão Buscar dos filtros (2026-12-27) */
+.header-bottom .btn-divisoes{pointer-events:auto;z-index:2;cursor:pointer}
+.site-header:not(.header-collapsed) .header-bottom{overflow:visible}
+.filters .filter-action{display:flex;align-items:flex-end}
+.filters .filter-apply{min-height:48px;width:100%;cursor:pointer}
+.division-search{margin-top:1rem}
+@media(max-width:640px){.filters .filter-apply{min-height:44px}}
