@@ -2908,3 +2908,16 @@ figure.review-cover figcaption{
     padding:.12rem .45rem;transform:rotate(-1deg)}
   .arq-page-stamp::after{right:-.4rem;top:-.65rem}
 }
+
+/* Selo Abrigar tamanho anterior (Igor, 2026-12-27): imagem volta
+   ao tamanho de antes (max-width:260px, regra original .side-seal);
+   só o escrito fica menor, em uma linha, cores originais. */
+.review-sidebar .side-seal img{
+  width:100%;max-width:260px;height:auto;display:block;margin:0 auto;
+  filter:none !important}
+.review-sidebar .side-seal p{
+  font-size:13px;letter-spacing:.04em;white-space:nowrap;
+  text-align:center;margin:.55rem 0 0}
+@media(max-width:380px){
+  .review-sidebar .side-seal p{font-size:12px;letter-spacing:.02em}
+}
