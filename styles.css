@@ -3008,3 +3008,16 @@ figure.review-cover figcaption{
    cabeçalho da postagem 6px -> 4px preta; contorno/box do
    UB/POST vermelho mais grosso e texto vermelho intactos. */
 .arq-post-head{border-bottom:4px solid #111}
+
+/* Numerais da home normais, sem efeito de corte (Igor, 2026-12-27):
+   remove o clip-path fragmentado e a sombra deslocada dos números
+   01, 02, 03... ao lado de "Underground Bunker"; número inteiro,
+   altura de linha normal e sem recorte nas laterais. */
+.section-index{
+  clip-path:none !important;
+  -webkit-clip-path:none !important;
+  text-shadow:none !important;
+  line-height:1;
+  letter-spacing:0;
+  overflow:visible;
+}
