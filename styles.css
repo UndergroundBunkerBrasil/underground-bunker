@@ -2756,3 +2756,27 @@ body,.site-header,.site-header.header-collapsed{
 @media(max-width:900px){
   .review-layout{grid-template-columns:minmax(0,1fr)}
 }
+
+/* Ajustes Igor (2026-12-27): textura mais 20% mais clara
+   (camada branca 40% -> 60%) e capa do álbum na postagem
+   sem contorno/borda cinza, só a capa, até 600x600. */
+body,.site-header,.site-header.header-collapsed{
+  background-image:
+    linear-gradient(rgba(255,255,255,.60),rgba(255,255,255,.60)),
+    url("assets/textura-fundo-branco-toner-3.jpg");
+}
+@media(max-width:640px){
+  .header-right .main-nav{
+    background-image:
+      linear-gradient(rgba(255,255,255,.60),rgba(255,255,255,.60)),
+      url("assets/textura-fundo-branco-toner-3.jpg");
+  }
+}
+.review-cover:not(.post-hero-wide),
+.review-cover:not(.post-hero-wide) img{
+  border:none;outline:none;box-shadow:none;
+  background:transparent;padding:0}
+.review-cover:not(.post-hero-wide) img{
+  width:min(600px,100%);max-width:600px;height:auto;
+  aspect-ratio:1/1;object-fit:contain;display:block;
+  margin-left:auto;margin-right:auto}
