@@ -856,7 +856,7 @@ async function pagePost(id){
     }catch(e){ comments = []; }
     const thumb = youtubeId(p.youtube_url);
     const hero = p.image_url || (thumb ? `https://img.youtube.com/vi/${thumb}/maxresdefault.jpg` : "");
-    const isReview = p.category === "resenhas";
+    const isReview = p.category === "resenhas" || p.category === "lancamentos";
     const parts = parsePostBody(p.body);
     const shareUrl = encodeURIComponent(location.href);
     const shareTitle = encodeURIComponent(p.title + " — Underground Bunker");
