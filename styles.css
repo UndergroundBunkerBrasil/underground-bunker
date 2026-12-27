@@ -2802,3 +2802,33 @@ figure.review-cover:not(.post-hero-wide) img{
 figure.review-cover:not(.post-hero-wide) figcaption{
   background:transparent !important;border:0 !important;
   box-shadow:none !important;padding:0 !important}
+
+/* Coluna lateral dentro do box (Igor, 2026-12-27): respiro igual
+   esquerda/direita, nenhum widget/item passando da borda do site.
+   Causa: respiro interno curto (1rem) + itens sem quebra dentro
+   dos widgets (e-mail/links/títulos) estourando a largura. */
+.review-page{overflow-x:clip;max-width:100%}
+.review-layout{
+  width:100%;max-width:100%;box-sizing:border-box;
+  grid-template-columns:minmax(0,1fr) minmax(0,320px);
+  gap:2.2rem;padding-left:.75rem;padding-right:.75rem;
+  overflow-x:clip}
+.review-main,.review-sidebar{
+  min-width:0;max-width:100%;box-sizing:border-box;overflow-x:clip}
+.review-sidebar{margin-right:0;padding-right:3px}
+.review-sidebar .side-widget,.review-sidebar .social-bar,
+.review-sidebar .social-flex,.review-sidebar .social-list,
+.review-sidebar .social-list li{
+  min-width:0;max-width:100%;box-sizing:border-box;overflow-x:clip}
+.review-sidebar .side-widget{margin-left:0;margin-right:0}
+.review-sidebar .social-item{
+  max-width:100%;box-sizing:border-box;overflow:hidden}
+.review-sidebar .social-item span{
+  min-width:0;white-space:normal;overflow-wrap:anywhere}
+.review-sidebar .side-post{min-width:0;max-width:100%}
+.review-sidebar .side-post span{min-width:0;overflow-wrap:anywhere}
+.review-sidebar img,.review-sidebar a{max-width:100%}
+@media(max-width:900px){
+  .review-layout{grid-template-columns:minmax(0,1fr);
+    padding-left:.25rem;padding-right:.25rem}
+}
