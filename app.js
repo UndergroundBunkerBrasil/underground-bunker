@@ -75,6 +75,13 @@ function cardCover(url, cls){
     ? `<img class="cover${cls ? " " + cls : ""}" src="${esc(url)}" alt="" loading="lazy">`
     : `<img class="cover${cls ? " " + cls : ""} cover-empty" src="assets/selo-ub.jpg" alt="" aria-hidden="true" loading="lazy">`;
 }
+/* Capas locais enviadas pelo Igor (override como o post 35): vale na
+   postagem e nas listagens mesmo antes do SQL atualizar image_url. */
+const POST_COVER_OVERRIDES = {
+  35: "assets/capa-sangue-de-bode-o-funeral-de-tudo.jpg",
+  797: "assets/capa-creepy-creeping-creeps-feast-of-the-undead.jpg"
+};
+function postCoverUrl(p){ return (p && POST_COVER_OVERRIDES[p.id]) || (p && p.image_url) || ""; }
 function postMedia(url, cls){
   return url
     ? `<div class="post-media${cls ? " " + cls : ""}"><img src="${esc(url)}" alt="" loading="lazy"></div>`
@@ -423,7 +430,7 @@ function divisionCard(d){
 function postCard(p, divisions){
   const div = (divisions || []).find(d => d.id === p.division_id);
   return `<a class="post-card" href="#/post/${p.id}">
-    ${postMedia(p.image_url)}
+    ${postMedia(postCoverUrl(p))}
     <div class="post-body-card">
       ${div ? `<p class="post-division">${esc(div.name)} · ${esc(postCategoryLabel(p.category))}</p>` : ""}
       ${ratingHtml(p.rating)}
@@ -855,7 +862,7 @@ async function pagePost(id){
         "select=id,body,created_at,author_id&post_id=eq." + p.id + "&order=created_at.asc");
     }catch(e){ comments = []; }
     const thumb = youtubeId(p.youtube_url);
-    const hero = (p.id === 35 ? "assets/capa-sangue-de-bode-o-funeral-de-tudo.jpg" : p.image_url) || (thumb ? `https://img.youtube.com/vi/${thumb}/maxresdefault.jpg` : ""); // post 35: capa original tinha margens cinza embutidas; asset recortado só a capa
+    const hero = postCoverUrl(p) || (thumb ? `https://img.youtube.com/vi/${thumb}/maxresdefault.jpg` : ""); // capas locais: ver POST_COVER_OVERRIDES
     const isReview = p.category === "resenhas" || p.category === "lancamentos";
     const parts = parsePostBody(p.body);
     const shareUrl = encodeURIComponent(location.href);
@@ -902,7 +909,7 @@ async function pagePost(id){
           </div>
           ${recent.length ? `<div class="side-widget"><p class="side-label">Últimas da ${div ? esc(div.name) : "divisão"}</p>
             ${recent.map(r => `<a class="side-post" href="#/post/${r.id}">
-              ${r.image_url ? `<img src="${esc(r.image_url)}" alt="" loading="lazy">` : `<img src="assets/selo-ub.jpg" alt="" loading="lazy">`}
+              ${postCoverUrl(r) ? `<img src="${esc(postCoverUrl(r))}" alt="" loading="lazy">` : `<img src="assets/selo-ub.jpg" alt="" loading="lazy">`}
               <span><strong>${esc(r.title)}</strong><small>${esc(postCategoryLabel(r.category))} · ${fmtDate(r.created_at)}</small></span></a>`).join("")}
           </div>` : ""}
           <div class="side-widget"><p class="side-label">Comunidades e redes</p>

@@ -2921,3 +2921,24 @@ figure.review-cover figcaption{
 @media(max-width:380px){
   .review-sidebar .side-seal p{font-size:12px;letter-spacing:.02em}
 }
+
+/* Carimbo Classificação tamanho anterior (Igor, 2026-12-27):
+   "pode ser só tamanho anterior, só precisava alinhar" — volta
+   fonte/padding/espaçamento originais do carimbo (antes do ajuste
+   de alinhamento), mantendo só o alinhamento dentro da borda:
+   respiro do cabeçalho e margem direita para X/sombra/rotação
+   caberem inteiros dentro do box. */
+.arq-page-stamp{
+  font-size:12px;padding:.12rem .6rem;letter-spacing:.12em;
+  max-width:none;margin-right:.85rem;
+  transform:rotate(-1.6deg);transform-origin:center center}
+.arq-page-stamp::after{right:-.55rem;top:-.8rem}
+.home-arquivo .arq-stamp{
+  font-size:13px;padding:.2rem .7rem;letter-spacing:.18em;
+  max-width:none;margin-left:.25rem;transform-origin:center center}
+@media(max-width:640px){
+  .arq-page-stamp{
+    font-size:10.5px;padding:.12rem .6rem;letter-spacing:.12em;
+    margin-right:.6rem;transform:rotate(-1deg)}
+  .arq-page-stamp::after{right:-.4rem;top:-.65rem}
+}
