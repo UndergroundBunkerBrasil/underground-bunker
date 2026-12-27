@@ -4110,7 +4110,11 @@ const backTop = document.getElementById("backTop");
 const siteHeader = document.querySelector(".site-header");
 function updateHeaderOnScroll(){
   backTop.classList.toggle("show", window.scrollY > 320);
-  if(siteHeader) siteHeader.classList.toggle("header-collapsed", window.scrollY > 80);
+  if(siteHeader){
+    const y = window.scrollY;
+    if(y > 220) siteHeader.classList.add("header-collapsed");
+    else if(y < 10) siteHeader.classList.remove("header-collapsed");
+  }
 }
 window.addEventListener("scroll", updateHeaderOnScroll, { passive:true });
 updateHeaderOnScroll();
