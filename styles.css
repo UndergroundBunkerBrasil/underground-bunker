@@ -2832,3 +2832,37 @@ figure.review-cover:not(.post-hero-wide) figcaption{
   .review-layout{grid-template-columns:minmax(0,1fr);
     padding-left:.25rem;padding-right:.25rem}
 }
+
+/* Capa da postagem sem caixa (Igor, 2026-12-27, print post/35):
+   a caixa cinza-clara grande em volta da capa não pode existir.
+   Seletores reais do app.js: section.review-page > .review-layout >
+   article.review-main > figure.review-cover > img. Todos esses
+   ancestrais e a figura ficam transparentes, sem borda/sombra/
+   padding/fundo — só a imagem, direto sobre a textura do body,
+   no máximo 600x600 e sem caixa quadrada forçada/letterbox. */
+.review-page,.review-layout,.review-main,
+figure.review-cover,figure.review-cover.post-hero-wide{
+  background:transparent !important;
+  background-color:transparent !important;
+  background-image:none !important;
+  border:0 !important;outline:0 !important;
+  box-shadow:none !important}
+figure.review-cover,figure.review-cover.post-hero-wide{
+  width:fit-content !important;max-width:min(600px,100%) !important;
+  margin-left:auto !important;margin-right:auto !important;
+  padding:0 !important}
+figure.review-cover::before,figure.review-cover::after{
+  content:none !important;display:none !important}
+figure.review-cover img,figure.review-cover.post-hero-wide img{
+  width:auto !important;max-width:min(600px,100%) !important;
+  height:auto !important;max-height:600px !important;
+  aspect-ratio:auto !important;object-fit:unset !important;
+  display:block;margin:0 auto !important;padding:0 !important;
+  border:0 !important;outline:0 !important;
+  background:transparent !important;
+  background-color:transparent !important;
+  background-image:none !important;
+  box-shadow:none !important;filter:none !important}
+figure.review-cover figcaption{
+  background:transparent !important;border:0 !important;
+  box-shadow:none !important;padding:0 !important}
