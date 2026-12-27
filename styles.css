@@ -2960,3 +2960,25 @@ figure.review-cover figcaption{
   padding:0 clamp(.75rem,3vw,2.5rem) 2.5rem}
 .home-arquivo{border:0;margin-top:0;padding:0}
 .footer-panel{border-top:2px solid #111}
+
+/* Carimbo Classificação um pouco maior (Igor, 2026-12-27):
+   fonte/padding maiores, margem direita maior para X, sombra
+   e rotação caberem inteiros dentro da borda, sem cortar. */
+.arq-page-stamp{
+  font-size:14px;padding:.18rem .75rem;letter-spacing:.14em;
+  box-sizing:border-box;max-width:calc(100% - 1.2rem);
+  margin-right:1.1rem;transform:rotate(-1.6deg);
+  transform-origin:center center}
+.arq-page-stamp::after{right:-.55rem;top:-.8rem}
+.home-arquivo .arq-stamp{
+  font-size:15px;padding:.24rem .85rem;letter-spacing:.18em;
+  box-sizing:border-box;max-width:calc(100% - .6rem);
+  margin-left:.3rem;transform-origin:center center}
+@media(max-width:640px){
+  .arq-page-stamp{
+    font-size:12px;padding:.16rem .55rem;letter-spacing:.08em;
+    max-width:calc(100% - 1rem);margin-right:.8rem;
+    transform:rotate(-1deg)}
+  .arq-page-stamp::after{right:-.4rem;top:-.65rem}
+  .home-arquivo .arq-stamp{font-size:13px;padding:.2rem .65rem}
+}
