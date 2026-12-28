@@ -126,6 +126,27 @@ function postMedia(url, cls){
     : `<div class="post-media${cls ? " " + cls : ""} post-media-empty" aria-hidden="true"><img src="assets/selo-ub.jpg" alt="" loading="lazy"></div>`;
 }
 
+
+/* Origem (regra do Igor, 2026-12-27): menu principal cataloga SÓ
+   nacionais; nas divisões entram nacionais E internacionais do gênero.
+   origin ausente/nulo conta como nacional. Se a coluna ainda não existir
+   no banco (SQL origem-nacional-internacional.sql não rodado), volta à
+   consulta sem origem em vez de quebrar a lista. */
+function isNational(row){ return !row || (row.origin || "nacional") !== "internacional"; }
+async function listNational(table, query){
+  const withOrigin = /select=\*/.test(query) ? query
+    : query.replace(/select=([^&]*)/, (m, sel) =>
+        "select=" + (/(^|,)origin(,|$)/.test(sel) ? sel : sel + ",origin"));
+  try{
+    const rows = await db.list(table,
+      withOrigin + "&or=(origin.is.null,origin.eq.nacional)");
+    return (rows || []).filter(isNational);
+  }catch(e){
+    if(/origin/.test(String((e && e.message) || ""))) return db.list(table, query);
+    throw e;
+  }
+}
+
 const app = document.getElementById("app");
 const state = { session: null, profile: null, divisions: null, settings: null };
 
@@ -398,7 +419,7 @@ document.addEventListener("click", ev => {
   if(!btn) return;
   const isClear = /Clear$/.test(btn.id || "");
   const isChip = btn.classList.contains("chip") &&
-    btn.closest("#artistChips, #channelOriginChips");
+    btn.closest("#artistChips");
   if(!isClear && !isChip) return;
   const box = ["bandList","artistList","labelList","studioList","producerList","eventList",
     "meetupList","storeList","shopList","pubList","channelList"]
@@ -489,15 +510,15 @@ async function pageHome(){
       getDivisions(),
       db.list("posts","select=id,division_id,title,body,image_url,category,rating,created_at&published=eq.true&order=created_at.desc&limit=6"),
       getSettings(),
-      db.list("bands","select=id,name,genre,cover_url&published=eq.true&order=created_at.desc").catch(() => []),
-      db.list("artists","select=id,name,artist_type,style,cover_url,city,state&published=eq.true&order=created_at.desc").catch(() => []),
-      db.list("studios","select=id,name,services,cover_url,city,state&published=eq.true&order=created_at.desc").catch(() => []),
-      db.list("producers","select=id,name,cover_url,city,state&published=eq.true&order=created_at.desc").catch(() => []),
-      db.list("labels","select=id,name,genres,cover_url,city,state&published=eq.true&order=created_at.desc").catch(() => []),
-      db.list("youtube_channels","select=id,name,theme,cover_url,origin&published=eq.true&order=created_at.desc").catch(() => []),
-      db.list("events","select=id,title,cover_url,city,state,event_date,created_at&published=eq.true&event_date=gte." + new Date().toLocaleDateString("en-CA") + "&order=created_at.desc").catch(() => []),
+      listNational("bands","select=id,name,genre,cover_url&published=eq.true&order=created_at.desc").catch(() => []),
+      listNational("artists","select=id,name,artist_type,style,cover_url,city,state&published=eq.true&order=created_at.desc").catch(() => []),
+      listNational("studios","select=id,name,services,cover_url,city,state&published=eq.true&order=created_at.desc").catch(() => []),
+      listNational("producers","select=id,name,cover_url,city,state&published=eq.true&order=created_at.desc").catch(() => []),
+      listNational("labels","select=id,name,genres,cover_url,city,state&published=eq.true&order=created_at.desc").catch(() => []),
+      listNational("youtube_channels","select=id,name,theme,cover_url,origin&published=eq.true&order=created_at.desc").catch(() => []),
+      listNational("events","select=id,title,cover_url,city,state,event_date,created_at&published=eq.true&event_date=gte." + new Date().toLocaleDateString("en-CA") + "&order=created_at.desc").catch(() => []),
       db.list("meetups","select=id,title,cover_url,city,state,meetup_date,created_at&published=eq.true&meetup_date=gte." + new Date().toLocaleDateString("en-CA") + "&order=created_at.desc").catch(() => []),
-      db.list("shops","select=id,name,products,cover_url,city,state&published=eq.true&order=created_at.desc").catch(() => []),
+      listNational("shops","select=id,name,products,cover_url,city,state&published=eq.true&order=created_at.desc").catch(() => []),
       db.list("directory_entries","select=id,name,category,cover_url,city,state&published=eq.true&order=created_at.desc").catch(() => [])
     ]);
     divisions = divs; posts = postRows; settings = setts;
@@ -637,7 +658,7 @@ async function pageHome(){
       <p class="callout-kicker"><span class="arq-anexo-tag">Anexo E</span> Vídeo e cena</p>
       <h2>YouTube</h2>
       <p class="callout-text">Canais que cobrem o underground: entrevistas, resenhas, shows ao vivo, documentários e a história da cena em vídeo, com contato direto.${counts.channels ? ` ${counts.channels} ${counts.channels === 1 ? "canal já está" : "canais já estão"} no catálogo.` : ""}</p>
-      ${sampleGrid(samples.channels, c => "#/canal/" + c.id, c => c.cover_url, c => c.name, c => [c.theme, (c.origin||"nacional")==="internacional"?"Internacional":"Nacional"].filter(Boolean).join(" · "))}
+      ${sampleGrid(samples.channels, c => "#/canal/" + c.id, c => c.cover_url, c => c.name, c => c.theme || "")}
       <a class="btn-hero-primary" href="#/canais">Ver no YouTube →</a>
     </div>
   </section>
@@ -789,8 +810,8 @@ async function pageDivision(slug){
     const downloadItems = [];
     /* Bandas e Gravadoras do gênero desta divisão, como editorias. */
     const [allBands, allLabels] = await Promise.all([
-      db.list("bands","select=id,name,genre,cover_url&published=eq.true&order=name.asc").catch(() => []),
-      db.list("labels","select=id,name,genres,cover_url,city,state&published=eq.true&order=name.asc").catch(() => [])
+      db.list("bands", "select=id,name,genre,cover_url&published=eq.true&order=name.asc&limit=5000").catch(() => []),
+      db.list("labels", "select=id,name,genres,cover_url,city,state&published=eq.true&order=name.asc&limit=5000").catch(() => [])
     ]);
     const divBands = (allBands || []).filter(b => bandInDivision(b, div));
     const divLabels = (allLabels || []).filter(lb => labelInDivision(lb, div));
@@ -925,8 +946,7 @@ async function pagePost(id){
     const settings = await getSettings().catch(() => ({}));
     let sideProducer = null;
     try{
-      const prods = await db.list("producers",
-        "select=id,name,cover_url,city,state&published=eq.true&order=created_at.desc&limit=1");
+      const prods = await listNational("producers", "select=id,name,cover_url,city,state&published=eq.true&order=created_at.desc&limit=1");
       sideProducer = prods && prods[0];
     }catch(e){ sideProducer = null; }
     const sideLatest = async (table, sel, order) => {
@@ -1083,7 +1103,7 @@ async function pageBands(){
   loading("cards");
   let bands = [], loadError = null;
   try{
-    bands = await db.list("bands",
+    bands = await listNational("bands",
       "select=id,name,genre,cover_url,biography&published=eq.true&order=name.asc");
   }catch(e){ loadError = e; }
   app.innerHTML = `<section class="section">
@@ -1195,8 +1215,7 @@ async function pageArtists(){
   loading("cards");
   let artists = [], loadError = null;
   try{
-    artists = await db.list("artists",
-      "select=id,artist_type,name,style,cover_url,city,state,biography&published=eq.true&order=name.asc");
+    artists = await listNational("artists", "select=id,artist_type,name,style,cover_url,city,state,biography&published=eq.true&order=name.asc");
   }catch(e){
     if(isMissingTable(e, "artists")) artists = [];
     else loadError = e;
@@ -1360,8 +1379,7 @@ async function pageStudios(){
   loading("cards");
   let studios = [], loadError = null;
   try{
-    studios = await db.list("studios",
-      "select=id,name,services,cover_url,city,state,description&published=eq.true&order=name.asc");
+    studios = await listNational("studios", "select=id,name,services,cover_url,city,state,description&published=eq.true&order=name.asc");
   }catch(e){ if(isMissingTable(e,"studios")) studios = []; else loadError = e; }
   app.innerHTML = `<section class="section">
     <p class="breadcrumb"><a href="#/">Início</a> › Estúdios</p>
@@ -1457,7 +1475,7 @@ async function pageProducers(){
   loading("cards");
   let producers = [], loadError = null;
   try{
-    producers = await db.list("producers",
+    producers = await listNational("producers",
       "select=id,name,cover_url,city,state,description&published=eq.true&order=name.asc");
   }catch(e){ if(isMissingTable(e,"producers")) producers = []; else loadError = e; }
   app.innerHTML = `<section class="section">
@@ -1551,7 +1569,7 @@ async function pageLabels(){
   loading("cards");
   let labels = [], loadError = null;
   try{
-    labels = await db.list("labels",
+    labels = await listNational("labels",
       "select=id,name,genres,cover_url,city,state,description&published=eq.true&order=name.asc");
   }catch(e){ if(isMissingTable(e,"labels")) labels = []; else loadError = e; }
   app.innerHTML = `<section class="section">
@@ -1653,8 +1671,7 @@ async function pagePublications(){
   loading("cards");
   let pubs = [], loadError = null;
   try{
-    pubs = await db.list("publications",
-      "select=id,name,kind,themes,cover_url,city,state,description&published=eq.true&order=name.asc");
+    pubs = await listNational("publications", "select=id,name,kind,themes,cover_url,city,state,description&published=eq.true&order=name.asc");
   }catch(e){ if(isMissingTable(e,"publications")) pubs = []; else loadError = e; }
   app.innerHTML = `<section class="section">
     <p class="breadcrumb"><a href="#/">Início</a> › Blogs/Revistas</p>
@@ -1760,8 +1777,7 @@ async function pageShops(){
   loading("cards");
   let shops = [], loadError = null;
   try{
-    shops = await db.list("shops",
-      "select=id,name,products,cover_url,city,state,description&published=eq.true&order=name.asc");
+    shops = await listNational("shops", "select=id,name,products,cover_url,city,state,description&published=eq.true&order=name.asc");
   }catch(e){ if(isMissingTable(e,"shops")) shops = []; else loadError = e; }
   app.innerHTML = `<section class="section">
     <p class="breadcrumb"><a href="#/">Início</a> › Lojas</p>
@@ -1856,8 +1872,7 @@ async function pageChannels(){
   loading("cards");
   let channels = [], loadError = null;
   try{
-    channels = await db.list("youtube_channels",
-      "select=id,name,theme,cover_url,description,origin&published=eq.true&order=name.asc");
+    channels = await listNational("youtube_channels", "select=id,name,theme,cover_url,description,origin&published=eq.true&order=name.asc");
   }catch(e){ if(isMissingTable(e,"youtube_channels")) channels = []; else loadError = e; }
   app.innerHTML = `<section class="section">
     <p class="breadcrumb"><a href="#/">Início</a> › YouTube</p>
@@ -1867,17 +1882,6 @@ async function pageChannels(){
     <div class="filters" role="search">
       <div><label for="channelSearch">Buscar</label>
         <input id="channelSearch" type="search" placeholder="Nome ou tema…"></div>
-      <div><label for="channelOrigin">Nacionais ou internacionais</label>
-        <select id="channelOrigin">
-          <option value="">Todos os canais</option>
-          <option value="nacional">Nacionais</option>
-          <option value="internacional">Internacionais</option>
-        </select></div>
-    </div>
-    <div class="chips" id="channelOriginChips">
-      <button type="button" class="chip active" data-origin="">Todos</button>
-      <button type="button" class="chip" data-origin="nacional">Nacionais</button>
-      <button type="button" class="chip" data-origin="internacional">Internacionais</button>
     </div>
     <p class="count" id="channelCount"></p>
     <div id="channelList">${loadError ? errorBox(loadError) : ""}</div>
@@ -1886,14 +1890,12 @@ async function pageChannels(){
   wireSuggest("canal");
   if(loadError) return;
   const search = document.getElementById("channelSearch");
-  const originSel = document.getElementById("channelOrigin");
   const PER_PAGE = 12;
-  const channelState = bindListState("channelList", ["channelSearch","channelOrigin"]);
+  const channelState = bindListState("channelList", ["channelSearch"]);
   let page = Math.max(1, Number(channelState.page) || 1);
   function render(){
     const q = search.value.trim().toLowerCase();
     const filtered = channels.filter(ch =>
-      (!originSel.value || (ch.origin || "nacional") === originSel.value) &&
       (!q || (ch.name + " " + (ch.theme || "")).toLowerCase().includes(q)));
     const totalPages = Math.max(1, Math.ceil(filtered.length / PER_PAGE));
     if(page > totalPages) page = totalPages;
@@ -1913,16 +1915,13 @@ async function pageChannels(){
           ${cardCover(ch.cover_url, "label-logo")}
           <h3>${esc(ch.name)}</h3>
           ${ch.theme ? `<p class="genre">${esc(ch.theme)}</p>` : ""}
-          <p class="muted">${(ch.origin || "nacional") === "internacional" ? "Internacional" : "Nacional"}</p>
         </a>`).join("")}</div>${pager}`
       : `<p class="empty">${channels.length
           ? "Nenhum canal com essa busca. Limpe a busca para ver todos."
           : "Ainda não há canais cadastrados. Os primeiros canais do bunker estão a caminho."}</p>
-         ${(q || originSel.value) ? `<p><button class="btn small ghost" type="button" id="channelClear">Limpar filtros</button></p>` : ""}`;
+         ${q ? `<p><button class="btn small ghost" type="button" id="channelClear">Limpar filtros</button></p>` : ""}`;
     const clear = document.getElementById("channelClear");
-    if(clear) clear.addEventListener("click", () => { search.value = ""; originSel.value = ""; page = 1; render(); });
-    document.querySelectorAll("#channelOriginChips .chip").forEach(ch =>
-      ch.classList.toggle("active", ch.dataset.origin === originSel.value));
+    if(clear) clear.addEventListener("click", () => { search.value = ""; page = 1; render(); });
     const prev = document.getElementById("channelPrev");
     if(prev) prev.addEventListener("click", () => { if(page > 1){ page--; render(); } });
     const next = document.getElementById("channelNext");
@@ -1931,9 +1930,6 @@ async function pageChannels(){
       btn.addEventListener("click", () => { page = Number(btn.dataset.channelPage); render(); }));
   }
   search.addEventListener("input", () => { page = 1; render(); });
-  originSel.addEventListener("change", () => { page = 1; render(); });
-  document.querySelectorAll("#channelOriginChips .chip").forEach(ch =>
-    ch.addEventListener("click", () => { originSel.value = ch.dataset.origin; page = 1; render(); }));
   render();
 }
 
@@ -1985,8 +1981,7 @@ async function pageEvents(){
   loading("cards");
   let events = [], loadError = null;
   try{
-    events = await db.list("events",
-      "select=id,title,cover_url,event_date,event_time,venue,city,state,lineup&published=eq.true&event_date=gte." + new Date().toLocaleDateString("en-CA") + "&order=event_date.asc");
+    events = await listNational("events", "select=id,title,cover_url,event_date,event_time,venue,city,state,lineup&published=eq.true&event_date=gte." + new Date().toLocaleDateString("en-CA") + "&order=event_date.asc");
   }catch(e){ if(isMissingTable(e,"events")) events = []; else loadError = e; }
   const today = new Date(); today.setHours(0,0,0,0);
   events = events.slice().sort((a,b) => {
@@ -3111,6 +3106,8 @@ function adminEntities(divisions, bands){
       order:"name.asc", empty:"Nenhuma banda cadastrada ainda.",
       fields:[
         { key:"name", label:"Nome da banda", type:"text", required:true },
+        { key:"origin", label:"Origem — nacional entra no menu principal; internacional só nas divisões", type:"select", required:true,
+          options:[["nacional","Nacional"],["internacional","Internacional"]] },
         { key:"genre", label:"Gênero", type:"text", required:true,
           placeholder:"Ex.: Death Metal (use um dos gêneros das divisões para o filtro funcionar)" },
         { key:"biography", label:"Biografia", type:"textarea", placeholder:"Quem é a banda, trajetória, lançamentos…" },
@@ -3163,6 +3160,8 @@ function adminEntities(divisions, bands){
         { key:"artist_type", label:"Tipo — ilustrador, fotografo, designer, artista-plastico, videomaker, outros ou um tipo novo", type:"text", required:true,
           placeholder:"Ex.: ilustrador" },
         { key:"name", label:"Nome do artista", type:"text", required:true },
+        { key:"origin", label:"Origem — nacional entra no menu principal; internacional só nas divisões", type:"select", required:true,
+          options:[["nacional","Nacional"],["internacional","Internacional"]] },
         { key:"style", label:"Estilo (opcional)", type:"text", placeholder:"Ex.: capa de álbum, cartaz, foto de show…" },
         { key:"biography", label:"Biografia", type:"textarea", placeholder:"Quem é o artista, trabalhos, trajetória…" },
         { key:"cover_url", label:"Foto de capa — link da imagem (opcional)", type:"url", placeholder:"https://…" },
@@ -3188,6 +3187,8 @@ function adminEntities(divisions, bands){
       order:"name.asc", empty:"Nenhuma gravadora cadastrada ainda.",
       fields:[
         { key:"name", label:"Nome da gravadora / selo", type:"text", required:true },
+        { key:"origin", label:"Origem — nacional entra no menu principal; internacional só nas divisões", type:"select", required:true,
+          options:[["nacional","Nacional"],["internacional","Internacional"]] },
         { key:"genres", label:"Gêneros que lança (opcional)", type:"text", placeholder:"Ex.: Death Metal, Black Metal, Doom" },
         { key:"description", label:"Sobre a gravadora", type:"textarea", placeholder:"História, proposta, bandas do cast…" },
         { key:"releases", label:"Lançamentos / catálogo (opcional)", type:"textarea", placeholder:"Principais lançamentos, um por linha…" },
@@ -3215,6 +3216,8 @@ function adminEntities(divisions, bands){
       order:"name.asc", empty:"Nenhuma publicação cadastrada ainda.",
       fields:[
         { key:"name", label:"Nome da publicação", type:"text", required:true },
+        { key:"origin", label:"Origem — nacional entra no menu principal; internacional só nas divisões", type:"select", required:true,
+          options:[["nacional","Nacional"],["internacional","Internacional"]] },
         { key:"kind", label:"Tipo", type:"select", required:true,
           options:[["blog","Blog"],["revista","Revista"],["fanzine","Fanzine"],["webzine","Webzine"]] },
         { key:"themes", label:"Temas / gêneros que cobre (opcional)", type:"text", placeholder:"Ex.: Death Metal, Black Metal, entrevistas" },
@@ -3242,6 +3245,8 @@ function adminEntities(divisions, bands){
       order:"name.asc", empty:"Nenhuma loja cadastrada ainda.",
       fields:[
         { key:"name", label:"Nome da loja", type:"text", required:true },
+        { key:"origin", label:"Origem — nacional entra no menu principal; internacional só nas divisões", type:"select", required:true,
+          options:[["nacional","Nacional"],["internacional","Internacional"]] },
         { key:"products", label:"O que vende (opcional)", type:"text", placeholder:"Ex.: Camisetas, patches, discos, acessórios" },
         { key:"description", label:"Sobre a loja", type:"textarea", placeholder:"História, proposta, produtos…" },
         { key:"cover_url", label:"Logo / foto de capa — link da imagem (opcional)", type:"url", placeholder:"https://…" },
@@ -3293,6 +3298,8 @@ function adminEntities(divisions, bands){
       order:"name.asc", empty:"Nenhum estúdio cadastrado ainda.",
       fields:[
         { key:"name", label:"Nome do estúdio", type:"text", required:true },
+        { key:"origin", label:"Origem — nacional entra no menu principal; internacional só nas divisões", type:"select", required:true,
+          options:[["nacional","Nacional"],["internacional","Internacional"]] },
         { key:"services", label:"Serviços (opcional)", type:"text", placeholder:"Ex.: Gravação, ensaio, mixagem e masterização" },
         { key:"description", label:"Sobre o estúdio", type:"textarea", placeholder:"Estrutura, equipamentos, trabalhos, diferenciais…" },
         { key:"cover_url", label:"Foto de capa — link da imagem (opcional)", type:"url", placeholder:"https://…" },
@@ -3319,6 +3326,8 @@ function adminEntities(divisions, bands){
       order:"name.asc", empty:"Nenhuma produtora cadastrada ainda.",
       fields:[
         { key:"name", label:"Nome da produtora", type:"text", required:true },
+        { key:"origin", label:"Origem — nacional entra no menu principal; internacional só nas divisões", type:"select", required:true,
+          options:[["nacional","Nacional"],["internacional","Internacional"]] },
         { key:"description", label:"Sobre a produtora", type:"textarea", placeholder:"História, proposta, eventos que organiza…" },
         { key:"cover_url", label:"Logo / foto de capa — link da imagem (opcional)", type:"url", placeholder:"https://…" },
         { key:"gallery_urls", label:"Galeria de fotos — um link de imagem por linha", type:"lines",
@@ -3342,6 +3351,8 @@ function adminEntities(divisions, bands){
       order:"event_date.asc", empty:"Nenhum evento cadastrado ainda.",
       fields:[
         { key:"title", label:"Nome do show/evento", type:"text", required:true },
+        { key:"origin", label:"Origem — nacional entra no menu principal; internacional só nas divisões", type:"select", required:true,
+          options:[["nacional","Nacional"],["internacional","Internacional"]] },
         { key:"event_date", label:"Data", type:"date", required:true },
         { key:"event_time", label:"Horário (opcional)", type:"text", placeholder:"Ex.: 19h, abertura 18h" },
         { key:"venue", label:"Local (casa de show, bar, espaço)", type:"text", placeholder:"Ex.: Hangar 110" },
