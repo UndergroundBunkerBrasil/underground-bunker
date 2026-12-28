@@ -449,6 +449,82 @@ document.addEventListener("click", ev => {
 function backLink(href,label){
   return `<p class="back-btn"><a class="back-link" href="${href}">← Voltar para ${esc(label)}</a></p>`;
 }
+
+/* Comentários em todos os cadastros (Igor, 2026-12-28): toda página de
+   detalhe termina com a lista, o campo de preencher e o botão de enviar;
+   quem não está logado vê a instrução para entrar/cadastrar-se no site.
+   Postagens seguem em public.comments; os demais detalhes usam
+   public.entity_comments (supabase/comentarios-gerais.sql). Se a tabela
+   ainda não existir, a seção aparece do mesmo jeito, com lista vazia e
+   erro amigável no envio — nunca quebra a página. */
+function commentItemHtml(c){
+  return `<div class="comment">
+    <p class="who">Membro do bunker <span class="when">· ${fmtDate(c.created_at)}</span></p>
+    <p>${esc(c.body)}</p></div>`;
+}
+function mountEntityComments(entityType, entityId){
+  const section = app.querySelector("section.section");
+  if(!section || !entityId) return;
+  const uid = entityType + "-" + entityId;
+  const wrap = document.createElement("div");
+  wrap.className = "entity-comments";
+  wrap.innerHTML = `
+    <h2 class="post-heading comments-heading"><span class="heading-no">✚</span><span>Comentários</span></h2>
+    <div id="entityCommentList-${uid}">
+      <p class="empty">Nenhum comentário ainda. Seja a primeira voz desta frente.</p>
+    </div>
+    ${state.session ? `
+      <form class="form entity-comment-form" id="entityCommentForm-${uid}" style="margin-top:1.4rem">
+        <div><label for="entityCommentBody-${uid}">Seu comentário</label>
+        <textarea id="entityCommentBody-${uid}" maxlength="4000" required
+          placeholder="Escreva como ${esc(displayName())}…"></textarea></div>
+        <p class="muted" id="entityCommentMsg-${uid}" role="status"></p>
+        <button class="btn" type="submit">Enviar comentário</button>
+      </form>`
+      : `<p class="panel">Para comentar, <a href="#/entrar">entre na sua conta</a> ou
+         <a href="#/cadastrar">cadastre-se como membro</a>.</p>`}`;
+  /* Celular: comentários logo após o conteúdo principal, antes da
+     coluna lateral/selo quando a página tiver uma. */
+  const sidebar = window.innerWidth <= 900
+    ? section.querySelector(".review-sidebar, aside.sidebar, .sidebar") : null;
+  if(sidebar && sidebar.parentNode === section) section.insertBefore(wrap, sidebar);
+  else section.appendChild(wrap);
+  const list = document.getElementById("entityCommentList-" + uid);
+  async function loadComments(){
+    try{
+      const comments = await db.list("entity_comments",
+        "select=id,body,created_at,author_id&entity_type=eq." + encodeURIComponent(entityType) +
+        "&entity_id=eq." + encodeURIComponent(entityId) + "&order=created_at.asc") || [];
+      if(!list.isConnected) return;
+      list.innerHTML = comments.length
+        ? comments.map(commentItemHtml).join("")
+        : `<p class="empty">Nenhum comentário ainda. Seja a primeira voz desta frente.</p>`;
+    }catch(e){ /* tabela ainda não criada: lista vazia, seção mantida */ }
+  }
+  loadComments();
+  const form = document.getElementById("entityCommentForm-" + uid);
+  if(form) form.addEventListener("submit", async ev => {
+    ev.preventDefault();
+    const msg = document.getElementById("entityCommentMsg-" + uid);
+    const field = document.getElementById("entityCommentBody-" + uid);
+    const body = field.value.trim();
+    if(!body) return;
+    msg.textContent = "Enviando…";
+    try{
+      await db.insert("entity_comments", {
+        entity_type: entityType, entity_id: Number(entityId),
+        author_id: state.session.user.id, body
+      });
+      field.value = "";
+      msg.textContent = "Comentário publicado.";
+      loadComments();
+    }catch(e){
+      msg.textContent = isMissingTable(e, "entity_comments")
+        ? "Os comentários deste cadastro ainda estão sendo liberados. Tente de novo mais tarde."
+        : "Não foi possível comentar: " + e.message;
+    }
+  });
+}
 const DIVISION_LOGOS = {
   "gore-squad": "assets/gore-squad-logo.jpg",
   "militia-inferis": "assets/militia-inferis-logo.jpg",
@@ -1214,6 +1290,7 @@ async function pageBand(id){
                    : `<p class="muted">Fale com a banda pelos contatos acima para pedir.</p>`}
           </div>`; }).join("")}</div>` : ""}
     </section>`;
+    mountEntityComments("band", b.id);
   }catch(e){ app.innerHTML = `<section class="section">${errorBox(e)}</section>`; }
 }
 
@@ -1330,6 +1407,7 @@ async function pageArtist(id){
       <button type="button" class="lightbox-close" id="lightboxClose" aria-label="Fechar imagem">✕ Fechar</button>
       <img id="lightboxImg" src="" alt="">
     </div>`;
+    mountEntityComments("artist", a.id);
     const lightbox = document.getElementById("artistLightbox");
     const lightboxImg = document.getElementById("lightboxImg");
     function closeLightbox(){
@@ -1469,6 +1547,7 @@ async function pageStudio(id){
         ? `<p class="muted">Os contatos deste estúdio ainda não foram cadastrados.</p>` : ""}
       ${galleryHtml(gallery, st.name)}
     </section>`;
+    mountEntityComments("studio", st.id);
   }catch(e){
     if(isMissingTable(e,"studios")){
       app.innerHTML = `<section class="section">${backLink("#/estudios","Estúdios")}
@@ -1563,6 +1642,7 @@ async function pageProducer(id){
         ? `<p class="muted">Os contatos desta produtora ainda não foram cadastrados.</p>` : ""}
       ${galleryHtml(gallery, pr.name)}
     </section>`;
+    mountEntityComments("producer", pr.id);
   }catch(e){
     if(isMissingTable(e,"producers")){
       app.innerHTML = `<section class="section">${backLink("#/produtoras","Produtoras")}
@@ -1662,6 +1742,7 @@ async function pageLabel(id){
         ? `<p class="muted">Os contatos desta gravadora ainda não foram cadastrados.</p>` : ""}
       ${galleryHtml(gallery, lb.name)}
     </section>`;
+    mountEntityComments("label", lb.id);
   }catch(e){
     if(isMissingTable(e,"labels")){
       app.innerHTML = `<section class="section">${backLink("#/gravadoras","Gravadoras")}
@@ -1771,6 +1852,7 @@ async function pagePublication(id){
         ? `<p class="muted">Os contatos desta publicação ainda não foram cadastrados.</p>` : ""}
       ${galleryHtml(gallery, pb.name)}
     </section>`;
+    mountEntityComments("publication", pb.id);
   }catch(e){
     if(isMissingTable(e,"publications")){
       app.innerHTML = `<section class="section">${backLink("#/blogs-revistas","Blogs/Revistas")}
@@ -1866,6 +1948,7 @@ async function pageShop(id){
         ? `<p class="muted">Os contatos desta loja ainda não foram cadastrados.</p>` : ""}
       ${galleryHtml(gallery, sh.name)}
     </section>`;
+    mountEntityComments("shop", sh.id);
   }catch(e){
     if(isMissingTable(e,"shops")){
       app.innerHTML = `<section class="section">${backLink("#/lojas","Lojas")}
@@ -1970,6 +2053,7 @@ async function pageChannel(id){
         ? `<p class="muted">Os contatos deste canal ainda não foram cadastrados.</p>` : ""}
       ${galleryHtml(gallery, ch.name)}
     </section>`;
+    mountEntityComments("channel", ch.id);
   }catch(e){
     if(isMissingTable(e,"youtube_channels")){
       app.innerHTML = `<section class="section">${backLink("#/canais","YouTube")}
@@ -2079,6 +2163,7 @@ async function pageEvent(id){
       </div>
       ${galleryHtml(gallery, ev.title)}
     </section>`;
+    mountEntityComments("event", ev.id);
   }catch(e){
     if(isMissingTable(e,"events")){
       app.innerHTML = `<section class="section">${backLink("#/eventos","Shows e eventos")}
@@ -2198,6 +2283,7 @@ async function pageMeetup(id){
       </div>
       ${galleryHtml(gallery, m.title)}
     </section>`;
+    mountEntityComments("meetup", m.id);
   }catch(e){
     if(isMissingTable(e,"meetups")){
       app.innerHTML = `<section class="section">${backLink("#/encontros","Encontros")}
@@ -2658,6 +2744,7 @@ async function pageProduct(id){
       if(link) window.open(link, "_blank", "noopener");
       else alert("O WhatsApp da UB Merch ainda não foi configurado para este produto.");
     });
+    mountEntityComments("product", p.id);
   }catch(e){ app.innerHTML = `<section class="section">${errorBox(e)}</section>`; }
 }
 
@@ -2742,6 +2829,7 @@ async function pageDirectoryEntry(id){
           `<a class="btn ghost" href="${esc(v)}" target="_blank" rel="noopener">${esc(SOCIAL_LABELS[k] || k)}</a>`).join("")}
       </div>
     </section>`;
+    mountEntityComments("directory_entry", e.id);
   }catch(err){ app.innerHTML = `<section class="section">${errorBox(err)}</section>`; }
 }
 
@@ -3978,7 +4066,8 @@ const ARQ_CODES = {
   contato:"UB/CTT", comunidades:"UB/CTT", "redes-sociais":"UB/CTT",
   arquivos:"UB/ARQ", "bem-vindo":"UB/ARQ", entrar:"UB/MEM",
   cadastrar:"UB/MEM", admin:"UB/ADM", "quem-somos":"UB/DOC",
-  manifesto:"UB/DOC", regulamento:"UB/DOC", privacidade:"UB/DOC", termos:"UB/DOC"
+  manifesto:"UB/DOC", regulamento:"UB/DOC", privacidade:"UB/DOC", termos:"UB/DOC",
+  "lei-de-protecao-de-dados":"UB/DOC"
 };
 function decorateArquivo(){
   const section = app.querySelector(":scope > section.section");

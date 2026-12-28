@@ -420,6 +420,187 @@ const UB_DOCS = {
    }
   ]
  },
+ "lei-de-protecao-de-dados": {
+  "title": "Lei de Proteção de Dados (LGPD)",
+  "subtitle": "Como o Underground Bunker trata dados pessoais neste site, nos termos da Lei nº 13.709/2018 (LGPD)",
+  "summary": "Em linguagem clara: quais dados o site coleta no cadastro, nos comentários e nos formulários, para que eles servem, por quanto tempo ficam guardados e quais são os direitos de quem é titular dos dados.",
+  "source": "Texto redigido para o site a pedido da administração (2026-12-28), a partir do funcionamento real do site; não substitui orientação jurídica.",
+  "sections": [
+   {
+    "title": "Apresentação",
+    "blocks": [
+     {
+      "type": "p",
+      "text": "Esta página explica, em linguagem clara, como o Underground Bunker trata dados pessoais neste site, conforme a Lei Geral de Proteção de Dados Pessoais (Lei nº 13.709/2018 — LGPD). Ela complementa a página de Privacidade e vale para o cadastro de membros, os comentários e os formulários do site."
+     },
+     {
+      "type": "callout",
+      "text": "PRINCÍPIO: o site coleta apenas o necessário para funcionar — conta de membro, comentários e contato com a administração. Dados pessoais não são vendidos nem usados para publicidade de terceiros."
+     },
+     {
+      "type": "p",
+      "text": "Responsável pelo tratamento dos dados neste site (controlador): Coletivo Underground Bunker. CNPJ: [a ser indicado pela administração]. Encarregado pelo tratamento de dados pessoais (DPO): [a ser indicado pela administração]. Enquanto esses campos não forem indicados, o canal de contato é o e-mail oficial: undergroundbunkerbrasil@gmail.com."
+     }
+    ]
+   },
+   {
+    "title": "1. Quais dados são coletados e para quê",
+    "blocks": [
+     {
+      "type": "table",
+      "rows": [
+       [
+        "ONDE",
+        "DADOS",
+        "FINALIDADE"
+       ],
+       [
+        "Cadastro de membro",
+        "Nome de exibição, e-mail e senha (guardada de forma protegida pelo serviço de autenticação; a administração não vê a senha).",
+        "Criar e manter a conta, permitir entrar no site, comentar e identificar quem comentou."
+       ],
+       [
+        "Comentários",
+        "Texto do comentário, data e vínculo com a conta de quem comentou. Na página, o comentário aparece como “Membro do bunker”.",
+        "Publicar a opinião do membro nas postagens e nos cadastros do site e manter o histórico da conversa."
+       ],
+       [
+        "Formulários do site (indicações, colaboradores, projetos, convites e propostas)",
+        "Nome, contato (e-mail, telefone/WhatsApp ou rede social), cidade/estado quando pedidos, texto da mensagem e arquivos ou links enviados.",
+        "A administração avaliar a indicação/proposta e responder a quem enviou. Esses dados não são publicados."
+       ],
+       [
+        "Cadastros publicados (bandas, gravadoras, artistas, estúdios, produtoras, eventos, lojas, canais e publicações)",
+        "Informações públicas de divulgação: nome, cidade/estado, contatos públicos, redes sociais, imagens e textos enviados ou autorizados.",
+        "Catalogar e divulgar a cena underground nacional e, nas divisões, também a internacional."
+       ],
+       [
+        "Funcionamento técnico",
+        "Dados técnicos mínimos do navegador e registros do servidor de hospedagem/banco de dados (por exemplo, data e hora de acesso), além do que fica guardado no próprio aparelho para manter a sessão aberta.",
+        "Manter o site no ar, seguro e com a conta conectada; prevenir abuso e spam."
+       ]
+      ]
+     },
+     {
+      "type": "p",
+      "text": "O site não pede CPF, RG, endereço residencial nem dados de pagamento. Se algum formulário pedir algo além do necessário, a pessoa pode deixar de preencher e falar com a administração pelo e-mail oficial."
+     }
+    ]
+   },
+   {
+    "title": "2. Base legal e compartilhamento",
+    "blocks": [
+     {
+      "type": "bullet",
+      "text": "Cadastro e comentários: execução do serviço que a própria pessoa pediu ao criar a conta e comentar, e consentimento quando a lei exigir."
+     },
+     {
+      "type": "bullet",
+      "text": "Formulários: consentimento de quem envia e interesse legítimo da administração em avaliar e responder, sempre limitados à finalidade informada."
+     },
+     {
+      "type": "bullet",
+      "text": "Cadastros publicados: divulgação autorizada ou informações já públicas da cena, com crédito e possibilidade de correção ou retirada a pedido do titular."
+     },
+     {
+      "type": "bullet",
+      "text": "Os dados ficam nos serviços que mantêm o site funcionando (hospedagem, banco de dados e autenticação), que atuam como operadores e só tratam os dados para o site operar. Não há venda de dados nem compartilhamento para marketing de terceiros."
+     },
+     {
+      "type": "bullet",
+      "text": "Dados só são compartilhados fora disso se houver obrigação legal ou ordem de autoridade competente."
+     }
+    ]
+   },
+   {
+    "title": "3. Por quanto tempo os dados ficam guardados",
+    "blocks": [
+     {
+      "type": "bullet",
+      "text": "Conta de membro: enquanto a conta existir. Ao excluir a conta, os dados de cadastro são apagados, salvo o que a lei obrigar a manter."
+     },
+     {
+      "type": "bullet",
+      "text": "Comentários: enquanto estiverem publicados. A pessoa pode pedir a exclusão dos próprios comentários pelo e-mail oficial."
+     },
+     {
+      "type": "bullet",
+      "text": "Formulários: pelo tempo necessário para avaliar, responder e registrar a decisão; depois, são apagados ou arquivados com acesso restrito à administração."
+     },
+     {
+      "type": "bullet",
+      "text": "Cadastros publicados: enquanto fizerem parte do catálogo do site, com correção ou retirada a pedido de quem é titular das informações."
+     }
+    ]
+   },
+   {
+    "title": "4. Direitos de quem é titular dos dados",
+    "blocks": [
+     {
+      "type": "p",
+      "text": "Nos termos do art. 18 da LGPD, qualquer pessoa pode pedir, a qualquer momento e sem custo:"
+     },
+     {
+      "type": "bullet",
+      "text": "Confirmação de que seus dados são tratados e acesso a esses dados."
+     },
+     {
+      "type": "bullet",
+      "text": "Correção de dados incompletos, inexatos ou desatualizados."
+     },
+     {
+      "type": "bullet",
+      "text": "Anonimização, bloqueio ou eliminação de dados desnecessários, excessivos ou tratados fora da lei."
+     },
+     {
+      "type": "bullet",
+      "text": "Portabilidade dos dados a outro fornecedor, quando aplicável."
+     },
+     {
+      "type": "bullet",
+      "text": "Eliminação dos dados tratados com consentimento, salvo as hipóteses de guarda previstas em lei."
+     },
+     {
+      "type": "bullet",
+      "text": "Informação sobre com quem os dados foram compartilhados."
+     },
+     {
+      "type": "bullet",
+      "text": "Revogação do consentimento, quando o tratamento depender dele."
+     },
+     {
+      "type": "p",
+      "text": "Para exercer qualquer direito, basta escrever para undergroundbunkerbrasil@gmail.com informando o pedido. A administração pode pedir uma confirmação simples de identidade para não entregar dados à pessoa errada, e responde no menor prazo possível. Se entender que o pedido não foi atendido, a pessoa também pode reclamar à Autoridade Nacional de Proteção de Dados (ANPD)."
+     }
+    ]
+   },
+   {
+    "title": "5. Segurança, menores e alterações",
+    "blocks": [
+     {
+      "type": "bullet",
+      "text": "Acesso aos dados restrito à administração, com contas protegidas por senha; formulários e propostas nunca ficam públicos."
+     },
+     {
+      "type": "bullet",
+      "text": "Em caso de incidente de segurança com dados pessoais, a administração avalia o risco, contém o problema e comunica as pessoas afetadas e a ANPD quando a lei exigir."
+     },
+     {
+      "type": "bullet",
+      "text": "O cadastro é voltado a maiores de idade. Dados de crianças e adolescentes só são tratados com consentimento específico de pai, mãe ou responsável legal, conforme o art. 14 da LGPD."
+     },
+     {
+      "type": "bullet",
+      "text": "Esta página pode ser atualizada quando o site ganhar novos formulários ou finalidades; a versão vigente é sempre a publicada aqui."
+     },
+     {
+      "type": "p",
+      "text": "Referência: Lei nº 13.709/2018 (LGPD), especialmente os arts. 6º, 7º, 14, 18 e 41, e materiais orientativos da ANPD. Última atualização: 28 de dezembro de 2026."
+     }
+    ]
+   }
+  ]
+ },
  "termos": {
   "title": "Termos",
   "subtitle": "Uso responsável do nome, das divisões e dos materiais gráficos; autorização e licença de uso de conteúdo, imagem, voz e obra",

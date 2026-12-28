@@ -3047,3 +3047,15 @@ figure.review-cover figcaption{
   .review-page #commentForm,.review-page>.panel{order:4 !important;width:100%}
   .review-page .review-sidebar{order:5 !important}
 }
+
+/* Comentários em todos os cadastros (Igor, 2026-12-28): seção no fim do
+   detalhe, com lista, campo de preencher, enviar e instrução de cadastro.
+   No celular vem logo após o conteúdo principal, antes de qualquer
+   coluna lateral. */
+.entity-comments{margin-top:2.5rem;width:100%}
+.entity-comments .comments-heading{margin-left:0}
+.entity-comment-form textarea{width:100%;box-sizing:border-box}
+@media(max-width:900px){
+  .entity-comments{order:4}
+  .review-page .entity-comments{order:4 !important}
+}
