@@ -231,7 +231,7 @@ const UB_DOCS = {
     "blocks": [
      {
       "type": "p",
-      "text": "Relatos podem ser feitos pelo canal designado do coletivo: [a ser indicado pela administração]. Sempre que possível, informe o que ocorreu, onde, quando, quem estava envolvido, se há risco atual e quais evidências ou testemunhas existem. Relatar de boa-fé nunca deve gerar retaliação. Também é possível pedir apenas acolhimento, orientação ou uma pausa, sem necessariamente abrir procedimento formal."
+      "text": "Relatos podem ser feitos pelo canal designado do coletivo: o e-mail oficial undergroundbunkerbrasil@gmail.com. Sempre que possível, informe o que ocorreu, onde, quando, quem estava envolvido, se há risco atual e quais evidências ou testemunhas existem. Relatar de boa-fé nunca deve gerar retaliação. Também é possível pedir apenas acolhimento, orientação ou uma pausa, sem necessariamente abrir procedimento formal."
      },
      {
       "type": "callout",
@@ -384,7 +384,7 @@ const UB_DOCS = {
      },
      {
       "type": "bullet",
-      "text": "Pessoas podem solicitar informação, correção, atualização ou exclusão quando cabível pelo canal: [a ser indicado pela administração]."
+      "text": "Pessoas podem solicitar informação, correção, atualização ou exclusão quando cabível pelo e-mail oficial undergroundbunkerbrasil@gmail.com."
      }
     ]
    },
@@ -410,7 +410,7 @@ const UB_DOCS = {
     "blocks": [
      {
       "type": "p",
-      "text": "Responsável interno pelo canal de dados: [a ser indicado pela administração]. Esta política deve ser publicada em linguagem clara e revisada quando surgirem novos canais, formulários, eventos ou finalidades."
+      "text": "Responsável interno pelo canal de dados: a administração do Coletivo Underground Bunker, pelo e-mail oficial undergroundbunkerbrasil@gmail.com. Esta política deve ser publicada em linguagem clara e revisada quando surgirem novos canais, formulários, eventos ou finalidades."
      },
      {
       "type": "p",
@@ -439,7 +439,7 @@ const UB_DOCS = {
      },
      {
       "type": "p",
-      "text": "Responsável pelo tratamento dos dados neste site (controlador): Coletivo Underground Bunker. CNPJ: [a ser indicado pela administração]. Encarregado pelo tratamento de dados pessoais (DPO): [a ser indicado pela administração]. Enquanto esses campos não forem indicados, o canal de contato é o e-mail oficial: undergroundbunkerbrasil@gmail.com."
+      "text": "Responsável pelo tratamento dos dados neste site (controlador): Coletivo Underground Bunker, coletivo sem CNPJ. O canal de contato para assuntos de dados pessoais é o e-mail oficial: undergroundbunkerbrasil@gmail.com."
      }
     ]
    },
