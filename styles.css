@@ -3029,3 +3029,15 @@ figure.review-cover figcaption{
 .filters .filter-apply{min-height:48px;width:100%;cursor:pointer}
 .division-search{margin-top:1rem}
 @media(max-width:640px){.filters .filter-apply{min-height:44px}}
+/* Celular postagem (Igor, 2026-12-28): post, comentários, depois coluna direita/selo */
+@media(max-width:900px){
+  .review-page{display:flex;flex-direction:column}
+  .review-page .review-layout{display:contents}
+  .review-page .breadcrumb{order:0}
+  .review-page .back-btn{order:0}
+  .review-page .review-main{order:1}
+  .review-page .comments-heading{order:2}
+  .review-page #commentList{order:3}
+  .review-page #commentForm,.review-page>.panel{order:4}
+  .review-page .review-sidebar{order:5;margin-top:2rem}
+}
