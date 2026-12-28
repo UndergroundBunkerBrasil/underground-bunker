@@ -3041,3 +3041,9 @@ figure.review-cover figcaption{
   .review-page #commentForm,.review-page>.panel{order:4}
   .review-page .review-sidebar{order:5;margin-top:2rem}
 }
+@media(max-width:900px){
+  .review-page .comments-heading{order:2 !important}
+  .review-page #commentList{order:3 !important}
+  .review-page #commentForm,.review-page>.panel{order:4 !important;width:100%}
+  .review-page .review-sidebar{order:5 !important}
+}

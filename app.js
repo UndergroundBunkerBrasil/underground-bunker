@@ -1076,6 +1076,13 @@ async function pagePost(id){
         : `<p class="panel">Para comentar, <a href="#/entrar">entre na sua conta</a> ou
            <a href="#/cadastrar">cadastre-se como membro</a>.</p>`}
     </section>`;
+    /* Celular (Igor, 2026-12-28): post, comentários completos
+       (lista, campo de escrever e enviar), depois coluna direita. */
+    if(window.innerWidth <= 900){
+      const sec = app.querySelector(".review-page");
+      const side = app.querySelector(".review-sidebar");
+      if(sec && side) sec.appendChild(side);
+    }
     const copyBtn = document.getElementById("copyLinkBtn");
     if(copyBtn) copyBtn.addEventListener("click", async () => {
       const msg = document.getElementById("copyLinkMsg");
