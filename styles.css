@@ -3059,3 +3059,7 @@ figure.review-cover figcaption{
   .entity-comments{order:4}
   .review-page .entity-comments{order:4 !important}
 }
+
+/* Rodapé sem Mapa, títulos vermelhos (Igor, 2026-12-28) */
+.footer-nav-title{color:#c40000 !important}
+@media(min-width:901px){.footer-flex{grid-template-columns:minmax(0,20rem) auto auto}}
