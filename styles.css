@@ -3063,3 +3063,5 @@ figure.review-cover figcaption{
 /* Rodapé sem Mapa, títulos vermelhos (Igor, 2026-12-28) */
 .footer-nav-title{color:#c40000 !important}
 @media(min-width:901px){.footer-flex{grid-template-columns:minmax(0,20rem) auto auto}}
+
+.footer-nav-title{font-size:15px;line-height:20px}
