@@ -3065,3 +3065,16 @@ figure.review-cover figcaption{
 @media(min-width:901px){.footer-flex{grid-template-columns:minmax(0,20rem) auto auto}}
 
 .footer-nav-title{font-size:15px;line-height:20px}
+@media(max-width:640px){
+  .social-list li:has(> a.social-item[href^="mailto:"]){
+    flex:1 1 100%;width:100%;min-width:0}
+  a.social-item[href^="mailto:"]{
+    width:100%;max-width:100%;box-sizing:border-box;
+    justify-content:center;gap:.35rem;
+    padding:.55rem .45rem;letter-spacing:0;
+    font-size:min(13px,3.05vw)}
+  a.social-item[href^="mailto:"] svg{
+    width:15px;height:15px;flex:0 0 auto}
+  a.social-item[href^="mailto:"] span{
+    min-width:0;white-space:nowrap}
+}
