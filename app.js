@@ -4249,14 +4249,14 @@ function pageCustos(){
       <p style="margin-bottom:1.4em">Agradecemos desde já a todos que quiserem apoiar de alguma maneira. Para falar diretamente conosco, use o botão abaixo.</p>
       <p style="margin-top:2.2em"><a class="btn" style="background:#c40000;color:#fff;border-color:#c40000;display:inline-flex;align-items:center;gap:.5rem" href="https://wa.me/5531997529393?text=${encodeURIComponent("Olá! Quero apoiar o Underground Bunker com uma doação para os custos do site.")}" target="_blank" rel="noopener">${SOCIAL_ICONS.whatsapp} Para doar clique aqui</a></p>
     </div>
-    <aside style="border:3px double #111;padding:1.2rem;text-align:center;background:rgba(255,255,255,.35)">
-      <p style="margin:0 0 .4rem;letter-spacing:.08em">CUSTOS ATUAIS</p>
-      <p style="margin:0;font-size:2.4rem;line-height:1;color:#c40000"><strong>R$ 40,00</strong></p>
-      <p style="margin:.5rem 0 1.2rem">Registro anual do domínio</p>
-      <hr style="border:0;border-top:2px solid #111;margin:1rem 0">
-      <p style="margin:0 0 .4rem;letter-spacing:.08em">ARRECADAÇÃO</p>
-      <p style="margin:0;font-size:2rem;line-height:1"><strong>R$ 0,00</strong></p>
-      <p style="margin:.5rem 0 0">Meta: cobrir os custos, sem passar deles</p>
+    <aside style="background:#111;color:#f2ead8;border:4px double #c40000;outline:2px solid #111;outline-offset:5px;padding:1.6rem 1.2rem;text-align:center;transform:rotate(-1deg);box-shadow:8px 8px 0 rgba(196,0,0,.85)">
+      <p style="margin:0 0 .5rem;letter-spacing:.18em;color:#fff">★ CUSTOS ATUAIS ★</p>
+      <p style="margin:0;font-size:3rem;line-height:1;color:#ff2a2a"><strong>R$ 40,00</strong></p>
+      <p style="margin:.6rem 0 1.3rem">Registro anual do domínio</p>
+      <hr style="border:0;border-top:3px dashed #c40000;margin:1.1rem 0">
+      <p style="margin:0 0 .5rem;letter-spacing:.18em;color:#fff">ARRECADAÇÃO</p>
+      <p style="margin:0;font-size:2.5rem;line-height:1;color:#fff"><strong>R$ 0,00</strong></p>
+      <p style="margin:.6rem 0 0">Meta: cobrir os custos,<br>sem passar deles</p>
     </aside>
     </div></section>`;
 }
