@@ -4222,6 +4222,7 @@ function route(){
   else if(head === "entrar"){ setActiveNav(""); authForm("entrar"); }
   else if(head === "cadastrar"){ setActiveNav(""); authForm("cadastrar"); }
   else if(head === "admin"){ setActiveNav(""); pageAdmin(); }
+  else if(head === "custos-e-doacoes"){ setActiveNav(""); pageCustos(); }
   else if(head === "quem-somos"){ setActiveNav(""); pageQuemSomos(); }
   else if(typeof UB_DOCS !== "undefined" && UB_DOCS[head]){ setActiveNav(""); pageDoc(head); }
   else{
@@ -4230,6 +4231,22 @@ function route(){
       <h1>Página não encontrada</h1>
       <p class="empty">Esse corredor do bunker não existe. Volte para o início e escolha uma divisão.</p></section>`;
   }
+}
+
+
+function pageCustos(){
+  app.innerHTML = `<section class="section">
+    <p class="breadcrumb"><a href="#/">Início</a> › Custos e Doações</p>
+    ${backLink("#/","Início")}
+    <p class="kicker">Underground Bunker</p><h1>Custos e Doações</h1>
+    <div class="post-body" style="white-space:normal">
+      <p>O Underground Bunker não tem finalidade lucrativa com a divulgação do conteúdo. Divulgar bandas, gravadoras, artistas, eventos e demais trabalhos da cena é uma atividade cultural, sem cobrança de quem é divulgado e sem venda do conteúdo de terceiros.</p>
+      <p>Infelizmente, manter a estrutura e hospedar um site da forma como precisa ser feito exige um gasto mínimo — seja com o registro do domínio, com a hospedagem ou, futuramente, com a compra de mais espaço para armazenar todos os dados.</p>
+      <p>A proposta é dividir esse gasto com os interessados, sempre no limite do valor efetivamente gasto. Outro caminho é o das doações, também limitadas ao valor dos custos: não buscamos arrecadar além do necessário para manter o site no ar.</p>
+      <p>No momento, o gasto até aqui foi de <strong>R$ 40,00</strong>, referente ao registro anual do domínio.</p>
+      <p>Agradecemos desde já a todos que quiserem apoiar de alguma maneira. Para falar diretamente conosco, use o botão abaixo.</p>
+      <p><a class="btn" style="display:inline-flex;align-items:center;gap:.5rem" href="https://wa.me/5531997529393?text=${encodeURIComponent("Olá! Quero apoiar o Underground Bunker com uma doação para os custos do site.")}" target="_blank" rel="noopener">${ICONS.whatsapp} Para doar clique aqui</a></p>
+    </div></section>`;
 }
 
 /* ---------- Inicialização ---------- */
