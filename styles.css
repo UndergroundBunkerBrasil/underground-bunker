@@ -3091,3 +3091,5 @@ figure.review-cover figcaption{
 .header-right .main-nav a{font-size:clamp(12px,1.15vw,15.5px)}
 
 .main-nav a:hover,.main-nav a:active,.main-nav a:focus{color:#000;text-decoration-color:#000}
+
+@media(max-width:900px){.custos-layout{grid-template-columns:1fr!important}}

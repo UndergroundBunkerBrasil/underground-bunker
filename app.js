@@ -4240,13 +4240,24 @@ function pageCustos(){
     <p class="breadcrumb"><a href="#/">Início</a> › Custos e Doações</p>
     ${backLink("#/","Início")}
     <p class="kicker">Underground Bunker</p><h1>Custos e Doações</h1>
+    <div style="display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:2.5rem;align-items:start" class="custos-layout">
     <div class="post-body" style="white-space:normal">
-      <p style="margin-bottom:1.2em">O Underground Bunker não tem finalidade lucrativa com a divulgação do conteúdo. Divulgar bandas, gravadoras, artistas, eventos e demais trabalhos da cena é uma atividade cultural, sem cobrança de quem é divulgado e sem venda do conteúdo de terceiros.</p>
-      <p>Infelizmente, manter a estrutura e hospedar um site da forma como precisa ser feito exige um gasto mínimo — seja com o registro do domínio, com a hospedagem ou, futuramente, com a compra de mais espaço para armazenar todos os dados.</p>
-      <p>A proposta é dividir esse gasto com os interessados, sempre no limite do valor efetivamente gasto. Outro caminho é o das doações, também limitadas ao valor dos custos: não buscamos arrecadar além do necessário para manter o site no ar.</p>
-      <p>No momento, o gasto até aqui foi de <strong>R$ 40,00</strong>, referente ao registro anual do domínio.</p>
-      <p>Agradecemos desde já a todos que quiserem apoiar de alguma maneira. Para falar diretamente conosco, use o botão abaixo.</p>
-      <p><a class="btn" style="display:inline-flex;align-items:center;gap:.5rem" href="https://wa.me/5531997529393?text=${encodeURIComponent("Olá! Quero apoiar o Underground Bunker com uma doação para os custos do site.")}" target="_blank" rel="noopener">${SOCIAL_ICONS.whatsapp} Para doar clique aqui</a></p>
+      <p style="margin-bottom:1.4em">O Underground Bunker não tem finalidade lucrativa com a divulgação do conteúdo. Divulgar bandas, gravadoras, artistas, eventos e demais trabalhos da cena é uma atividade cultural, sem cobrança de quem é divulgado e sem venda do conteúdo de terceiros.</p>
+      <p style="margin-bottom:1.4em">Infelizmente, manter a estrutura e hospedar um site da forma como precisa ser feito exige um gasto mínimo — seja com o registro do domínio, com a hospedagem ou, futuramente, com a compra de mais espaço para armazenar todos os dados.</p>
+      <p style="margin-bottom:1.4em">A proposta é dividir esse gasto com os interessados, sempre no limite do valor efetivamente gasto. Outro caminho é o das doações, também limitadas ao valor dos custos: não buscamos arrecadar além do necessário para manter o site no ar.</p>
+      <p style="margin-bottom:1.4em">No momento, o gasto até aqui foi de <strong>R$ 40,00</strong>, referente ao registro anual do domínio.</p>
+      <p style="margin-bottom:1.4em">Agradecemos desde já a todos que quiserem apoiar de alguma maneira. Para falar diretamente conosco, use o botão abaixo.</p>
+      <p style="margin-top:2.2em"><a class="btn" style="background:#c40000;color:#fff;border-color:#c40000;display:inline-flex;align-items:center;gap:.5rem" href="https://wa.me/5531997529393?text=${encodeURIComponent("Olá! Quero apoiar o Underground Bunker com uma doação para os custos do site.")}" target="_blank" rel="noopener">${SOCIAL_ICONS.whatsapp} Para doar clique aqui</a></p>
+    </div>
+    <aside style="border:3px double #111;padding:1.2rem;text-align:center;background:rgba(255,255,255,.35)">
+      <p style="margin:0 0 .4rem;letter-spacing:.08em">CUSTOS ATUAIS</p>
+      <p style="margin:0;font-size:2.4rem;line-height:1;color:#c40000"><strong>R$ 40,00</strong></p>
+      <p style="margin:.5rem 0 1.2rem">Registro anual do domínio</p>
+      <hr style="border:0;border-top:2px solid #111;margin:1rem 0">
+      <p style="margin:0 0 .4rem;letter-spacing:.08em">ARRECADAÇÃO</p>
+      <p style="margin:0;font-size:2rem;line-height:1"><strong>R$ 0,00</strong></p>
+      <p style="margin:.5rem 0 0">Meta: cobrir os custos, sem passar deles</p>
+    </aside>
     </div></section>`;
 }
 
