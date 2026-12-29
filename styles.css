@@ -3065,6 +3065,10 @@ figure.review-cover figcaption{
 @media(min-width:901px){.footer-flex{grid-template-columns:minmax(0,20rem) auto auto}}
 
 .footer-nav-title{font-size:15px;line-height:20px}
+
+/* E-mail das redes sociais cabendo dentro do botão no celular
+   (Igor, 2026-12-28): endereço em linha própria, botão na largura
+   toda e fonte ajustada à tela, sem estourar a borda. */
 @media(max-width:640px){
   .social-list li:has(> a.social-item[href^="mailto:"]){
     flex:1 1 100%;width:100%;min-width:0}
@@ -3078,3 +3082,7 @@ figure.review-cover figcaption{
   a.social-item[href^="mailto:"] span{
     min-width:0;white-space:nowrap}
 }
+
+/* Menu principal vermelho (Igor, 2026-12-29) */
+.main-nav a{color:#c40000}
+.main-nav a.active{color:#c40000}
