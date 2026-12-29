@@ -3089,3 +3089,5 @@ figure.review-cover figcaption{
 
 /* Menu fonte maior uma linha (Igor, 2026-12-29) */
 .header-right .main-nav a{font-size:clamp(12px,1.15vw,15.5px)}
+
+.main-nav a:hover,.main-nav a:active,.main-nav a:focus{color:#000;text-decoration-color:#000}
