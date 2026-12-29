@@ -4246,7 +4246,7 @@ function pageCustos(){
       <p>A proposta é dividir esse gasto com os interessados, sempre no limite do valor efetivamente gasto. Outro caminho é o das doações, também limitadas ao valor dos custos: não buscamos arrecadar além do necessário para manter o site no ar.</p>
       <p>No momento, o gasto até aqui foi de <strong>R$ 40,00</strong>, referente ao registro anual do domínio.</p>
       <p>Agradecemos desde já a todos que quiserem apoiar de alguma maneira. Para falar diretamente conosco, use o botão abaixo.</p>
-      <p><a class="btn" style="display:inline-flex;align-items:center;gap:.5rem" href="https://wa.me/5531997529393?text=${encodeURIComponent("Olá! Quero apoiar o Underground Bunker com uma doação para os custos do site.")}" target="_blank" rel="noopener">${ICONS.whatsapp} Para doar clique aqui</a></p>
+      <p><a class="btn" style="display:inline-flex;align-items:center;gap:.5rem" href="https://wa.me/5531997529393?text=${encodeURIComponent("Olá! Quero apoiar o Underground Bunker com uma doação para os custos do site.")}" target="_blank" rel="noopener">${SOCIAL_ICONS.whatsapp} Para doar clique aqui</a></p>
     </div></section>`;
 }
 
