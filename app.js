@@ -4241,7 +4241,7 @@ function pageCustos(){
     ${backLink("#/","Início")}
     <p class="kicker">Underground Bunker</p><h1>Custos e Doações</h1>
     <div class="post-body" style="white-space:normal">
-      <p>O Underground Bunker não tem finalidade lucrativa com a divulgação do conteúdo. Divulgar bandas, gravadoras, artistas, eventos e demais trabalhos da cena é uma atividade cultural, sem cobrança de quem é divulgado e sem venda do conteúdo de terceiros.</p>
+      <p style="margin-bottom:1.2em">O Underground Bunker não tem finalidade lucrativa com a divulgação do conteúdo. Divulgar bandas, gravadoras, artistas, eventos e demais trabalhos da cena é uma atividade cultural, sem cobrança de quem é divulgado e sem venda do conteúdo de terceiros.</p>
       <p>Infelizmente, manter a estrutura e hospedar um site da forma como precisa ser feito exige um gasto mínimo — seja com o registro do domínio, com a hospedagem ou, futuramente, com a compra de mais espaço para armazenar todos os dados.</p>
       <p>A proposta é dividir esse gasto com os interessados, sempre no limite do valor efetivamente gasto. Outro caminho é o das doações, também limitadas ao valor dos custos: não buscamos arrecadar além do necessário para manter o site no ar.</p>
       <p>No momento, o gasto até aqui foi de <strong>R$ 40,00</strong>, referente ao registro anual do domínio.</p>
