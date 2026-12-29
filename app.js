@@ -887,7 +887,7 @@ async function pageDivision(slug){
     const downloadItems = [];
     /* Bandas e Gravadoras do gênero desta divisão, como editorias. */
     const [allBands, allLabels] = await Promise.all([
-      db.list("bands", "select=id,name,genre,cover_url&published=eq.true&order=name.asc&limit=5000").catch(() => []),
+      db.list("bands", "select=id,name,genre,cover_url&published=eq.true&genre=eq." + encodeURIComponent(div.genre) + "&order=name.asc&limit=5000").catch(() => []),
       db.list("labels", "select=id,name,genres,cover_url,city,state&published=eq.true&order=name.asc&limit=5000").catch(() => [])
     ]);
     const divBands = (allBands || []).filter(b => bandInDivision(b, div));
