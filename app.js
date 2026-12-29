@@ -8,7 +8,7 @@ const SUPABASE_KEY = "sb_publishable_PzVQfz5I8aEsqP-M7uZf1g_9T1gWuUX";
 const GENRES = ["Death Metal","Black Metal","Doom Metal","Hardcore/Punk","Thrash Metal",
   "Gótico/Death Rock","Neofolk e Militar Industrial","Garage Rock","Psychobilly",
   "Rock Progressivo e Psicodelia","EMB/Industrial Music","Pós-Punk/New Wave","New Metal",
-  "Stoner Rock/Sludge","Guitar Rock/Surf Rock","Dungeon Synth"];
+  "Stoner Rock/Sludge","Guitar Rock/Surf Rock","Dungeon Synth","Heavy Metal/Power Metal"];
 const DIRECTORY_CATEGORIES = ["Gravadoras e Selos","Estúdios","Lojas e Distros",
   "Locais de Shows","Bares","Ilustradores","Fotógrafos","Artistas Gráficos e Designers",
   "Canais do YouTube","Zines e Mídia","Podcasts","Produtores e Promotores de Eventos"];
@@ -52,7 +52,8 @@ const DIVISION_LABEL_KEYWORDS = {
   "rupture-front": ["new metal", "nu metal", "metalcore"],
   "space-caravan-division": ["stoner", "sludge"],
   "the-phantom-front": ["surf", "guitar rock"],
-  "veyrun-crypts-division": ["dungeon synth"]
+  "veyrun-crypts-division": ["dungeon synth"],
+  "heavy-power-metal": ["heavy metal","power metal","nwobhm"]
 };
 function normGenreText(s){
   return String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
@@ -649,7 +650,7 @@ async function pageHome(){
       <div><span>2 · Código</span><strong>UB-CENTRAL-00</strong></div>
       <div><span>3 · Setor</span><strong>Música underground</strong></div>
       <div><span>4 · Localização</span><strong>Abaixo da superfície convencional</strong></div>
-      <div><span>5 · Frentes</span><strong>16 divisões por gênero</strong></div>
+      <div><span>5 · Frentes</span><strong>17 divisões por gênero</strong></div>
       <div><span>Estado</span><strong>ATIVO · Alistamento ABERTO</strong></div>
     </div>
     <p class="arq-stamp" aria-hidden="true">Classificação: subterrânea</p>
