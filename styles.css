@@ -3086,3 +3086,6 @@ figure.review-cover figcaption{
 /* Menu principal vermelho (Igor, 2026-12-29) */
 .main-nav a{color:#c40000}
 .main-nav a.active{color:#c40000}
+
+/* Menu fonte maior uma linha (Igor, 2026-12-29) */
+.header-right .main-nav a{font-size:clamp(12px,1.15vw,15.5px)}
