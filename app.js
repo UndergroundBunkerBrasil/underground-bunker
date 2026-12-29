@@ -4240,7 +4240,7 @@ function pageCustos(){
     <p class="breadcrumb"><a href="#/">Início</a> › Custos e Doações</p>
     ${backLink("#/","Início")}
     <p class="kicker">Underground Bunker</p><h1>Custos e Doações</h1>
-    <div style="display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:2.5rem;align-items:start" class="custos-layout">
+    <div style="display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:2.5rem;align-items:center" class="custos-layout">
     <div class="post-body" style="white-space:normal">
       <p style="margin-bottom:1.4em">O Underground Bunker não tem finalidade lucrativa com a divulgação do conteúdo. Divulgar bandas, gravadoras, artistas, eventos e demais trabalhos da cena é uma atividade cultural, sem cobrança de quem é divulgado e sem venda do conteúdo de terceiros.</p>
       <p style="margin-bottom:1.4em">Infelizmente, manter a estrutura e hospedar um site da forma como precisa ser feito exige um gasto mínimo — seja com o registro do domínio, com a hospedagem ou, futuramente, com a compra de mais espaço para armazenar todos os dados.</p>
