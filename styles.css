@@ -3095,3 +3095,7 @@ figure.review-cover figcaption{
 @media(max-width:900px){.custos-layout{grid-template-columns:1fr!important}}
 
 .arq-page-code{color:#c40000}
+
+.arq-page-head{border-bottom-color:#c40000!important}.arq-page-code{background:transparent;color:#c40000;border-color:#c40000}
+
+.arq-page-head{border-bottom-width:9px!important}
