@@ -3099,3 +3099,5 @@ figure.review-cover figcaption{
 .arq-page-head{border-bottom-color:#c40000!important}.arq-page-code{background:transparent;color:#c40000;border-color:#c40000}
 
 .arq-page-head{border-bottom-width:9px!important}
+
+.arq-page-head{border-bottom-color:#111!important;border-bottom-width:6px!important}.arq-page-code{border:2.5px solid #c40000!important;color:#c40000!important;background:transparent!important}
