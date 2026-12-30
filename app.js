@@ -1508,7 +1508,7 @@ async function pageStudios(){
           : "Ainda não há estúdios cadastrados. Os primeiros estúdios do bunker estão a caminho."}</p>
          ${(q || citySel.value || stateSel.value) ? `<p><button class="btn small ghost" type="button" id="studioClear">Limpar filtros</button></p>` : ""}`;
     const clear = document.getElementById("studioClear");
-    if(clear) clear.addEventListener("click", () => { search.value = ""; citySel.value = ""; stateSel.value = ""; render(); });
+    if(clear) clear.addEventListener("click", () => { search.value = ""; citySel.value = ""; stateSel.value = ""; catSel.value = ""; render(); });
   }
   bindListState("studioList", ["studioSearch","studioCity","studioState"]);
   search.addEventListener("input", render);
@@ -1571,7 +1571,7 @@ async function pageProducers(){
     <p class="breadcrumb"><a href="#/">Início</a> › Produtoras</p>
     ${backLink("#/","Início")}
     <p class="kicker">Produção de shows</p><h1>Produtoras</h1>
-    <p class="muted">Produtoras que organizam shows, festivais e eventos da cena underground: quem são, cidade e estado, e contato direto pelo WhatsApp. Filtre por cidade e estado.</p>
+    <p class="muted">Produtoras que organizam shows, festivais e eventos da cena underground: quem são, cidade e estado, e contato direto pelo WhatsApp. Filtre por tipo de produto, cidade e estado.</p>
     <div class="filters" role="search">
       <div><label for="producerSearch">Buscar</label>
         <input id="producerSearch" type="search" placeholder="Nome ou cidade…"></div>
@@ -1606,7 +1606,7 @@ async function pageProducers(){
           : "Ainda não há produtoras cadastradas. As primeiras produtoras do bunker estão a caminho."}</p>
          ${(q || citySel.value || stateSel.value) ? `<p><button class="btn small ghost" type="button" id="producerClear">Limpar filtros</button></p>` : ""}`;
     const clear = document.getElementById("producerClear");
-    if(clear) clear.addEventListener("click", () => { search.value = ""; citySel.value = ""; stateSel.value = ""; render(); });
+    if(clear) clear.addEventListener("click", () => { search.value = ""; citySel.value = ""; stateSel.value = ""; catSel.value = ""; render(); });
   }
   bindListState("producerList", ["producerSearch","producerCity","producerState"]);
   search.addEventListener("input", render);
@@ -1666,7 +1666,7 @@ async function pageLabels(){
     <p class="breadcrumb"><a href="#/">Início</a> › Gravadoras</p>
     ${backLink("#/","Início")}
     <p class="kicker">Selos da cena</p><h1>Gravadoras</h1>
-    <p class="muted">Gravadoras e selos que lançam a música underground: quem são, que gêneros lançam, catálogo e contato direto. Filtre por cidade e estado.</p>
+    <p class="muted">Gravadoras e selos que lançam a música underground: quem são, que gêneros lançam, catálogo e contato direto. Filtre por tipo de produto, cidade e estado.</p>
     <div class="filters" role="search">
       <div><label for="labelSearch">Buscar</label>
         <input id="labelSearch" type="search" placeholder="Nome ou gênero…"></div>
@@ -1702,7 +1702,7 @@ async function pageLabels(){
           : "Ainda não há gravadoras cadastradas. As primeiras gravadoras do bunker estão a caminho."}</p>
          ${(q || citySel.value || stateSel.value) ? `<p><button class="btn small ghost" type="button" id="labelClear">Limpar filtros</button></p>` : ""}`;
     const clear = document.getElementById("labelClear");
-    if(clear) clear.addEventListener("click", () => { search.value = ""; citySel.value = ""; stateSel.value = ""; render(); });
+    if(clear) clear.addEventListener("click", () => { search.value = ""; citySel.value = ""; stateSel.value = ""; catSel.value = ""; render(); });
   }
   bindListState("labelList", ["labelSearch","labelCity","labelState"]);
   search.addEventListener("input", render);
@@ -1876,7 +1876,7 @@ async function pageShops(){
     <p class="breadcrumb"><a href="#/">Início</a> › Lojas</p>
     ${backLink("#/","Início")}
     <p class="kicker">Merch e produtos da cena</p><h1>Lojas</h1>
-    <p class="muted">Lojas que vendem produtos ligados aos temas das divisões: camisetas, patches, discos, acessórios e itens da cena underground. Filtre por cidade e estado.</p>
+    <p class="muted">Lojas que vendem produtos ligados aos temas das divisões: camisetas, patches, discos, acessórios e itens da cena underground. Filtre por tipo de produto, cidade e estado.</p>
     <div class="filters" role="search">
       <div><label for="shopSearch">Buscar</label>
         <input id="shopSearch" type="search" placeholder="Nome ou produto…"></div>
@@ -1914,7 +1914,7 @@ async function pageShops(){
           : "Ainda não há lojas cadastradas. As primeiras lojas do bunker estão a caminho."}</p>
          ${(q || citySel.value || stateSel.value) ? `<p><button class="btn small ghost" type="button" id="shopClear">Limpar filtros</button></p>` : ""}`;
     const clear = document.getElementById("shopClear");
-    if(clear) clear.addEventListener("click", () => { search.value = ""; citySel.value = ""; stateSel.value = ""; render(); });
+    if(clear) clear.addEventListener("click", () => { search.value = ""; citySel.value = ""; stateSel.value = ""; catSel.value = ""; render(); });
   }
   bindListState("shopList", ["shopSearch","shopCity","shopState","shopCategory"]);
   search.addEventListener("input", render);
@@ -2128,7 +2128,7 @@ async function pageEvents(){
           : "Ainda não há shows e eventos na agenda. Os primeiros rolês do bunker estão a caminho."}</p>
          ${(q || citySel.value || stateSel.value) ? `<p><button class="btn small ghost" type="button" id="eventClear">Limpar filtros</button></p>` : ""}`;
     const clear = document.getElementById("eventClear");
-    if(clear) clear.addEventListener("click", () => { search.value = ""; citySel.value = ""; stateSel.value = ""; render(); });
+    if(clear) clear.addEventListener("click", () => { search.value = ""; citySel.value = ""; stateSel.value = ""; catSel.value = ""; render(); });
   }
   bindListState("eventList", ["eventSearch","eventCity","eventState"]);
   search.addEventListener("input", render);
@@ -2237,7 +2237,7 @@ async function pageMeetups(){
           : "Ainda não há encontros na agenda. Os primeiros pontos do bunker estão se formando."}</p>
          ${(q || citySel.value || stateSel.value) ? `<p><button class="btn small ghost" type="button" id="meetupClear">Limpar filtros</button></p>` : ""}`;
       const clear = document.getElementById("meetupClear");
-      if(clear) clear.addEventListener("click", () => { search.value = ""; citySel.value = ""; stateSel.value = ""; render(); });
+      if(clear) clear.addEventListener("click", () => { search.value = ""; citySel.value = ""; stateSel.value = ""; catSel.value = ""; render(); });
       return;
     }
     const byCity = {};
