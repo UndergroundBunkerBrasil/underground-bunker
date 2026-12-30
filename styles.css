@@ -3101,3 +3101,5 @@ figure.review-cover figcaption{
 .arq-page-head{border-bottom-width:9px!important}
 
 .arq-page-head{border-bottom-color:#111!important;border-bottom-width:6px!important}.arq-page-code{border:2.5px solid #c40000!important;color:#c40000!important;background:transparent!important}
+
+.filters{align-items:end}.filters input,.filters select,.filter-apply{height:44px;box-sizing:border-box}

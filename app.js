@@ -1976,7 +1976,7 @@ async function pageChannels(){
     <p class="kicker">Vídeo e cena</p><h1>YouTube</h1>
     <p class="muted">Canais que cobrem a música underground: entrevistas, resenhas, shows ao vivo, documentários e a história da cena em vídeo.</p>
     <div class="filters" role="search">
-      <div><label for="channelSearch">Buscar</label>
+      <div><label for="channelSearch">Nome do canal</label>
         <input id="channelSearch" type="search" placeholder="Nome ou tema…"></div>
     </div>
     <p class="count" id="channelCount"></p>
