@@ -3093,3 +3093,5 @@ figure.review-cover figcaption{
 .main-nav a:hover,.main-nav a:active,.main-nav a:focus{color:#000;text-decoration-color:#000}
 
 @media(max-width:900px){.custos-layout{grid-template-columns:1fr!important}}
+
+.arq-page-code{color:#c40000}

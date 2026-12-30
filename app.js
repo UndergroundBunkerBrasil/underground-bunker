@@ -4061,12 +4061,12 @@ async function handleAuthCallback(){
    de arquivo (aria-hidden) injetados na seção renderizada. A home
    já tem as folhas UB/ARQ próprias e não é decorada de novo. */
 const ARQ_CODES = {
-  divisoes:"UB/DIV", divisao:"UB/DIV", post:"UB/POST",
-  bandas:"UB/BND", banda:"UB/BND", artistas:"UB/ART", artista:"UB/ART",
-  "blogs-revistas":"UB/PUB", publicacao:"UB/PUB",
-  estudios:"UB/EST", estudio:"UB/EST", produtoras:"UB/PRO", produtora:"UB/PRO",
-  gravadoras:"UB/GRV", gravadora:"UB/GRV", canais:"UB/YT", canal:"UB/YT",
-  eventos:"UB/EVT", evento:"UB/EVT", lojas:"UB/LOJ", "loja-parceira":"UB/LOJ",
+  divisoes:"UB/DIVISÕES", divisao:"UB/DIVISÕES", post:"UB/POST",
+  bandas:"UB/BANDAS", banda:"UB/BANDAS", artistas:"UB/ARTISTAS", artista:"UB/ARTISTAS",
+  "blogs-revistas":"UB/BLOGS/REVISTAS", publicacao:"UB/BLOGS/REVISTAS",
+  estudios:"UB/ESTÚDIOS", estudio:"UB/ESTÚDIOS", produtoras:"UB/PRODUTORAS DE EVENTOS", produtora:"UB/PRODUTORAS DE EVENTOS",
+  gravadoras:"UB/GRAVADORAS", gravadora:"UB/GRAVADORAS", canais:"UB/YOUTUBE", canal:"UB/YOUTUBE",
+  eventos:"UB/EVENTOS", evento:"UB/EVENTOS", lojas:"UB/LOJA", "loja-parceira":"UB/LOJA",
   encontros:"UB/ENC", encontro:"UB/ENC", colaboradores:"UB/COL",
   projetos:"UB/PRJ", loja:"UB/MERCH", produto:"UB/MERCH",
   contato:"UB/CTT", comunidades:"UB/CTT", "redes-sociais":"UB/CTT",
