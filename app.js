@@ -1514,6 +1514,7 @@ async function pageStudios(){
   search.addEventListener("input", render);
   citySel.addEventListener("change", render);
   stateSel.addEventListener("change", render);
+  catSel.addEventListener("change", render);
   render();
 }
 
@@ -1864,6 +1865,7 @@ async function pagePublication(id){
 }
 
 /* ---------- Lojas ---------- */
+const SHOP_CATEGORIES=[["cd-vinil","CD / Vinil",/cd|vinil|lp|disco|fita|cassete|dvd/i],["camisetas-roupas","Camisetas / Roupas",/camiseta|moleton|roupa|moda|jaqueta|manga longa|coturno|calçado/i],["patches-acessorios","Patches / Acessórios",/patch|acessório|ecobag/i],["livros-zines","Livros / Zines",/livro|zine|editora/i],["colecionaveis-merch","Colecionáveis / Merch",/colecionável|merch/i],["instrumentos","Instrumentos",/instrumento|guitarra|baixo|bateria/i]];
 async function pageShops(){
   loading("cards");
   let shops = [], loadError = null;
@@ -1878,7 +1880,7 @@ async function pageShops(){
     <div class="filters" role="search">
       <div><label for="shopSearch">Buscar</label>
         <input id="shopSearch" type="search" placeholder="Nome ou produto…"></div>
-      ${cityStateFilterHtml("shop", shops)}
+      <div><label for="shopCategory">Tipo de produto</label><select id="shopCategory"><option value="">Todos</option>${SHOP_CATEGORIES.map(c=>`<option value="${c[0]}">${c[1]}</option>`).join("")}</select></div>${cityStateFilterHtml("shop", shops)}
     </div>
     <p class="count" id="shopCount"></p>
     <div id="shopList">${loadError ? errorBox(loadError) : ""}</div>
@@ -1889,11 +1891,13 @@ async function pageShops(){
   const search = document.getElementById("shopSearch");
   const citySel = document.getElementById("shopCity");
   const stateSel = document.getElementById("shopState");
+  const catSel = document.getElementById("shopCategory");
   function render(){
     const q = search.value.trim().toLowerCase();
     const filtered = shops.filter(sh =>
       (!citySel.value || sh.city === citySel.value) &&
       (!stateSel.value || sh.state === stateSel.value) &&
+      (!catSel.value || (SHOP_CATEGORIES.find(c=>c[0]===catSel.value)||[])[2]?.test((sh.products||"")+" "+(sh.description||""))) &&
       (!q || (sh.name + " " + (sh.products || "") + " " + (sh.city || "")).toLowerCase().includes(q)));
     document.getElementById("shopCount").textContent =
       filtered.length + (filtered.length === 1 ? " loja encontrada" : " lojas encontradas");
@@ -1912,7 +1916,7 @@ async function pageShops(){
     const clear = document.getElementById("shopClear");
     if(clear) clear.addEventListener("click", () => { search.value = ""; citySel.value = ""; stateSel.value = ""; render(); });
   }
-  bindListState("shopList", ["shopSearch","shopCity","shopState"]);
+  bindListState("shopList", ["shopSearch","shopCity","shopState","shopCategory"]);
   search.addEventListener("input", render);
   citySel.addEventListener("change", render);
   stateSel.addEventListener("change", render);
