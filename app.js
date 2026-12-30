@@ -542,7 +542,8 @@ const DIVISION_LOGOS = {
   "rupture-front": "assets/rupture-front-logo.jpg",
   "the-phantom-front": "assets/the-phantom-front-logo.jpg",
   "veyrun-crypts-division": "assets/veyrun-crypts-division-logo.jpg",
-  "space-caravan-division": "assets/space-caravan-division-logo.jpg"
+  "space-caravan-division": "assets/space-caravan-division-logo.jpg",
+  "heavy-power-metal": "assets/divisao-steel-hellion-unit.png"
 };
 /* Logos das divisões (Igor, 2026-12-24): o logotipo original continua,
    inteiro e legível; só o rabisco de marcador preto estilo documento
