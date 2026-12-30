@@ -3105,3 +3105,5 @@ figure.review-cover figcaption{
 .filters{align-items:end}.filters input,.filters select,.filter-apply{height:44px;box-sizing:border-box}
 
 .filter-apply{height:38px!important;padding:.3rem .9rem!important}
+
+.filter-apply{height:30px!important;min-height:30px!important;padding:.15rem .7rem!important;font-size:13px!important}
