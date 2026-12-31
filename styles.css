@@ -3115,3 +3115,5 @@ figure.review-cover figcaption{
 .header-bottom .btn-divisoes{background-position:center 42%!important}
 
 .header-bottom .btn-divisoes{background-size:100% 130%!important;background-position:center 30%!important}
+
+.header-bottom .btn-divisoes{display:inline-flex!important;align-items:center!important;justify-content:center!important;line-height:1!important}
