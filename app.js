@@ -2754,6 +2754,40 @@ async function pageProduct(id){
   }catch(e){ app.innerHTML = `<section class="section">${errorBox(e)}</section>`; }
 }
 
+
+/* ---------- Vendas dos membros ---------- */
+const SALE_CATEGORIES=["CDs","Vinil","Patches","Acessórios","Instrumentos","Ingressos de shows","Camisetas / Roupas","Livros / Zines","Outros relacionados"];
+function saleWarnings(){return `<div class="panel" style="border:3px solid #c40000"><p><strong>Só produtos relacionados à temática das divisões e do Underground Bunker:</strong> CDs, patches, acessórios, instrumentos, ingressos de shows, vinil e itens semelhantes. Qualquer outro produto não relacionado será deletado sem prévio aviso.</p><p>O espaço é liberado pelo Underground Bunker, mas o Bunker, seus administradores e colaboradores não têm nenhuma responsabilidade pelo produto postado. O contato para compra e informações é o WhatsApp da pessoa que postou.</p><p><strong>Alerta:</strong> golpes acontecem o tempo todo na internet. Não saia fazendo Pix nem enviando dinheiro sem ter certeza de que irá receber. Prefira retirar pessoalmente em algum lugar, fazendo o pagamento no ato da entrega.</p></div>`}
+async function pageSales(){
+ loading("cards"); let rows=[],err=null;
+ try{rows=await db.list("member_products","select=*&order=created_at.desc")}catch(e){err=e}
+ app.innerHTML=`<section class="section"><p class="breadcrumb"><a href="#/">Início</a> › Vendas</p><p class="kicker">UB/VENDAS</p><h1>Vendas</h1>${saleWarnings()}
+ <p>${state.session?`<a class="btn" href="#/vendas/novo">Cadastrar produto</a>`:`Para cadastrar um produto, <a href="#/entrar">entre</a> ou <a href="#/cadastrar">cadastre-se</a>.`}</p>
+ <div class="filters" role="search"><div><label for="saleSearch">Buscar</label><input id="saleSearch" type="search" placeholder="Nome do produto…"></div><div><label for="saleCat">Categoria</label><select id="saleCat"><option value="">Todas</option>${SALE_CATEGORIES.map(c=>`<option>${c}</option>`).join("")}</select></div><button class="btn" id="saleGo" type="button">Buscar</button></div>
+ <p class="count" id="saleCount"></p><div id="saleList">${err?errorBox(err):""}</div></section>`;
+ if(err)return;
+ const render=()=>{const q=document.getElementById("saleSearch").value.toLowerCase(),c=document.getElementById("saleCat").value;const f=rows.filter(p=>(!c||p.category===c)&&(!q||p.title.toLowerCase().includes(q)));document.getElementById("saleCount").textContent=f.length+(f.length===1?" produto":" produtos");document.getElementById("saleList").innerHTML=f.length?`<div class="grid wide">${f.map(p=>`<a class="card" href="#/venda/${p.id}">${cardCover(p.photo_url)}<h3>${esc(p.title)}</h3><p class="genre">${esc(p.category)}</p>${p.price?`<p class="price">${esc(p.price)}</p>`:""}<p class="muted">${esc([p.city,p.state].filter(Boolean).join("/"))}</p></a>`).join("")}</div>`:`<p class="empty">Nenhum produto cadastrado ainda.</p>`};
+ document.getElementById("saleSearch").addEventListener("input",render);document.getElementById("saleCat").addEventListener("change",render);document.getElementById("saleGo").addEventListener("click",render);render();
+}
+async function pageSaleNew(){
+ if(!state.session){location.hash="#/entrar";return}
+ app.innerHTML=`<section class="section"><p class="breadcrumb"><a href="#/">Início</a> › <a href="#/vendas">Vendas</a> › Cadastrar produto</p><h1>Cadastrar produto</h1>${saleWarnings()}
+ <form class="form" id="saleForm"><div><label>Nome do produto</label><input name="title" required></div><div><label>Categoria</label><select name="category">${SALE_CATEGORIES.map(c=>`<option>${c}</option>`).join("")}</select></div><div><label>Preço</label><input name="price" placeholder="Ex.: R$ 80,00"></div><div><label>Descrição</label><textarea name="description" rows="5"></textarea></div><div><label>Cidade</label><input name="city"></div><div><label>Estado (UF)</label><input name="state" maxlength="2"></div><div><label>Seu WhatsApp com DDD</label><input name="whatsapp" required placeholder="Ex.: 31 99999-9999"></div><div><label>Foto do produto</label><input name="photo" type="file" accept="image/*"></div><div><label>Ou link da foto</label><input name="photo_url" type="url" placeholder="https://…"></div><p class="muted" id="saleMsg"></p><button class="btn" type="submit">Publicar produto</button></form></section>`;
+ document.getElementById("saleForm").addEventListener("submit",async ev=>{ev.preventDefault();const f=new FormData(ev.target),msg=document.getElementById("saleMsg");msg.textContent="Publicando…";let photo_url=f.get("photo_url")||null;const file=f.get("photo");
+  try{if(file&&file.size){const path=state.session.user.id+"/"+Date.now()+"-"+file.name.replace(/[^\w.-]+/g,"-");const r=await fetch(SUPABASE_URL+"/storage/v1/object/vendas/"+path,{method:"POST",headers:{apikey:SUPABASE_KEY,Authorization:"Bearer "+state.session.access_token,"Content-Type":file.type},body:file});if(!r.ok)throw new Error("Não foi possível enviar a foto.");photo_url=SUPABASE_URL+"/storage/v1/object/public/vendas/"+path}
+  const rows=await db.insert("member_products",{seller_id:state.session.user.id,seller_name:displayName(),title:f.get("title"),category:f.get("category"),price:f.get("price"),description:f.get("description"),city:f.get("city"),state:String(f.get("state")||"").toUpperCase(),whatsapp:f.get("whatsapp"),photo_url});location.hash="#/venda/"+rows[0].id;
+  }catch(e){msg.textContent=e.message}});
+}
+async function pageSale(id){
+ loading();try{const rows=await db.list("member_products","select=*&id=eq."+encodeURIComponent(id));const p=rows&&rows[0];if(!p){app.innerHTML=`<section class="section">${backLink("#/vendas","Vendas")}<p class="empty">Produto não encontrado.</p></section>`;return}
+ setTitle(p.title,"venda");let digits=String(p.whatsapp||"").replace(/\D/g,"");if(digits.length===10||digits.length===11)digits="55"+digits;const wa=waLink(digits,"Olá! Vi seu produto \""+p.title+"\" nas Vendas do Underground Bunker e quero informações.");
+ const canDelete=isAdmin()||(state.session&&state.session.user.id===p.seller_id);
+ app.innerHTML=`<section class="section"><p class="breadcrumb"><a href="#/">Início</a> › <a href="#/vendas">Vendas</a> › ${esc(p.title)}</p>${backLink("#/vendas","Vendas")}<h1>${esc(p.title)}</h1><p class="genre">${esc(p.category)}</p>${p.photo_url?`<img class="hero-img" src="${esc(p.photo_url)}" alt="${esc(p.title)}">`:""}${p.description?`<div class="post-body">${esc(p.description)}</div>`:""}${p.price?`<p class="price">${esc(p.price)}</p>`:""}<p class="muted">Anunciado por ${esc(p.seller_name||"Membro do bunker")}${p.city?` · ${esc(p.city)}/${esc(p.state||"")}`:""}</p>${saleWarnings()}<p>${wa?`<a class="btn" href="${wa}" target="_blank" rel="noopener">Falar com o vendedor no WhatsApp</a>`:""}</p>${canDelete?`<p><button class="btn ghost" id="deleteSale" type="button">Apagar produto</button></p>`:""}</section>`;
+ const del=document.getElementById("deleteSale");if(del)del.addEventListener("click",async()=>{if(!confirm("Apagar este produto?"))return;await db.remove("member_products","id=eq."+p.id);location.hash="#/vendas"});
+ mountEntityComments("venda",p.id);
+ }catch(e){app.innerHTML=`<section class="section">${errorBox(e)}</section>`}
+}
+
 /* ---------- Diretório da Cena ---------- */
 async function pageDirectory(){
   loading();
@@ -4178,7 +4212,7 @@ const ROUTE_TITLES = {
   lojas: "Lojas", "loja-parceira": "Lojas",
   encontros: "Encontros", encontro: "Encontros",
   colaboradores: "Colaboradores", projetos: "Projetos colaborativos",
-  loja: "UB Merch", produto: "UB Merch",
+  loja: "UB Merch", produto: "UB Merch", vendas:"Vendas", venda:"Vendas",
   contato: "Contato", comunidades: "Contato", "redes-sociais": "Contato",
   arquivos: "Arquivos", "bem-vindo": "Bem-vindo ao bunker",
   entrar: "Entrar", cadastrar: "Cadastrar", admin: "Painel admin", procurar: "Procurar", busca: "Procurar",
@@ -4218,6 +4252,9 @@ function route(){
   else if(head === "colaboradores"){ setActiveNav("colaboradores"); pageCollaborators(); }
   else if(head === "projetos"){ setActiveNav(""); pageProjects(); }
   else if(head === "loja"){ setActiveNav("loja"); pageStore(); }
+  else if(head === "vendas" && arg === "novo"){ setActiveNav("vendas"); pageSaleNew(); }
+  else if(head === "vendas"){ setActiveNav("vendas"); pageSales(); }
+  else if(head === "venda" && arg){ setActiveNav("vendas"); pageSale(arg); }
   else if(head === "produto" && arg){ setActiveNav("loja"); pageProduct(arg); }
   else if(head === "diretorio"){ location.hash = "#/"; }
   else if(head === "convite" || head === "proposta"){ setActiveNav(""); pageInvite(); }
