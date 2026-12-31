@@ -3111,3 +3111,5 @@ figure.review-cover figcaption{
 .header-bottom .btn-divisoes{background:url('assets/botao-divisoes-fundo.png') center/100% 100% no-repeat!important;clip-path:none!important}.header-bottom .btn-divisoes::before,.header-bottom .btn-divisoes::after{display:none!important}
 
 .header-bottom .btn-divisoes{filter:none!important;padding:.55rem 1.5rem!important;min-height:48px!important}
+
+.header-bottom .btn-divisoes{background-position:center 42%!important}
