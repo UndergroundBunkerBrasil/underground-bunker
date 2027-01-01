@@ -2496,8 +2496,8 @@ const MEMBER_AREAS={
 };
 const DIVISION_GENRES=["Death Metal","Black Metal","Doom Metal","Hardcore/Punk","Thrash Metal","Gótico/Death Rock","Neofolk e Militar Industrial","Garage Rock","Psychobilly","Rock Progressivo e Psicodelia","EMB/Industrial Music","Pós-Punk/New Wave","New Metal","Stoner Rock/Sludge","Guitar Rock/Surf Rock","Dungeon Synth","Heavy Metal/Power Metal"];
 function memberAddButton(kind){const a=MEMBER_AREAS[kind];if(!a)return "";
- return state.session?`<p><a class="btn" style="display:block;text-align:center;background:#c40000;color:#fff;font-size:1.2em;padding:15px 20px;border:3px solid #000" href="#/cadastrar/${kind}">✎ CADASTRAR ${a.label.toUpperCase()}</a></p>`
- :`<p>Para cadastrar ${a.label}, <a href="#/entrar">entre</a> ou <a href="#/cadastrar">cadastre-se</a> — o Bunker é coletivo, todo mundo participa.</p>`}
+ return state.session?`<p style="margin:28px 0 14px"><a class="btn" style="display:block;text-align:center;background:#c40000;color:#fff;font-size:1.2em;padding:15px 20px;border:3px solid #000" href="#/cadastrar/${kind}">✎ CADASTRAR ${a.label.toUpperCase()}</a></p>`
+ :`<p style="margin:28px 0 14px">Para cadastrar ${a.label}, <a href="#/entrar">entre</a> ou <a href="#/cadastrar">cadastre-se</a> — o Bunker é coletivo, todo mundo participa.</p>`}
 async function pageMemberAdd(kind){
  const a=MEMBER_AREAS[kind];if(!a){location.hash="#/";return}
  if(!state.session){location.hash="#/entrar";return}
@@ -2837,7 +2837,7 @@ async function pageSales(){
  loading("cards"); let rows=[],err=null;
  try{rows=await db.list("member_products","select=*&order=created_at.desc")}catch(e){err=e}
  app.innerHTML=`<section class="section"><p class="breadcrumb"><a href="#/">Início</a> › Vendas</p><p class="kicker">UB/VENDAS</p><h1>Vendas</h1>${saleWarnings()}
- <p>${state.session?`<a class="btn" href="#/vendas/novo">Cadastrar produto</a>`:`Para cadastrar um produto, <a href="#/entrar">entre</a> ou <a href="#/cadastrar">cadastre-se</a>.`}</p>
+ <p style="margin:28px 0 14px">${state.session?`<a class="btn" href="#/vendas/novo">Cadastrar produto</a>`:`Para cadastrar um produto, <a href="#/entrar">entre</a> ou <a href="#/cadastrar">cadastre-se</a>.`}</p>
  <div class="filters" role="search"><div><label for="saleSearch">Buscar</label><input id="saleSearch" type="search" placeholder="Nome do produto…"></div><div><label for="saleCat">Categoria</label><select id="saleCat"><option value="">Todas</option>${SALE_CATEGORIES.map(c=>`<option>${c}</option>`).join("")}</select></div><button class="btn" id="saleGo" type="button">Buscar</button></div>
  <p class="count" id="saleCount"></p><div id="saleList">${err?errorBox(err):""}</div></section>`;
  if(err)return;
