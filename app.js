@@ -1208,6 +1208,7 @@ async function pageBands(){
     </div>
     <p class="count" id="bandCount"></p>
     <div id="bandList">${loadError ? errorBox(loadError) : ""}</div>
+    ${memberAddButton("banda")}
     ${suggestHtml("banda","uma banda")}
   </section>`;
   wireSuggest("banda");
@@ -1333,6 +1334,7 @@ async function pageArtists(){
     </div>
     <p class="count" id="artistCount"></p>
     <div id="artistList">${loadError ? errorBox(loadError) : ""}</div>
+    ${memberAddButton("artista")}
     ${suggestHtml("artista","um artista")}
   </section>`;
   wireSuggest("artista");
@@ -1484,6 +1486,7 @@ async function pageStudios(){
     </div>
     <p class="count" id="studioCount"></p>
     <div id="studioList">${loadError ? errorBox(loadError) : ""}</div>
+    ${memberAddButton("estudio")}
     ${suggestHtml("estudio","um estúdio")}
   </section>`;
   wireSuggest("estudio");
@@ -1583,6 +1586,7 @@ async function pageProducers(){
     </div>
     <p class="count" id="producerCount"></p>
     <div id="producerList">${loadError ? errorBox(loadError) : ""}</div>
+    ${memberAddButton("produtora")}
     ${suggestHtml("produtora","uma produtora")}
   </section>`;
   wireSuggest("produtora");
@@ -1678,6 +1682,7 @@ async function pageLabels(){
     </div>
     <p class="count" id="labelCount"></p>
     <div id="labelList">${loadError ? errorBox(loadError) : ""}</div>
+    ${memberAddButton("gravadora")}
     ${suggestHtml("gravadora","uma gravadora")}
   </section>`;
   wireSuggest("gravadora");
@@ -1788,6 +1793,7 @@ async function pagePublications(){
     </div>
     <p class="count" id="pubCount"></p>
     <div id="pubList">${loadError ? errorBox(loadError) : ""}</div>
+    ${memberAddButton("publicacao")}
     ${suggestHtml("publicacao","um blog, revista ou fanzine")}
   </section>`;
   wireSuggest("publicacao");
@@ -1888,6 +1894,7 @@ async function pageShops(){
     </div>
     <p class="count" id="shopCount"></p>
     <div id="shopList">${loadError ? errorBox(loadError) : ""}</div>
+    ${memberAddButton("loja")}
     ${suggestHtml("loja","uma loja")}
   </section>`;
   wireSuggest("loja");
@@ -1985,6 +1992,7 @@ async function pageChannels(){
     </div>
     <p class="count" id="channelCount"></p>
     <div id="channelList">${loadError ? errorBox(loadError) : ""}</div>
+    ${memberAddButton("canal")}
     ${suggestHtml("canal","um canal do YouTube")}
   </section>`;
   wireSuggest("canal");
@@ -2104,6 +2112,7 @@ async function pageEvents(){
     </div>
     <p class="count" id="eventCount"></p>
     <div id="eventList">${loadError ? errorBox(loadError) : ""}</div>
+    ${memberAddButton("evento")}
     ${suggestHtml("evento","um show ou evento")}
   </section>`;
   wireSuggest("evento");
@@ -2473,6 +2482,55 @@ async function pageProjects(){
 
 
 /* ---------- Indicações ---------- */
+
+const MEMBER_AREAS={
+ banda:{table:"bands",label:"banda",plural:"Bandas",back:"#/bandas",detail:"#/banda/",extra:["genre","Gênero da divisão"],desc:"biography",genres:true},
+ gravadora:{table:"labels",label:"gravadora",plural:"Gravadoras",back:"#/gravadoras",detail:"#/gravadora/",extra:["genres","Gêneros que lança"],desc:"description",site:"website_url"},
+ canal:{table:"youtube_channels",label:"canal do YouTube",plural:"YouTube",back:"#/canais",detail:"#/canal/",extra:["theme","Tema do canal"],desc:"description",site:"youtube_url",siteLabel:"Link do canal no YouTube"},
+ artista:{table:"artists",label:"artista",plural:"Artistas",back:"#/artistas",detail:"#/artista/",extra:["style","Estilo / gênero relacionado"],desc:"biography",site:"portfolio_url",siteLabel:"Portfólio / site"},
+ publicacao:{table:"publications",label:"blog/revista",plural:"Blogs/Revistas",back:"#/blogs-revistas",detail:"#/publicacao/",extra:["themes","Temas"],desc:"description",site:"website_url"},
+ estudio:{table:"studios",label:"estúdio",plural:"Estúdios",back:"#/estudios",detail:"#/estudio/",extra:["services","Serviços"],desc:"description",site:"website_url"},
+ produtora:{table:"producers",label:"produtora de eventos",plural:"Produtoras de Eventos",back:"#/produtoras",detail:"#/produtora/",desc:"description",site:"website_url"},
+ evento:{table:"events",label:"evento",plural:"Eventos",back:"#/eventos",detail:"#/evento/",titleField:"title",extra:["venue","Local"],desc:"description",site:"ticket_url",siteLabel:"Link de ingressos",event:true},
+ loja:{table:"shops",label:"loja",plural:"Lojas",back:"#/lojas",detail:"#/loja-parceira/",extra:["products","Tipos de produto"],desc:"description",site:"website_url"}
+};
+const DIVISION_GENRES=["Death Metal","Black Metal","Doom Metal","Hardcore/Punk","Thrash Metal","Gótico/Death Rock","Neofolk e Militar Industrial","Garage Rock","Psychobilly","Rock Progressivo e Psicodelia","EMB/Industrial Music","Pós-Punk/New Wave","New Metal","Stoner Rock/Sludge","Guitar Rock/Surf Rock","Dungeon Synth","Heavy Metal/Power Metal"];
+function memberAddButton(kind){const a=MEMBER_AREAS[kind];if(!a)return "";
+ return state.session?`<p><a class="btn" style="display:block;text-align:center;background:#c40000;color:#fff;font-size:1.2em;padding:15px 20px;border:3px solid #000" href="#/cadastrar/${kind}">✎ CADASTRAR ${a.label.toUpperCase()}</a></p>`
+ :`<p>Para cadastrar ${a.label}, <a href="#/entrar">entre</a> ou <a href="#/cadastrar">cadastre-se</a> — o Bunker é coletivo, todo mundo participa.</p>`}
+async function pageMemberAdd(kind){
+ const a=MEMBER_AREAS[kind];if(!a){location.hash="#/";return}
+ if(!state.session){location.hash="#/entrar";return}
+ app.innerHTML=`<section class="section"><p class="breadcrumb"><a href="#/">Início</a> › <a href="${a.back}">${a.plural}</a> › Cadastrar</p><h1>Cadastrar ${a.label}</h1>
+ <div class="panel" style="border:3px solid #c40000"><p>O Underground Bunker é uma comunidade, não uma marca: quem se cadastra pode acrescentar em todas as áreas e participar ativamente. O cadastro entra direto.</p><p>Só conteúdo relacionado à cultura underground e às divisões. Cadastro inadequado ou fora da temática pode ser apagado pela administração sem prévio aviso.</p></div>
+ <form class="form" id="memberAddForm">
+ <div><label>Nome</label><input name="name" required></div>
+ ${a.genres?`<div><label>${a.extra[1]}</label><select name="extra">${DIVISION_GENRES.map(g=>`<option>${g}</option>`).join("")}</select></div>`:a.extra?`<div><label>${a.extra[1]}</label><input name="extra"></div>`:""}
+ ${kind==="artista"?`<div><label>Tipo</label><select name="artist_type"><option value="ilustrador">Ilustrador</option><option value="fotografo">Fotógrafo</option><option value="ambos">Ilustrador e fotógrafo</option></select></div>`:""}
+ ${kind==="publicacao"?`<div><label>Tipo</label><select name="kind"><option value="blog">Blog</option><option value="revista">Revista</option><option value="fanzine">Fanzine</option><option value="webzine">Webzine</option></select></div>`:""}
+ ${a.event?`<div><label>Data</label><input name="event_date" type="date"></div><div><label>Horário</label><input name="event_time" placeholder="Ex.: 19h"></div><div><label>Bandas / atrações</label><input name="lineup"></div><div><label>Preço</label><input name="price_info"></div>`:""}
+ <div><label>Descrição</label><textarea name="description" rows="6"></textarea></div>
+ <div><label>Cidade</label><input name="city"></div><div><label>Estado (UF)</label><input name="state" maxlength="2"></div>
+ <div><label>Origem</label><select name="origin"><option value="nacional">Nacional</option><option value="internacional">Internacional</option></select></div>
+ <div><label>Foto / logo</label><input name="photo" type="file" accept="image/*"></div>
+ <div><label>Ou link da foto/logo</label><input name="cover_url" type="url" placeholder="https://…"></div>
+ ${a.site?`<div><label>${a.siteLabel||"Site"}</label><input name="site" type="url" placeholder="https://…"></div>`:""}
+ <div><label>Instagram (link)</label><input name="instagram" type="url" placeholder="https://instagram.com/…"></div>
+ <div><label>E-mail</label><input name="email" type="email"></div>
+ <div><label>WhatsApp com DDD</label><input name="whatsapp"></div>
+ <p class="muted" id="memberAddMsg"></p><button class="btn" type="submit">Publicar cadastro</button></form></section>`;
+ document.getElementById("memberAddForm").addEventListener("submit",async ev=>{ev.preventDefault();const f=new FormData(ev.target),msg=document.getElementById("memberAddMsg");msg.textContent="Publicando…";let cover_url=f.get("cover_url")||null;const file=f.get("photo");
+  try{if(file&&file.size){const path=state.session.user.id+"/"+Date.now()+"-"+file.name.replace(/[^\w.-]+/g,"-");const r=await fetch(SUPABASE_URL+"/storage/v1/object/vendas/"+path,{method:"POST",headers:{apikey:SUPABASE_KEY,Authorization:"Bearer "+state.session.access_token,"Content-Type":file.type},body:file});if(!r.ok)throw new Error("Não foi possível enviar a foto.");cover_url=SUPABASE_URL+"/storage/v1/object/public/vendas/"+path}
+  const row={published:true,origin:f.get("origin"),cover_url,gallery_urls:cover_url?[cover_url]:[],city:f.get("city")||null,state:String(f.get("state")||"").toUpperCase()||null,email:f.get("email")||null,whatsapp:f.get("whatsapp")||null,social_links:f.get("instagram")?{instagram:f.get("instagram")}:{}};
+  row[a.titleField||"name"]=f.get("name");row[a.desc]=f.get("description")||null;
+  if(a.extra)row[a.extra[0]]=f.get("extra")||null;
+  if(a.site)row[a.site]=f.get("site")||null;
+  if(kind==="artista")row.artist_type=f.get("artist_type");
+  if(kind==="publicacao")row.kind=f.get("kind");
+  if(a.event){row.event_date=f.get("event_date")||null;row.event_time=f.get("event_time")||null;row.lineup=f.get("lineup")||null;row.price_info=f.get("price_info")||null}
+  const rows=await db.insert(a.table,row);location.hash=a.detail+rows[0].id;
+  }catch(e){msg.textContent=e.message}});
+}
 function suggestHtml(kind, label){
   return `<div style="margin-top:2.5rem">
     <button class="btn" type="button" id="suggestToggle">Indicar ${label}</button>
@@ -4270,6 +4328,7 @@ function route(){
   else if(head === "colaboradores"){ setActiveNav("colaboradores"); pageCollaborators(); }
   else if(head === "projetos"){ setActiveNav(""); pageProjects(); }
   else if(head === "loja"){ setActiveNav("loja"); pageStore(); }
+  else if(head === "cadastrar" && arg){ pageMemberAdd(arg); }
   else if(head === "vendas" && arg === "novo"){ setActiveNav("vendas"); pageSaleNew(); }
   else if(head === "vendas"){ setActiveNav("vendas"); pageSales(); }
   else if(head === "venda" && arg){ setActiveNav("vendas"); pageSale(arg); }
