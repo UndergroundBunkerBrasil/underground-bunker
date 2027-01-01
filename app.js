@@ -577,7 +577,7 @@ function postCard(p, divisions){
     </div></a>`;
 }
 
-function validImage(url){return new Promise(res=>{if(!url)return res(false);const i=new Image();const t=setTimeout(()=>res(false),4000);i.onload=()=>{clearTimeout(t);res(i.naturalWidth>0)};i.onerror=()=>{clearTimeout(t);res(false)};i.src=url})}
+function validImage(url){return new Promise(res=>{if(!url)return res(false);const i=new Image();i.crossOrigin="anonymous";const t=setTimeout(()=>res(false),4000);i.onload=()=>{clearTimeout(t);if(i.naturalWidth<10)return res(false);if(/ytimg\.com/.test(url)&&i.naturalWidth<=120)return res(false);try{const c=document.createElement("canvas");c.width=40;c.height=40;const x=c.getContext("2d");x.drawImage(i,0,0,40,40);const d=x.getImageData(0,0,40,40).data;let ink=0;for(let k=0;k<d.length;k+=4){if(d[k+3]>30&&(d[k]<235||d[k+1]<235||d[k+2]<235))ink++}res(ink/(40*40)>0.004)}catch(e){res(true)}};i.onerror=()=>{const j=new Image();j.onload=()=>res(j.naturalWidth>=10&&!(/ytimg\.com/.test(url)&&j.naturalWidth<=120));j.onerror=()=>res(false);j.src=url};i.src=url})}
 async function pickComplete(rows,img,n){const out=[];for(const r of rows||[]){if(out.length>=n)break;if(await validImage(img(r)))out.push(r)}return out}
 /* ---------- Home ---------- */
 async function pageHome(){
