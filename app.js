@@ -578,7 +578,7 @@ function postCard(p, divisions){
 }
 
 function validImage(url){return new Promise(res=>{if(!url||/^http:\/\//.test(url))return res(false);const src=/^https?:\/\//.test(url)?"https://images.weserv.nl/?url="+encodeURIComponent(url.replace(/^https?:\/\//,""))+"&w=80&bg=white&output=png":url;const i=new Image();i.crossOrigin="anonymous";const t=setTimeout(()=>res(false),4000);i.onload=()=>{clearTimeout(t);if(i.naturalWidth<10||i.naturalWidth/i.naturalHeight>3||i.naturalWidth/i.naturalHeight<0.33)return res(false);try{const c=document.createElement("canvas");c.width=40;c.height=40;const x=c.getContext("2d");x.drawImage(i,0,0,40,40);const d=x.getImageData(0,0,40,40).data;let ink=0,blk=0,wht=0,gry=0;for(let k=0;k<d.length;k+=4){if(d[k+3]>30&&(d[k]<235||d[k+1]<235||d[k+2]<235))ink++;if(d[k]<30&&d[k+1]<30&&d[k+2]<30)blk++;if(d[k]>235&&d[k+1]>235&&d[k+2]>235)wht++;if(Math.abs(d[k]-d[k+1])<12&&Math.abs(d[k+1]-d[k+2])<12&&d[k]>90&&d[k]<190)gry++}res(ink/(40*40)>0.03&&!(blk/(40*40)>0.35&&wht/(40*40)>0.35)&&gry/(40*40)<0.8)}catch(e){res(false)}};i.onerror=()=>{clearTimeout(t);res(false)};i.src=src})}
-async function pickComplete(rows,img,n){const out=[];const list=rows||[];for(let s=0;s<list.length&&out.length<n;s+=10){const batch=list.slice(s,s+10);const ok=await Promise.all(batch.map(r=>validImage(img(r))));batch.forEach((r,i)=>{if(ok[i]&&out.length<n)out.push(r)})}return out}
+async function pickComplete(rows,img,n){const list=rows||[];const ok=await Promise.all(list.map(r=>validImage(img(r))));return list.filter((r,i)=>ok[i]).slice(0,n)}
 /* ---------- Home ---------- */
 async function pageHome(){
   loading("posts");
@@ -601,7 +601,7 @@ async function pageHome(){
       listNational("shops","select=id,name,products,cover_url,city,state&published=eq.true&order=created_at.desc").catch(() => []),
       db.list("directory_entries","select=id,name,category,cover_url,city,state&published=eq.true&order=created_at.desc").catch(() => [])
     ]);
-    divisions = divs; posts = await pickComplete((postRows||[]).filter(p=>p.image_url&&p.title&&(p.body||"").trim().length>=80).slice(0,60),p=>postCoverUrl(p),6); settings = setts;
+    divisions = divs; posts = await pickComplete((postRows||[]).filter(p=>p.image_url&&p.title&&(p.body||"").trim().length>=80).slice(0,200),p=>postCoverUrl(p),6); settings = setts;
     counts.bands = (bandRows || []).length;
     counts.artists = (artistRows || []).length;
     counts.studios = (studioRows || []).length;
