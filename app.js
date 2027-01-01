@@ -638,7 +638,7 @@ async function pageHome(){
   const faqs = [
     ["Preciso de conta para ler as postagens?","Não. A leitura é aberta: qualquer pessoa pode entrar numa divisão e ler. A conta é necessária para comentar e participar da conversa."],
     ["Posso fazer parte de mais de uma divisão?","Sim. O cadastro é único e vale para o bunker inteiro — você escolhe quantas frentes quiser acompanhar."],
-    ["Quem publica as postagens?","As postagens de cada divisão são publicadas pela administração do Underground Bunker. Membros participam comentando e colaborando nas comunidades."],
+    ["Quem publica as postagens?","Quem se cadastra no site pode postar nas divisões pelo botão em destaque de cada divisão. A administração pode apagar postagem inadequada ou fora da temática."],
     ["Como entro nos grupos de WhatsApp, Telegram e Discord?","Os links oficiais ficam na seção Comunidades desta página, assim que os grupos forem abertos."]
   ];
   const about = "O Underground Bunker é um coletivo cultural subterrâneo criado para abrigar, organizar e preservar a música underground, reunindo comunidade, arquivo, identidade e ação cultural fora da superfície convencional.";
@@ -675,6 +675,8 @@ async function pageHome(){
   </section>
 
   <div class="social-wrap">${communityLinks(settings)}</div>
+<section class="section" style="border:4px solid #000;background:#c40000;color:#fff;text-align:center;padding:28px 18px"><h2 style="color:#fff;font-size:2em;margin:0 0 10px">FAÇA PARTE DO BUNKER</h2><p style="font-size:1.15em;max-width:760px;margin:0 auto 18px">Um espaço construído coletivamente. Apresente seu projeto, divulgue seu trabalho e ajude a fortalecer a cultura underground.</p><p style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap"><a class="btn" style="background:#000;color:#fff;font-size:1.1em;padding:14px 22px" href="#/convite">Cadastre seu projeto</a><a class="btn" style="background:#fff;color:#000;font-size:1.1em;padding:14px 22px" href="#/convite">Envie seu material</a></p></section>
+
 
   <div class="arq-sheet-head" aria-hidden="true"><span>Departamento de Arquivo Subterrâneo</span><span>UB/ARQ · Nº 0002 · Folha 02</span></div>
   <section id="manifesto" class="section">
