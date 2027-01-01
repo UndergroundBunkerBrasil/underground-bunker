@@ -577,6 +577,8 @@ function postCard(p, divisions){
     </div></a>`;
 }
 
+function validImage(url){return new Promise(res=>{if(!url)return res(false);const i=new Image();const t=setTimeout(()=>res(false),4000);i.onload=()=>{clearTimeout(t);res(i.naturalWidth>0)};i.onerror=()=>{clearTimeout(t);res(false)};i.src=url})}
+async function pickComplete(rows,img,n){const out=[];for(const r of rows||[]){if(out.length>=n)break;if(await validImage(img(r)))out.push(r)}return out}
 /* ---------- Home ---------- */
 async function pageHome(){
   loading("posts");
@@ -599,7 +601,7 @@ async function pageHome(){
       listNational("shops","select=id,name,products,cover_url,city,state&published=eq.true&order=created_at.desc").catch(() => []),
       db.list("directory_entries","select=id,name,category,cover_url,city,state&published=eq.true&order=created_at.desc").catch(() => [])
     ]);
-    divisions = divs; posts = (postRows||[]).filter(p=>p.image_url&&p.title&&(p.body||"").trim().length>=80).slice(0,6); settings = setts;
+    divisions = divs; posts = await pickComplete((postRows||[]).filter(p=>p.image_url&&p.title&&(p.body||"").trim().length>=80),p=>postCoverUrl(p),6); settings = setts;
     counts.bands = (bandRows || []).length;
     counts.artists = (artistRows || []).length;
     counts.studios = (studioRows || []).length;
@@ -610,16 +612,16 @@ async function pageHome(){
     counts.meetups = (meetupRows || []).length;
     counts.shops = (shopRows || []).length;
     counts.directory = (dirRows || []).length;
-    samples.bands = (bandRows || []).filter(it=>it.cover_url&&(it.name||it.title)).slice(0,2);
-    samples.artists = (artistRows || []).filter(it=>it.cover_url&&(it.name||it.title)).slice(0,2);
-    samples.studios = (studioRows || []).filter(it=>it.cover_url&&(it.name||it.title)).slice(0,2);
-    samples.producers = (producerRows || []).filter(it=>it.cover_url&&(it.name||it.title)).slice(0,2);
-    samples.labels = (labelRows || []).filter(it=>it.cover_url&&(it.name||it.title)).slice(0,2);
-    samples.channels = (channelRows || []).filter(it=>it.cover_url&&(it.name||it.title)).slice(0,2);
-    samples.events = (eventRows || []).filter(it=>it.cover_url&&(it.name||it.title)).slice(0,2);
-    samples.meetups = (meetupRows || []).filter(it=>it.cover_url&&(it.name||it.title)).slice(0,2);
-    samples.shops = (shopRows || []).filter(it=>it.cover_url&&(it.name||it.title)).slice(0,2);
-    samples.directory = (dirRows || []).filter(it=>it.cover_url&&(it.name||it.title)).slice(0,2);
+    samples.bands = await pickComplete((bandRows || []).filter(it=>it.cover_url&&(it.name||it.title)),it=>it.cover_url,2);
+    samples.artists = await pickComplete((artistRows || []).filter(it=>it.cover_url&&(it.name||it.title)),it=>it.cover_url,2);
+    samples.studios = await pickComplete((studioRows || []).filter(it=>it.cover_url&&(it.name||it.title)),it=>it.cover_url,2);
+    samples.producers = await pickComplete((producerRows || []).filter(it=>it.cover_url&&(it.name||it.title)),it=>it.cover_url,2);
+    samples.labels = await pickComplete((labelRows || []).filter(it=>it.cover_url&&(it.name||it.title)),it=>it.cover_url,2);
+    samples.channels = await pickComplete((channelRows || []).filter(it=>it.cover_url&&(it.name||it.title)),it=>it.cover_url,2);
+    samples.events = await pickComplete((eventRows || []).filter(it=>it.cover_url&&(it.name||it.title)),it=>it.cover_url,2);
+    samples.meetups = await pickComplete((meetupRows || []).filter(it=>it.cover_url&&(it.name||it.title)),it=>it.cover_url,2);
+    samples.shops = await pickComplete((shopRows || []).filter(it=>it.cover_url&&(it.name||it.title)),it=>it.cover_url,2);
+    samples.directory = await pickComplete((dirRows || []).filter(it=>it.cover_url&&(it.name||it.title)),it=>it.cover_url,2);
   }catch(e){ loadError = e; }
   const sampleGrid = (items, href, img, title, sub) => items.length
     ? `<div class="recent-grid home-samples">${items.slice(0,2).map(it => `<a class="post-card" href="${href(it)}">
