@@ -589,7 +589,7 @@ async function pageHome(){
       db.list("posts","select=id,division_id,title,body,image_url,category,rating,created_at&published=eq.true&order=created_at.desc&limit=6"),
       getSettings(),
       listNational("bands","select=id,name,genre,cover_url&published=eq.true&order=created_at.desc").catch(() => []),
-      listNational("artists","select=id,name,artist_type,style,cover_url,city,state&published=eq.true&order=created_at.desc").catch(() => []),
+      db.list("artists","select=id,name,artist_type,style,cover_url,city,state&published=eq.true&order=created_at.desc").catch(() => []),
       listNational("studios","select=id,name,services,cover_url,city,state&published=eq.true&order=created_at.desc").catch(() => []),
       listNational("producers","select=id,name,cover_url,city,state&published=eq.true&order=created_at.desc").catch(() => []),
       listNational("labels","select=id,name,genres,cover_url,city,state&published=eq.true&order=created_at.desc").catch(() => []),
@@ -1301,7 +1301,7 @@ async function pageArtists(){
   loading("cards");
   let artists = [], loadError = null;
   try{
-    artists = await listNational("artists", "select=id,artist_type,name,style,cover_url,city,state,biography&published=eq.true&order=name.asc");
+    artists = await db.list("artists", "select=id,artist_type,name,style,cover_url,city,state,biography&published=eq.true&order=name.asc");
   }catch(e){
     if(isMissingTable(e, "artists")) artists = [];
     else loadError = e;
