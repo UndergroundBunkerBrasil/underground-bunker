@@ -577,8 +577,8 @@ function postCard(p, divisions){
     </div></a>`;
 }
 
-function validImage(url){return new Promise(res=>{if(!url)return res(false);const i=new Image();i.crossOrigin="anonymous";const t=setTimeout(()=>res(false),4000);i.onload=()=>{clearTimeout(t);if(i.naturalWidth<10)return res(false);if(/ytimg\.com/.test(url)&&i.naturalWidth<=120)return res(false);try{const c=document.createElement("canvas");c.width=40;c.height=40;const x=c.getContext("2d");x.drawImage(i,0,0,40,40);const d=x.getImageData(0,0,40,40).data;let ink=0;for(let k=0;k<d.length;k+=4){if(d[k+3]>30&&(d[k]<235||d[k+1]<235||d[k+2]<235))ink++}res(ink/(40*40)>0.004)}catch(e){res(true)}};i.onerror=()=>{const j=new Image();j.onload=()=>res(j.naturalWidth>=10&&!(/ytimg\.com/.test(url)&&j.naturalWidth<=120));j.onerror=()=>res(false);j.src=url};i.src=url})}
-async function pickComplete(rows,img,n){const out=[];for(const r of rows||[]){if(out.length>=n)break;if(await validImage(img(r)))out.push(r)}return out}
+function validImage(url){return new Promise(res=>{if(!url)return res(false);const src=/^https?:\/\//.test(url)?"https://images.weserv.nl/?url="+encodeURIComponent(url.replace(/^https?:\/\//,""))+"&w=80":url;const i=new Image();i.crossOrigin="anonymous";const t=setTimeout(()=>res(false),6000);i.onload=()=>{clearTimeout(t);if(i.naturalWidth<10)return res(false);try{const c=document.createElement("canvas");c.width=40;c.height=40;const x=c.getContext("2d");x.drawImage(i,0,0,40,40);const d=x.getImageData(0,0,40,40).data;let ink=0;for(let k=0;k<d.length;k+=4){if(d[k+3]>30&&(d[k]<235||d[k+1]<235||d[k+2]<235))ink++}res(ink/(40*40)>0.004)}catch(e){res(false)}};i.onerror=()=>{clearTimeout(t);res(false)};i.src=src})}
+async function pickComplete(rows,img,n){const out=[];const list=rows||[];for(let s=0;s<list.length&&out.length<n;s+=10){const batch=list.slice(s,s+10);const ok=await Promise.all(batch.map(r=>validImage(img(r))));batch.forEach((r,i)=>{if(ok[i]&&out.length<n)out.push(r)})}return out}
 /* ---------- Home ---------- */
 async function pageHome(){
   loading("posts");
@@ -588,7 +588,7 @@ async function pageHome(){
   try{
     const [divs, postRows, setts, bandRows, artistRows, studioRows, producerRows, labelRows, channelRows, eventRows, meetupRows, shopRows, dirRows] = await Promise.all([
       getDivisions(),
-      db.list("posts","select=id,division_id,title,body,image_url,category,rating,created_at&published=eq.true&order=created_at.desc&limit=40"),
+      db.list("posts","select=id,division_id,title,body,image_url,category,rating,created_at&published=eq.true&order=created_at.desc&limit=200"),
       getSettings(),
       listNational("bands","select=id,name,genre,cover_url&published=eq.true&order=created_at.desc").catch(() => []),
       db.list("artists","select=id,name,artist_type,style,cover_url,city,state&published=eq.true&order=created_at.desc").catch(() => []),
