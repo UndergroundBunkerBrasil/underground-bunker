@@ -109,7 +109,7 @@ document.addEventListener("error", ev => {
   img.src = "assets/selo-ub.jpg";
 }, true);
 /* Cartão sem imagem: bloco padrão com o selo UB, na mesma proporção da capa. */
-function cardCover(url, cls){
+function cardCover(url, cls){ url = url ? url.replace(/^http:\/\//,"https://") : url;
   return url
     ? `<img class="cover${cls ? " " + cls : ""}" src="${esc(url)}" alt="" loading="lazy">`
     : `<img class="cover${cls ? " " + cls : ""} cover-empty" src="assets/selo-ub.jpg" alt="" aria-hidden="true" loading="lazy">`;
@@ -121,7 +121,7 @@ const POST_COVER_OVERRIDES = {
   797: "assets/capa-creepy-creeping-creeps-feast-of-the-undead.jpg"
 };
 function postCoverUrl(p){ return (p && POST_COVER_OVERRIDES[p.id]) || (p && p.image_url) || ""; }
-function postMedia(url, cls){
+function postMedia(url, cls){ url = url ? url.replace(/^http:\/\//,"https://") : url;
   return url
     ? `<div class="post-media${cls ? " " + cls : ""}"><img src="${esc(url)}" alt="" loading="lazy"></div>`
     : `<div class="post-media${cls ? " " + cls : ""} post-media-empty" aria-hidden="true"><img src="assets/selo-ub.jpg" alt="" loading="lazy"></div>`;
@@ -577,7 +577,7 @@ function postCard(p, divisions){
     </div></a>`;
 }
 
-function validImage(url){return new Promise(res=>{if(!url)return res(false);const src=/^https?:\/\//.test(url)?"https://images.weserv.nl/?url="+encodeURIComponent(url.replace(/^https?:\/\//,""))+"&w=80":url;const i=new Image();i.crossOrigin="anonymous";const t=setTimeout(()=>res(false),6000);i.onload=()=>{clearTimeout(t);if(i.naturalWidth<10)return res(false);try{const c=document.createElement("canvas");c.width=40;c.height=40;const x=c.getContext("2d");x.drawImage(i,0,0,40,40);const d=x.getImageData(0,0,40,40).data;let ink=0;for(let k=0;k<d.length;k+=4){if(d[k+3]>30&&(d[k]<235||d[k+1]<235||d[k+2]<235))ink++}res(ink/(40*40)>0.004)}catch(e){res(false)}};i.onerror=()=>{clearTimeout(t);res(false)};i.src=src})}
+function validImage(url){return new Promise(res=>{if(!url)return res(false);const src=/^https?:\/\//.test(url)?"https://images.weserv.nl/?url="+encodeURIComponent(url.replace(/^https?:\/\//,""))+"&w=80&bg=white&output=png":url;const i=new Image();i.crossOrigin="anonymous";const t=setTimeout(()=>res(false),6000);i.onload=()=>{clearTimeout(t);if(i.naturalWidth<10)return res(false);try{const c=document.createElement("canvas");c.width=40;c.height=40;const x=c.getContext("2d");x.drawImage(i,0,0,40,40);const d=x.getImageData(0,0,40,40).data;let ink=0;for(let k=0;k<d.length;k+=4){if(d[k+3]>30&&(d[k]<235||d[k+1]<235||d[k+2]<235))ink++}res(ink/(40*40)>0.004)}catch(e){res(false)}};i.onerror=()=>{clearTimeout(t);res(false)};i.src=src})}
 async function pickComplete(rows,img,n){const out=[];const list=rows||[];for(let s=0;s<list.length&&out.length<n;s+=10){const batch=list.slice(s,s+10);const ok=await Promise.all(batch.map(r=>validImage(img(r))));batch.forEach((r,i)=>{if(ok[i]&&out.length<n)out.push(r)})}return out}
 /* ---------- Home ---------- */
 async function pageHome(){
