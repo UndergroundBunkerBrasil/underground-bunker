@@ -900,6 +900,7 @@ async function pageDivision(slug){
         ${div.description ? div.description.split(/\n\s*\n/).map(par =>
           `<p class="desc">${esc(par.trim())}</p>`).join("") : ""}</div>
       </div>
+      <p class="division-social">Redes sociais: <a target="_blank" rel="noopener" href="https://t.me/undergroundbunkerbrasil">Telegram</a> · <a target="_blank" rel="noopener" href="https://www.instagram.com/undergroundbunkerbrasil/">Instagram</a> · <a target="_blank" rel="noopener" href="https://www.facebook.com/profile.php?id=61589301518195">Facebook</a>${({"gore-squad":"https://www.facebook.com/goresquad.ub","militia-inferis":"https://www.facebook.com/militiainferis.ub"})[div.slug]?` · <a target="_blank" rel="noopener" href="${({"gore-squad":"https://www.facebook.com/goresquad.ub","militia-inferis":"https://www.facebook.com/militiainferis.ub"})[div.slug]}">Facebook da ${esc(div.name)}</a>`:""}</p>
       <p>${state.session?`<a class="btn" style="display:block;text-align:center;background:#c40000;color:#fff;font-size:1.25em;padding:16px 20px;border:3px solid #000" href="#/divisao/${esc(div.slug)}/nova-postagem">✎ FAZER UMA POSTAGEM NESTA DIVISÃO</a>`:`Para postar nesta divisão, <a href="#/entrar">entre</a> ou <a href="#/cadastrar">cadastre-se</a> — o Bunker é coletivo, a participação é de todos.`}</p>
       <form class="filters division-search" id="divisionSearchForm" role="search">
         <div><label for="divisionSearch">Buscar nesta divisão</label>
