@@ -586,7 +586,7 @@ async function pageHome(){
   try{
     const [divs, postRows, setts, bandRows, artistRows, studioRows, producerRows, labelRows, channelRows, eventRows, meetupRows, shopRows, dirRows] = await Promise.all([
       getDivisions(),
-      db.list("posts","select=id,division_id,title,body,image_url,category,rating,created_at&published=eq.true&order=created_at.desc&limit=6"),
+      db.list("posts","select=id,division_id,title,body,image_url,category,rating,created_at&published=eq.true&order=created_at.desc&limit=40"),
       getSettings(),
       listNational("bands","select=id,name,genre,cover_url&published=eq.true&order=created_at.desc").catch(() => []),
       db.list("artists","select=id,name,artist_type,style,cover_url,city,state&published=eq.true&order=created_at.desc").catch(() => []),
@@ -599,7 +599,7 @@ async function pageHome(){
       listNational("shops","select=id,name,products,cover_url,city,state&published=eq.true&order=created_at.desc").catch(() => []),
       db.list("directory_entries","select=id,name,category,cover_url,city,state&published=eq.true&order=created_at.desc").catch(() => [])
     ]);
-    divisions = divs; posts = postRows; settings = setts;
+    divisions = divs; posts = (postRows||[]).filter(p=>p.image_url&&p.title&&(p.body||"").trim().length>=80).slice(0,6); settings = setts;
     counts.bands = (bandRows || []).length;
     counts.artists = (artistRows || []).length;
     counts.studios = (studioRows || []).length;
@@ -610,16 +610,16 @@ async function pageHome(){
     counts.meetups = (meetupRows || []).length;
     counts.shops = (shopRows || []).length;
     counts.directory = (dirRows || []).length;
-    samples.bands = (bandRows || []).slice(0,2);
-    samples.artists = (artistRows || []).slice(0,2);
-    samples.studios = (studioRows || []).slice(0,2);
-    samples.producers = (producerRows || []).slice(0,2);
-    samples.labels = (labelRows || []).slice(0,2);
-    samples.channels = (channelRows || []).slice(0,2);
-    samples.events = (eventRows || []).slice(0,2);
-    samples.meetups = (meetupRows || []).slice(0,2);
-    samples.shops = (shopRows || []).slice(0,2);
-    samples.directory = (dirRows || []).slice(0,2);
+    samples.bands = (bandRows || []).filter(it=>it.cover_url&&(it.name||it.title)).slice(0,2);
+    samples.artists = (artistRows || []).filter(it=>it.cover_url&&(it.name||it.title)).slice(0,2);
+    samples.studios = (studioRows || []).filter(it=>it.cover_url&&(it.name||it.title)).slice(0,2);
+    samples.producers = (producerRows || []).filter(it=>it.cover_url&&(it.name||it.title)).slice(0,2);
+    samples.labels = (labelRows || []).filter(it=>it.cover_url&&(it.name||it.title)).slice(0,2);
+    samples.channels = (channelRows || []).filter(it=>it.cover_url&&(it.name||it.title)).slice(0,2);
+    samples.events = (eventRows || []).filter(it=>it.cover_url&&(it.name||it.title)).slice(0,2);
+    samples.meetups = (meetupRows || []).filter(it=>it.cover_url&&(it.name||it.title)).slice(0,2);
+    samples.shops = (shopRows || []).filter(it=>it.cover_url&&(it.name||it.title)).slice(0,2);
+    samples.directory = (dirRows || []).filter(it=>it.cover_url&&(it.name||it.title)).slice(0,2);
   }catch(e){ loadError = e; }
   const sampleGrid = (items, href, img, title, sub) => items.length
     ? `<div class="recent-grid home-samples">${items.slice(0,2).map(it => `<a class="post-card" href="${href(it)}">
