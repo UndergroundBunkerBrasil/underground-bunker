@@ -904,6 +904,7 @@ async function pageDivision(slug){
         ${div.description ? div.description.split(/\n\s*\n/).map(par =>
           `<p class="desc">${esc(par.trim())}</p>`).join("") : ""}</div>
       </div>
+      <p>${state.session?`<a class="btn" style="display:block;text-align:center;background:#c40000;color:#fff;font-size:1.25em;padding:16px 20px;border:3px solid #000" href="#/divisao/${esc(div.slug)}/nova-postagem">✎ FAZER UMA POSTAGEM NESTA DIVISÃO</a>`:`Para postar nesta divisão, <a href="#/entrar">entre</a> ou <a href="#/cadastrar">cadastre-se</a> — o Bunker é coletivo, a participação é de todos.`}</p>
       <form class="filters division-search" id="divisionSearchForm" role="search">
         <div><label for="divisionSearch">Buscar nesta divisão</label>
           <input id="divisionSearch" type="search" placeholder="Nome, título ou palavra-chave…"></div>
@@ -1011,7 +1012,7 @@ async function pagePost(id){
   try{
     const divisions = await getDivisions();
     const rows = await db.list("posts",
-      "select=id,division_id,title,body,image_url,youtube_url,category,rating,author_name,image_credit,extra_photo_url,extra_photo_credit,created_at&published=eq.true&id=eq." + encodeURIComponent(id));
+      "select=id,division_id,author_id,title,body,image_url,youtube_url,category,rating,author_name,image_credit,extra_photo_url,extra_photo_credit,created_at&published=eq.true&id=eq." + encodeURIComponent(id));
     const p = rows && rows[0];
     if(!p){ app.innerHTML = `<section class="section">${backLink("#/","Início")}
       <p class="empty">Postagem não encontrada.</p></section>`; return; }
@@ -1065,7 +1066,7 @@ async function pagePost(id){
           <p class="review-meta"><span class="review-badge">${esc(postCategoryLabel(p.category).replace(/s$/,""))}</span>
             <span>${div ? esc(div.name) + " / " : ""}${fmtDate(p.created_at)}</span></p>
           <h1 class="review-title">${esc(p.title)}</h1>
-          ${p.author_name ? `<p class="post-author">Por <strong>${esc(p.author_name)}</strong></p>` : ""}
+          ${p.author_name ? `<p class="post-author">Por <strong>${esc(p.author_name)}</strong></p>` : ""}${(isAdmin()||(state.session&&state.session.user.id===p.author_id))?`<p><button class="btn ghost" id="deletePost" type="button">Apagar postagem</button></p>`:""}
           <div class="review-share" aria-label="Compartilhar"><span class="share-label">Compartilhar</span>
             <a class="share-icon" target="_blank" rel="noopener" title="Compartilhar no Facebook" aria-label="Compartilhar no Facebook" href="https://www.facebook.com/sharer/sharer.php?u=${shareUrl}"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M13.5 21v-7h2.4l.4-3h-2.8V9.1c0-.9.3-1.5 1.6-1.5h1.3V4.9c-.3 0-1.1-.1-2-.1-2 0-3.4 1.2-3.4 3.5V11H8.5v3H11v7h2.5z"/></svg></a>
             <a class="share-icon" target="_blank" rel="noopener" title="Compartilhar no Telegram" aria-label="Compartilhar no Telegram" href="https://t.me/share/url?url=${shareUrl}&text=${shareTitle}"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M21.9 4.6 19 18.3c-.2 1-.8 1.2-1.7.8l-4.6-3.4-2.2 2.1c-.3.3-.5.5-1 .5l.4-4.7L18.4 6c.4-.3-.1-.5-.6-.2L7.3 12.4 2.8 11c-1-.3-1-1 .2-1.4l17.6-6.8c.8-.3 1.5.2 1.3 1.8z"/></svg></a>
@@ -1161,7 +1162,8 @@ async function pagePost(id){
       const side = app.querySelector(".review-sidebar");
       if(sec && side) sec.appendChild(side);
     }
-    const copyBtn = document.getElementById("copyLinkBtn");
+    const delPost=document.getElementById("deletePost");if(delPost)delPost.addEventListener("click",async()=>{if(!confirm("Apagar esta postagem?"))return;await db.remove("posts","id=eq."+p.id);location.hash=div?"#/divisao/"+div.slug:"#/"});
+      const copyBtn = document.getElementById("copyLinkBtn");
     if(copyBtn) copyBtn.addEventListener("click", async () => {
       const msg = document.getElementById("copyLinkMsg");
       try{ await navigator.clipboard.writeText(location.href); msg.textContent = "Link copiado."; }
@@ -2755,6 +2757,19 @@ async function pageProduct(id){
 }
 
 
+
+async function pageMemberPostNew(slug){
+ if(!state.session){location.hash="#/entrar";return}
+ const divisions=await getDivisions();const div=divisions.find(d=>d.slug===slug);
+ if(!div){app.innerHTML=`<section class="section"><p class="empty">Divisão não encontrada.</p></section>`;return}
+ app.innerHTML=`<section class="section"><p class="breadcrumb"><a href="#/">Início</a> › <a href="#/divisao/${esc(div.slug)}">${esc(div.name)}</a> › Nova postagem</p><h1>Postar na ${esc(div.name)}</h1>
+ <div class="panel" style="border:3px solid #c40000"><p>O Underground Bunker é um coletivo: quem se cadastra pode postar nas divisões e participar ativamente. A postagem entra direto, na editoria escolhida.</p><p>Poste só conteúdo relacionado ao gênero desta divisão. Postagem inadequada ou fora da temática pode ser apagada pela administração sem prévio aviso.</p></div>
+ <form class="form" id="memberPostForm"><div><label>Título</label><input name="title" required></div><div><label>Editoria</label><select name="category">${POST_CATEGORIES.map(([v,l])=>`<option value="${v}">${l}</option>`).join("")}</select></div><div><label>Texto</label><textarea name="body" rows="10" required></textarea></div><div><label>Foto</label><input name="photo" type="file" accept="image/*"></div><div><label>Ou link da foto</label><input name="image_url" type="url" placeholder="https://…"></div><div><label>Vídeo do YouTube (link)</label><input name="youtube_url" type="url" placeholder="https://youtube.com/watch?v=…"></div><p class="muted" id="memberPostMsg"></p><button class="btn" type="submit">Publicar postagem</button></form></section>`;
+ document.getElementById("memberPostForm").addEventListener("submit",async ev=>{ev.preventDefault();const f=new FormData(ev.target),msg=document.getElementById("memberPostMsg");msg.textContent="Publicando…";let image_url=f.get("image_url")||null;const file=f.get("photo");
+  try{if(file&&file.size){const path=state.session.user.id+"/"+Date.now()+"-"+file.name.replace(/[^\w.-]+/g,"-");const r=await fetch(SUPABASE_URL+"/storage/v1/object/vendas/"+path,{method:"POST",headers:{apikey:SUPABASE_KEY,Authorization:"Bearer "+state.session.access_token,"Content-Type":file.type},body:file});if(!r.ok)throw new Error("Não foi possível enviar a foto.");image_url=SUPABASE_URL+"/storage/v1/object/public/vendas/"+path}
+  const rows=await db.insert("posts",{division_id:div.id,author_id:state.session.user.id,author_name:displayName(),title:f.get("title"),category:f.get("category"),body:f.get("body"),image_url,youtube_url:f.get("youtube_url")||null,published:true});location.hash="#/post/"+rows[0].id;
+  }catch(e){msg.textContent=e.message}});
+}
 /* ---------- Vendas dos membros ---------- */
 const SALE_CATEGORIES=["CDs","Vinil","Patches","Acessórios","Instrumentos","Ingressos de shows","Camisetas / Roupas","Livros / Zines","Outros relacionados"];
 function saleWarnings(){return `<div class="panel" style="border:3px solid #c40000"><p><strong>Só produtos relacionados à temática das divisões e do Underground Bunker:</strong> CDs, patches, acessórios, instrumentos, ingressos de shows, vinil e itens semelhantes. Qualquer outro produto não relacionado será deletado sem prévio aviso.</p><p>O espaço é liberado pelo Underground Bunker, mas o Bunker, seus administradores e colaboradores não têm nenhuma responsabilidade pelo produto postado. O contato para compra e informações é o WhatsApp da pessoa que postou.</p><p><strong>Alerta:</strong> golpes acontecem o tempo todo na internet. Não saia fazendo Pix nem enviando dinheiro sem ter certeza de que irá receber. Prefira retirar pessoalmente em algum lugar, fazendo o pagamento no ato da entrega.</p></div>`}
@@ -4227,6 +4242,7 @@ function route(){
     (typeof UB_DOCS !== "undefined" && UB_DOCS[head] ? UB_DOCS[head].title : "Página não encontrada")) : "");
   if(!head){ setActiveNav("inicio"); pageHome(); }
   else if(head === "divisoes"){ setActiveNav("divisoes"); pageDivisions(); }
+  else if(head === "divisao" && parts[2] === "nova-postagem"){ setActiveNav("divisoes"); pageMemberPostNew(decodeURIComponent(arg)); }
   else if(head === "divisao" && arg){ setActiveNav("divisoes"); pageDivision(decodeURIComponent(arg)); }
   else if(head === "post" && arg){ setActiveNav("divisoes"); pagePost(arg); }
   else if(head === "bandas"){ setActiveNav("bandas"); pageBands(); }
