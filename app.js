@@ -1199,6 +1199,7 @@ async function pageBands(){
     <p class="breadcrumb"><a href="#/">Início</a> › Bandas</p>
     <p class="kicker">Assessoria</p><h1>Bandas</h1>
     <p class="muted">Conheça as bandas, ouça, assista e fale direto com elas.</p>
+    ${memberAddButton("banda")}
     <div class="filters" role="search">
       <div><label for="bandSearch">Buscar</label>
         <input id="bandSearch" type="search" placeholder="Nome ou gênero…"></div>
@@ -1208,7 +1209,6 @@ async function pageBands(){
     </div>
     <p class="count" id="bandCount"></p>
     <div id="bandList">${loadError ? errorBox(loadError) : ""}</div>
-    ${memberAddButton("banda")}
     ${suggestHtml("banda","uma banda")}
   </section>`;
   wireSuggest("banda");
@@ -1319,6 +1319,7 @@ async function pageArtists(){
     ${backLink("#/","Início")}
     <p class="kicker">Artes visuais</p><h1>Artistas</h1>
     <p class="muted">Ilustradores, fotógrafos, designers, artistas plásticos, videomakers e outros artistas visuais da cena: veja as galerias, conheça cada artista e fale direto pelo WhatsApp.</p>
+    ${memberAddButton("artista")}
     <div class="filters" role="search">
       <div><label for="artistSearch">Buscar</label>
         <input id="artistSearch" type="search" placeholder="Nome ou estilo…"></div>
@@ -1334,7 +1335,6 @@ async function pageArtists(){
     </div>
     <p class="count" id="artistCount"></p>
     <div id="artistList">${loadError ? errorBox(loadError) : ""}</div>
-    ${memberAddButton("artista")}
     ${suggestHtml("artista","um artista")}
   </section>`;
   wireSuggest("artista");
@@ -1479,6 +1479,7 @@ async function pageStudios(){
     ${backLink("#/","Início")}
     <p class="kicker">Gravação e ensaio</p><h1>Estúdios</h1>
     <p class="muted">Estúdios de gravação, ensaio, mixagem e produção da cena. Filtre por cidade e estado e fale direto pelo WhatsApp.</p>
+    ${memberAddButton("estudio")}
     <div class="filters" role="search">
       <div><label for="studioSearch">Buscar</label>
         <input id="studioSearch" type="search" placeholder="Nome ou serviço…"></div>
@@ -1486,7 +1487,6 @@ async function pageStudios(){
     </div>
     <p class="count" id="studioCount"></p>
     <div id="studioList">${loadError ? errorBox(loadError) : ""}</div>
-    ${memberAddButton("estudio")}
     ${suggestHtml("estudio","um estúdio")}
   </section>`;
   wireSuggest("estudio");
@@ -1579,6 +1579,7 @@ async function pageProducers(){
     ${backLink("#/","Início")}
     <p class="kicker">Produção de shows</p><h1>Produtoras</h1>
     <p class="muted">Produtoras que organizam shows, festivais e eventos da cena underground: quem são, cidade e estado, e contato direto pelo WhatsApp. Filtre por tipo de produto, cidade e estado.</p>
+    ${memberAddButton("produtora")}
     <div class="filters" role="search">
       <div><label for="producerSearch">Buscar</label>
         <input id="producerSearch" type="search" placeholder="Nome ou cidade…"></div>
@@ -1586,7 +1587,6 @@ async function pageProducers(){
     </div>
     <p class="count" id="producerCount"></p>
     <div id="producerList">${loadError ? errorBox(loadError) : ""}</div>
-    ${memberAddButton("produtora")}
     ${suggestHtml("produtora","uma produtora")}
   </section>`;
   wireSuggest("produtora");
@@ -1675,6 +1675,7 @@ async function pageLabels(){
     ${backLink("#/","Início")}
     <p class="kicker">Selos da cena</p><h1>Gravadoras</h1>
     <p class="muted">Gravadoras e selos que lançam a música underground: quem são, que gêneros lançam, catálogo e contato direto. Filtre por tipo de produto, cidade e estado.</p>
+    ${memberAddButton("gravadora")}
     <div class="filters" role="search">
       <div><label for="labelSearch">Buscar</label>
         <input id="labelSearch" type="search" placeholder="Nome ou gênero…"></div>
@@ -1682,7 +1683,6 @@ async function pageLabels(){
     </div>
     <p class="count" id="labelCount"></p>
     <div id="labelList">${loadError ? errorBox(loadError) : ""}</div>
-    ${memberAddButton("gravadora")}
     ${suggestHtml("gravadora","uma gravadora")}
   </section>`;
   wireSuggest("gravadora");
@@ -1778,6 +1778,7 @@ async function pagePublications(){
     ${backLink("#/","Início")}
     <p class="kicker">Imprensa da cena</p><h1>Blogs/Revistas</h1>
     <p class="muted">Blogs, revistas e fanzines que cobrem a música underground: resenhas, entrevistas, notícias e memória da cena. Filtre por tipo, cidade e estado.</p>
+    ${memberAddButton("publicacao")}
     <div class="filters" role="search">
       <div><label for="pubSearch">Buscar</label>
         <input id="pubSearch" type="search" placeholder="Nome ou tema…"></div>
@@ -1793,7 +1794,6 @@ async function pagePublications(){
     </div>
     <p class="count" id="pubCount"></p>
     <div id="pubList">${loadError ? errorBox(loadError) : ""}</div>
-    ${memberAddButton("publicacao")}
     ${suggestHtml("publicacao","um blog, revista ou fanzine")}
   </section>`;
   wireSuggest("publicacao");
@@ -1887,6 +1887,7 @@ async function pageShops(){
     ${backLink("#/","Início")}
     <p class="kicker">Merch e produtos da cena</p><h1>Lojas</h1>
     <p class="muted">Lojas que vendem produtos ligados aos temas das divisões: camisetas, patches, discos, acessórios e itens da cena underground. Filtre por tipo de produto, cidade e estado.</p>
+    ${memberAddButton("loja")}
     <div class="filters" role="search">
       <div><label for="shopSearch">Buscar</label>
         <input id="shopSearch" type="search" placeholder="Nome ou produto…"></div>
@@ -1894,7 +1895,6 @@ async function pageShops(){
     </div>
     <p class="count" id="shopCount"></p>
     <div id="shopList">${loadError ? errorBox(loadError) : ""}</div>
-    ${memberAddButton("loja")}
     ${suggestHtml("loja","uma loja")}
   </section>`;
   wireSuggest("loja");
@@ -1986,13 +1986,13 @@ async function pageChannels(){
     ${backLink("#/","Início")}
     <p class="kicker">Vídeo e cena</p><h1>YouTube</h1>
     <p class="muted">Canais que cobrem a música underground: entrevistas, resenhas, shows ao vivo, documentários e a história da cena em vídeo.</p>
+    ${memberAddButton("canal")}
     <div class="filters" role="search">
       <div><label for="channelSearch">Nome do canal</label>
         <input id="channelSearch" type="search" placeholder="Nome ou tema…"></div>
     </div>
     <p class="count" id="channelCount"></p>
     <div id="channelList">${loadError ? errorBox(loadError) : ""}</div>
-    ${memberAddButton("canal")}
     ${suggestHtml("canal","um canal do YouTube")}
   </section>`;
   wireSuggest("canal");
@@ -2105,6 +2105,7 @@ async function pageEvents(){
     ${backLink("#/","Início")}
     <p class="kicker">Agenda da cena</p><h1>Shows e eventos</h1>
     <p class="muted">Shows, festivais, feiras e encontros do underground. Filtre por cidade e estado e monte seu roteiro.</p>
+    ${memberAddButton("evento")}
     <div class="filters" role="search">
       <div><label for="eventSearch">Buscar</label>
         <input id="eventSearch" type="search" placeholder="Show, banda ou local…"></div>
@@ -2112,7 +2113,6 @@ async function pageEvents(){
     </div>
     <p class="count" id="eventCount"></p>
     <div id="eventList">${loadError ? errorBox(loadError) : ""}</div>
-    ${memberAddButton("evento")}
     ${suggestHtml("evento","um show ou evento")}
   </section>`;
   wireSuggest("evento");
