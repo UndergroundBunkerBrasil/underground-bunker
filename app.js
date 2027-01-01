@@ -577,7 +577,7 @@ function postCard(p, divisions){
     </div></a>`;
 }
 
-function validImage(url){return new Promise(res=>{if(!url||/^http:\/\//.test(url))return res(false);const src=/^https?:\/\//.test(url)?"https://images.weserv.nl/?url="+encodeURIComponent(url.replace(/^https?:\/\//,""))+"&w=80&bg=white&output=png":url;const i=new Image();i.crossOrigin="anonymous";const t=setTimeout(()=>res(false),6000);i.onload=()=>{clearTimeout(t);if(i.naturalWidth<10||i.naturalWidth/i.naturalHeight>3||i.naturalWidth/i.naturalHeight<0.33)return res(false);try{const c=document.createElement("canvas");c.width=40;c.height=40;const x=c.getContext("2d");x.drawImage(i,0,0,40,40);const d=x.getImageData(0,0,40,40).data;let ink=0,blk=0,wht=0;for(let k=0;k<d.length;k+=4){if(d[k+3]>30&&(d[k]<235||d[k+1]<235||d[k+2]<235))ink++;if(d[k]<30&&d[k+1]<30&&d[k+2]<30)blk++;if(d[k]>235&&d[k+1]>235&&d[k+2]>235)wht++}res(ink/(40*40)>0.03&&!(blk/(40*40)>0.35&&wht/(40*40)>0.35))}catch(e){res(false)}};i.onerror=()=>{clearTimeout(t);res(false)};i.src=src})}
+function validImage(url){return new Promise(res=>{if(!url||/^http:\/\//.test(url))return res(false);const src=/^https?:\/\//.test(url)?"https://images.weserv.nl/?url="+encodeURIComponent(url.replace(/^https?:\/\//,""))+"&w=80&bg=white&output=png":url;const i=new Image();i.crossOrigin="anonymous";const t=setTimeout(()=>res(false),2500);i.onload=()=>{clearTimeout(t);if(i.naturalWidth<10||i.naturalWidth/i.naturalHeight>3||i.naturalWidth/i.naturalHeight<0.33)return res(false);try{const c=document.createElement("canvas");c.width=40;c.height=40;const x=c.getContext("2d");x.drawImage(i,0,0,40,40);const d=x.getImageData(0,0,40,40).data;let ink=0,blk=0,wht=0;for(let k=0;k<d.length;k+=4){if(d[k+3]>30&&(d[k]<235||d[k+1]<235||d[k+2]<235))ink++;if(d[k]<30&&d[k+1]<30&&d[k+2]<30)blk++;if(d[k]>235&&d[k+1]>235&&d[k+2]>235)wht++}res(ink/(40*40)>0.03&&!(blk/(40*40)>0.35&&wht/(40*40)>0.35))}catch(e){res(false)}};i.onerror=()=>{clearTimeout(t);res(false)};i.src=src})}
 async function pickComplete(rows,img,n){const out=[];const list=rows||[];for(let s=0;s<list.length&&out.length<n;s+=10){const batch=list.slice(s,s+10);const ok=await Promise.all(batch.map(r=>validImage(img(r))));batch.forEach((r,i)=>{if(ok[i]&&out.length<n)out.push(r)})}return out}
 /* ---------- Home ---------- */
 async function pageHome(){
@@ -601,7 +601,7 @@ async function pageHome(){
       listNational("shops","select=id,name,products,cover_url,city,state&published=eq.true&order=created_at.desc").catch(() => []),
       db.list("directory_entries","select=id,name,category,cover_url,city,state&published=eq.true&order=created_at.desc").catch(() => [])
     ]);
-    divisions = divs; posts = await pickComplete((postRows||[]).filter(p=>p.image_url&&p.title&&(p.body||"").trim().length>=80),p=>postCoverUrl(p),6); settings = setts;
+    divisions = divs; posts = await pickComplete((postRows||[]).filter(p=>p.image_url&&p.title&&(p.body||"").trim().length>=80).slice(0,60),p=>postCoverUrl(p),6); settings = setts;
     counts.bands = (bandRows || []).length;
     counts.artists = (artistRows || []).length;
     counts.studios = (studioRows || []).length;
@@ -612,16 +612,8 @@ async function pageHome(){
     counts.meetups = (meetupRows || []).length;
     counts.shops = (shopRows || []).length;
     counts.directory = (dirRows || []).length;
-    samples.bands = await pickComplete((bandRows || []).filter(it=>it.cover_url&&(it.name||it.title)),it=>it.cover_url,2);
-    samples.artists = await pickComplete((artistRows || []).filter(it=>it.cover_url&&(it.name||it.title)),it=>it.cover_url,2);
-    samples.studios = await pickComplete((studioRows || []).filter(it=>it.cover_url&&(it.name||it.title)),it=>it.cover_url,2);
-    samples.producers = await pickComplete((producerRows || []).filter(it=>it.cover_url&&(it.name||it.title)),it=>it.cover_url,2);
-    samples.labels = await pickComplete((labelRows || []).filter(it=>it.cover_url&&(it.name||it.title)),it=>it.cover_url,2);
-    samples.channels = await pickComplete((channelRows || []).filter(it=>it.cover_url&&(it.name||it.title)),it=>it.cover_url,2);
-    samples.events = await pickComplete((eventRows || []).filter(it=>it.cover_url&&(it.name||it.title)),it=>it.cover_url,2);
-    samples.meetups = await pickComplete((meetupRows || []).filter(it=>it.cover_url&&(it.name||it.title)),it=>it.cover_url,2);
-    samples.shops = await pickComplete((shopRows || []).filter(it=>it.cover_url&&(it.name||it.title)),it=>it.cover_url,2);
-    samples.directory = await pickComplete((dirRows || []).filter(it=>it.cover_url&&(it.name||it.title)),it=>it.cover_url,2);
+    const _pick=(rows)=>pickComplete((rows||[]).filter(it=>it.cover_url&&(it.name||it.title)).slice(0,40),it=>it.cover_url,2);
+    [samples.bands,samples.artists,samples.studios,samples.producers,samples.labels,samples.channels,samples.events,samples.meetups,samples.shops,samples.directory]=await Promise.all([_pick(bandRows),_pick(artistRows),_pick(studioRows),_pick(producerRows),_pick(labelRows),_pick(channelRows),_pick(eventRows),_pick(meetupRows),_pick(shopRows),_pick(dirRows)]);
   }catch(e){ loadError = e; }
   const sampleGrid = (items, href, img, title, sub) => items.length
     ? `<div class="recent-grid home-samples">${items.slice(0,2).map(it => `<a class="post-card" href="${href(it)}">
